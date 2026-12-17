@@ -1,4 +1,4 @@
-# langalpha server
+# alphasharpe server
 
 FastAPI server for langalpha: REST + SSE APIs for the agent's workflow execution, conversation/thread management, and workspaces. Endpoints live under `/api/v1/threads/*` and `/api/v1/workspaces/*` (discover the current set from the routers in `app/`).
 

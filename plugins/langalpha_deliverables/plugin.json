@@ -5,10 +5,10 @@
   "description": "What the agent hands you. Reports, decks, workbooks and interactive dashboards, plus the chart annotation and design conventions that keep them looking like one house produced them.",
   "author": {
     "name": "LangAlpha",
-    "url": "https://langalpha.ai"
+    "url": "https://alphasharpe.ai"
   },
-  "homepage": "https://langalpha.ai",
-  "repository": "https://github.com/ginlix-ai/langalpha",
+  "homepage": "https://alphasharpe.ai",
+  "repository": "https://github.com/tubackkhoa/alphasharpe",
   "license": "Apache-2.0",
   "keywords": [
     "reporting",

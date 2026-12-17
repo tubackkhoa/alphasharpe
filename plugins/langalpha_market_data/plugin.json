@@ -5,10 +5,10 @@
   "description": "Prices, fundamentals, macro and options from LangAlpha's own data layer. OHLCV and short interest, multi-year statements and ownership, treasury rates and the earnings calendar, and the full options chain.",
   "author": {
     "name": "LangAlpha",
-    "url": "https://langalpha.ai"
+    "url": "https://alphasharpe.ai"
   },
-  "homepage": "https://langalpha.ai",
-  "repository": "https://github.com/ginlix-ai/langalpha",
+  "homepage": "https://alphasharpe.ai",
+  "repository": "https://github.com/tubackkhoa/alphasharpe",
   "license": "Apache-2.0",
   "keywords": [
     "market-data",

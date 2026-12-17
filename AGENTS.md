@@ -1,4 +1,4 @@
-# langalpha
+# alphasharpe
 
 An AI research agent and the product around it. One agent runs on a full computer (a Daytona, E2B or Docker sandbox, or the user's own machine over SSH) in one of two roles per turn:
 

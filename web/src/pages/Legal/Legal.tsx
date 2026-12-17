@@ -100,7 +100,7 @@ Copyright (с) 2025 TradingView, Inc. https://www.tradingview.com/`}</pre>
               other open-source projects. The complete list of dependencies and their
               licenses is available in the{' '}
               <a
-                href="https://github.com/ginlix-ai/langalpha"
+                href="https://github.com/tubackkhoa/alphasharpe"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline"

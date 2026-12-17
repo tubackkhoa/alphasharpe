@@ -5,10 +5,10 @@
   "description": "Signals from outside the market tape. X post search back to 2006 with profiles and reply threads, and web scraping with anti-bot bypass that returns markdown rather than raw HTML.",
   "author": {
     "name": "LangAlpha",
-    "url": "https://langalpha.ai"
+    "url": "https://alphasharpe.ai"
   },
-  "homepage": "https://langalpha.ai",
-  "repository": "https://github.com/ginlix-ai/langalpha",
+  "homepage": "https://alphasharpe.ai",
+  "repository": "https://github.com/tubackkhoa/alphasharpe",
   "license": "Apache-2.0",
   "keywords": [
     "alternative-data",

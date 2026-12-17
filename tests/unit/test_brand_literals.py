@@ -171,16 +171,11 @@ WAITING: dict[str, int] = {
     "plugins/langalpha_service/plugin.json": 1,
     "plugins/yfinance/plugin.json": 1,
     # Skill text, and the scripts skills run.
-    "plugins/alternative_data/skills/x-api/TROUBLESHOOTING.md": 1,
-    "plugins/langalpha_deliverables/skills/dashboard-page/SKILL.md": 8,
-    "plugins/langalpha_deliverables/skills/dashboard-page/references/dashboard-kit.md": 9,
+    "plugins/langalpha_deliverables/skills/dashboard-page/references/dashboard-kit.md": 1,
     "plugins/langalpha_deliverables/skills/dashboard-page/references/kit.js": 12,
     "plugins/langalpha_deliverables/skills/docx/SKILL.md": 1,
     "plugins/langalpha_deliverables/skills/docx/scripts/comments.py": 1,
     "plugins/langalpha_deliverables/skills/docx/scripts/redline.py": 1,
-    "plugins/langalpha_deliverables/skills/interactive-dashboard/SKILL.md": 3,
-    "plugins/langalpha_service/skills/langalpha-doc/SKILL.md": 1,
-    "plugins/langalpha_service/skills/langalpha-doc/references/plugins.md": 1,
     # Route docstrings, which are the API's published descriptions.
     "src/server/app/computers.py": 1,
     "src/server/app/computers_ssh.py": 1,

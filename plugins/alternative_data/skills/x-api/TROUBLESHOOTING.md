@@ -28,7 +28,7 @@ Walk the user through these exact steps when the vault is empty:
 
 ### Step 3 — Store it in the vault
 
-1. In the LangAlpha UI, open **Plugins** and switch to the **Secrets** tab.
+1. In the AlphaSharpe UI, open **Plugins** and switch to the **Secrets** tab.
 2. Click **Add Secret**.
 3. Set **Name** to exactly `X_BEARER_TOKEN` (case-sensitive, no whitespace, no `Bearer ` prefix; just the token itself).
 4. Paste the token into **Value** and save.

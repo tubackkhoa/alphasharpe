@@ -1,6 +1,6 @@
-# langalpha
+# alphasharpe
 
-The LangAlpha command line: threads, workspaces, computers and automations,
+The AlphaSharpe command line: threads, workspaces, computers and automations,
 for a person at a terminal, a script, or the agent inside a computer.
 
 `langalpha` is its name and `la` the short one; both run the same program.
@@ -223,7 +223,7 @@ archives or removes its own computer, rewrites a turn, or sends into the
 conversation the command runs in or the one that sent that conversation its
 current turn (`src/server/dependencies/principal.py`).
 
-Some requests wait for your OK in the LangAlpha app
+Some requests wait for your OK in the AlphaSharpe app
 (`src/server/dependencies/cli_approval.py`): deleting a thread, a workspace
 or an automation, creating a workspace, removing another computer, and
 starting work on a computer other than the one asking. That last one is
@@ -291,5 +291,5 @@ from this folder, so a release only reaches people's own machines.
 
 npm trusts the workflow by name, so no npm token is stored anywhere. That
 trust is set on npmjs.com, under the package's trusted publishers: GitHub
-Actions, repository `ginlix-ai/LangAlpha`, workflow `cli-release.yml`,
+Actions, repository `tubackkhoa/alphasharpe`, workflow `cli-release.yml`,
 environment `npm`, with `npm publish` allowed.

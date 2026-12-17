@@ -1,12 +1,12 @@
 # Exness trading MCP server
 
-Exness's own MCP server (`api.exness.com/mcp`) reads an account but places no orders. Orders go only through the **Exness Trader API**, which signs every request with an API key the account holder creates. This server is how LangAlpha trades Exness: it is an OAuth 2.1 authorization server plus a streamable-HTTP MCP endpoint, which LangAlpha connects to as the `exness` brokerage, the same way it connects to IBKR's.
+Exness's own MCP server (`api.exness.com/mcp`) reads an account but places no orders. Orders go only through the **Exness Trader API**, which signs every request with an API key the account holder creates. This server is how AlphaSharpe trades Exness: it is an OAuth 2.1 authorization server plus a streamable-HTTP MCP endpoint, which AlphaSharpe connects to as the `exness` brokerage, the same way it connects to IBKR's.
 
 ```
 LangAlpha ──OAuth + MCP (https)──▶ exness_mcp ──signed REST (Ed25519)──▶ Exness Trader API
 ```
 
-What LangAlpha already gives every brokerage applies to Exness unchanged: the consent step's capability groups, direct (never sandboxed) order calls, per-order approval or autonomy, the Orders page and order wakeups.
+What AlphaSharpe already gives every brokerage applies to Exness unchanged: the consent step's capability groups, direct (never sandboxed) order calls, per-order approval or autonomy, the Orders page and order wakeups.
 
 ## Tools
 
@@ -18,7 +18,7 @@ What LangAlpha already gives every brokerage applies to Exness unchanged: the co
 | Paper trading (demo account) | the same six as `demo_*`, plus `demo_get_order_status` |
 
 One connection is one Exness trading account. When you connect, the server reads the account's `is_demo` flag from Exness and lists only the matching order tools. It checks the flag again on every call. As a result:
-- **Demo accounts** trade as paper orders, which LangAlpha does not ask about before placing (unless you turn that on).
+- **Demo accounts** trade as paper orders, which AlphaSharpe does not ask about before placing (unless you turn that on).
 - **Real accounts** trade as live orders, which follow your trading-permission setting (ask each time, plan first, or autonomous).
 
 An order tool waits for Exness to settle the operation (up to 10 s) and then answers one of these statuses:
@@ -55,9 +55,9 @@ Generate a secret key, which encrypts the stored Exness keys:
 uv run python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
 ```
 
-The server must be reachable at a **public https** address, because LangAlpha only dials brokerages over https on public IPs.
+The server must be reachable at a **public https** address, because AlphaSharpe only dials brokerages over https on public IPs.
 
-The server reads its settings from the environment; a `.env` file fills what is unset (`EXNESS_MCP_ENV_FILE` names it, else `.env` in the working directory), so running from the repo root reads LangAlpha's `.env`.
+The server reads its settings from the environment; a `.env` file fills what is unset (`EXNESS_MCP_ENV_FILE` names it, else `.env` in the working directory), so running from the repo root reads AlphaSharpe's `.env`.
 
 ### Optional: keep your own key in `.env`
 
@@ -96,9 +96,9 @@ Use a hostname of its own, e.g. `exness-mcp.example.com`. Then:
    ```
 2. Run `python -m brokers.exness_mcp` under systemd, with the three variables (and the optional key above) in its `Environment=` or an `EnvironmentFile=`.
 
-## 3. Point LangAlpha at it
+## 3. Point AlphaSharpe at it
 
-Add this to LangAlpha's `.env`:
+Add this to AlphaSharpe's `.env`:
 
 ```bash
 EXNESS_MCP_URL=https://<the public address>/mcp
@@ -112,7 +112,7 @@ Then:
    - pick the groups (for a demo account: Market data, Account and positions, Paper trading);
    - on the Exness connect page, paste the four values, or use the key set on the server and enter the connect password.
 
-Disconnecting in LangAlpha revokes the token, and this server then deletes the stored key. You can also revoke the key itself in Key Management at any time.
+Disconnecting in AlphaSharpe revokes the token, and this server then deletes the stored key. You can also revoke the key itself in Key Management at any time.
 
 ## Try it without an Exness key
 
@@ -136,7 +136,7 @@ uv run pytest tests/unit/brokers tests/unit/server/services/brokerage_orders/tes
 - **Signing:** pinned to Exness's published test vector.
 - **OAuth flow:** registration, PKCE, the connect page and refresh rotation.
 - **Each order tool:** run against the stand-in.
-- **The LangAlpha order adapter:** reads this server's real output.
+- **The AlphaSharpe order adapter:** reads this server's real output.
 
 ## Not verified against Exness itself
 

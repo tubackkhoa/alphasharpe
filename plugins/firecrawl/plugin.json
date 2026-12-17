@@ -5,10 +5,10 @@
   "description": "A catalog of structured data providers (earnings call transcripts, segment KPIs, analyst ratings, options activity, SEC filing sections, FedWatch, futures positioning, alternative data) plus web search, scraping, mapping and crawling, all callable from code.",
   "author": {
     "name": "LangAlpha",
-    "url": "https://langalpha.ai"
+    "url": "https://alphasharpe.ai"
   },
-  "homepage": "https://langalpha.ai",
-  "repository": "https://github.com/ginlix-ai/langalpha",
+  "homepage": "https://alphasharpe.ai",
+  "repository": "https://github.com/tubackkhoa/alphasharpe",
   "license": "Apache-2.0",
   "keywords": [
     "firecrawl",

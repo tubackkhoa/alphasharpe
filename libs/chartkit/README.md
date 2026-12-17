@@ -1,6 +1,6 @@
-# langalpha-chartkit
+# alphasharpe-chartkit
 
-Chart layers from pandas. Agent code in a LangAlpha sandbox builds an
+Chart layers from pandas. Agent code in a AlphaSharpe sandbox builds an
 explained overlay for the user's chart (indicators, channels, fibs, patterns,
 projections, trade setups, alerts), checks it against the layer contract, and
 snapshots it as the user will see it before publishing.

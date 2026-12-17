@@ -1,4 +1,4 @@
-# langalpha desktop
+# alphasharpe desktop
 
 Electron shell around the web app. The hosted edition is a **remote-URL wrapper**: the
 package contains Electron, `src/`, two local pages and an entry URL, and nothing else. No
@@ -466,7 +466,7 @@ its login item.
   `pairingOrigin` (`DESKTOP_PAIRING_ORIGIN`, the deployment's API host), so script
   running in the app cannot pair the Mac elsewhere; an OSS build takes any host,
   since its server may be reached through a tunnel or a Docker host name. A Mac already
-  paired is replaced only after that yes, since another LangAlpha account signed in on
+  paired is replaced only after that yes, since another AlphaSharpe account signed in on
   the same macOS account may be using it. A running helper whose `state` says
   `supersedes=1` does it in place: it pairs on new keys, keeps the old pairing until the
   new one lands, then logs in to the gateway once with the old tunnel's key to say it was
@@ -670,7 +670,7 @@ while there are lines: a status item with neither image nor title is a sliver no
 find to click, so the logo returns whenever the title is empty.
 
 **The icon's menu** (a right-click on macOS and Windows; the icon's only menu on Linux):
-Open LangAlpha; "In the menu bar" and each item, checked, a click removing it; "With more
+Open AlphaSharpe; "In the menu bar" and each item, checked, a click removing it; "With more
 than one" (Rotate, Side by side); "Panel sections" (a checkbox each, toggling `visible`);
 Customize… (`open-settings` in the main window); Quit. Each click edits the settings
 through the same path as a page's patch, so every window hears it. macOS and Windows build

@@ -1,4 +1,4 @@
-# LangAlpha Web Design System — "Quiet Workspace"
+# AlphaSharpe Web Design System — "Quiet Workspace"
 
 The visual language of the web app (`web/`): a quiet, charcoal-and-paper research
 workspace where **content is the interface** and color is reserved for meaning.

@@ -1,4 +1,4 @@
-# langalpha-market-protocol
+# alphasharpe-market-protocol
 
 The Common Market Data Protocol (CMDP): one vocabulary for market-data
 identity, time, price and freshness that every producer and consumer of
@@ -101,13 +101,13 @@ A bar can say whether its instrument could trade in the session
 
 The distribution is `langalpha-market-protocol` and the import name is
 `market_protocol`. It is not published to a package index; it installs from a
-subdirectory of the LangAlpha repository. Declare it as a direct reference in
+subdirectory of the AlphaSharpe repository. Declare it as a direct reference in
 `dependencies`, which uv and pip both read:
 
 ```toml
 [project]
 dependencies = [
-    "langalpha-market-protocol @ git+https://github.com/ginlix-ai/LangAlpha@<commit>#subdirectory=libs/market-protocol",
+    "langalpha-market-protocol @ git+https://github.com/tubackkhoa/alphasharpe@<commit>#subdirectory=libs/market-protocol",
 ]
 ```
 

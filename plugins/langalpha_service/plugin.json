@@ -5,10 +5,10 @@
   "description": "How the agent runs itself. Scheduled automations and saved workflows, and the user memory that carries context between sessions.",
   "author": {
     "name": "LangAlpha",
-    "url": "https://langalpha.ai"
+    "url": "https://alphasharpe.ai"
   },
-  "homepage": "https://langalpha.ai",
-  "repository": "https://github.com/ginlix-ai/langalpha",
+  "homepage": "https://alphasharpe.ai",
+  "repository": "https://github.com/tubackkhoa/alphasharpe",
   "license": "Apache-2.0",
   "keywords": [
     "automation",

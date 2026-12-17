@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="web/public/logo_words.png" alt="LangAlpha" height="110" />
+  <img src="web/public/logo_words.png" alt="AlphaSharpe" height="110" />
 </p>
 
 <h3 align="center">Agent トレーディングのための harness。</h3>
@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://langalpha.ai"><strong>LangAlpha を試す ↗</strong></a> ·
+  <a href="https://alphasharpe.ai"><strong>AlphaSharpe を試す ↗</strong></a> ·
   <a href="https://docs.langalpha.ai"><strong>ドキュメント ↗</strong></a> ·
   <a href="#使い始める"><strong>使い始める</strong></a> ·
   <a href="#agent-トレーディング"><strong>Agent トレーディング</strong></a> ·
@@ -22,29 +22,29 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ginlix-ai/langalpha/stargazers"><img src="https://img.shields.io/github/stars/ginlix-ai/langalpha?style=flat-square" alt="GitHub スター数" /></a>
+  <a href="https://github.com/tubackkhoa/alphasharpe/stargazers"><img src="https://img.shields.io/github/stars/tubackkhoa/alphasharpe?style=flat-square" alt="GitHub スター数" /></a>
   <img src="https://img.shields.io/badge/license-Apache%202.0-green?style=flat-square" alt="ライセンス：Apache 2.0" />
   <img src="https://img.shields.io/badge/python-3.13+-blue?style=flat-square" alt="Python 3.13+" />
   <a href="https://github.com/langchain-ai/langchain"><img src="https://img.shields.io/badge/LangChain-1c3c3c?style=flat-square&logo=langchain&logoColor=white" alt="LangChain" /></a>
   <a href="https://docs.langalpha.ai"><img src="https://img.shields.io/badge/docs-docs.langalpha.ai-1c3c3c?style=flat-square" alt="ドキュメント" /></a>
-  <a href="https://github.com/ginlix-ai/langalpha/releases"><img src="https://img.shields.io/badge/desktop-macOS%20%7C%20Windows%20%7C%20Linux-555?style=flat-square" alt="デスクトップアプリ" /></a>
+  <a href="https://github.com/tubackkhoa/alphasharpe/releases"><img src="https://img.shields.io/badge/desktop-macOS%20%7C%20Windows%20%7C%20Linux-555?style=flat-square" alt="デスクトップアプリ" /></a>
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ginlix-ai/LangAlpha/main/assets/readme/hero-cbrs-research-dashboard.webp" alt="demo-cbrs workspace：左では agent が CBRS の株価を確認し、開示資料を取得し、2 人のアナリストを動かしている。右はそのリサーチから作った CBRS のダッシュボードで、IPO 以降の株価をイベントマーカー付きで表示し、選択したイベントのメモと出典を開いている" width="900" />
+  <img src="https://raw.githubusercontent.com/tubackkhoa/alphasharpe/master/assets/readme/hero-cbrs-research-dashboard.webp" alt="demo-cbrs workspace：左では agent が CBRS の株価を確認し、開示資料を取得し、2 人のアナリストを動かしている。右はそのリサーチから作った CBRS のダッシュボードで、IPO 以降の株価をイベントマーカー付きで表示し、選択したイベントのメモと出典を開いている" width="900" />
 </p>
 
-## LangAlpha を選ぶ理由
+## AlphaSharpe を選ぶ理由
 
 AI 金融ツールの多くは、質問に答えるためのものです。私たちは、投資リサーチはベイズ的だと考えています。まず仮説と、何が起きればそれが誤りだと分かるかを書き出します。その後は決算発表、開示資料、値動きのたびに確信度が上下し、それに合わせてポジションも動きます。このループは数週間から数か月続き、1 回の prompt では捉えきれません。
 
-コーディング agent が実用的になったのは、コードのために作られた harness を得てからです。永続する codebase があり、各 commit が前の commit の上に積み上がり、さらにモデルの周りにツール、memory、runtime がそろっています。LangAlpha はその harness を市場に持ち込みます。vibe coding から vibe investing へ。どのモデルでも動くので、モデルが良くなるたびに LangAlpha も良くなります。設計の軸となる考え方は 2 つです。
+コーディング agent が実用的になったのは、コードのために作られた harness を得てからです。永続する codebase があり、各 commit が前の commit の上に積み上がり、さらにモデルの周りにツール、memory、runtime がそろっています。AlphaSharpe はその harness を市場に持ち込みます。vibe coding から vibe investing へ。どのモデルでも動くので、モデルが良くなるたびに AlphaSharpe も良くなります。設計の軸となる考え方は 2 つです。
 
 - **トレードは tool call ではなく、ループです。** 仮説は workspace に置かれ、リサーチ、ポジションサイジング、注文、その後の監視のそれぞれが、新しい証拠を仮説に返します。
 - **自律には、あなたが決める境界が必要です。** agent はあなたが与えた権限の範囲内で動き、すべての注文は統制された 1 本の経路を通ります。
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ginlix-ai/LangAlpha/main/assets/readme/diagrams/loop.webp" alt="トレードはループである：思いつきがリサーチと workspace に保存された仮説につながり、サイジングとリスク、注文、監視へと進み、監視が新しい証拠を仮説に返して確信度を動かす" width="880" />
+  <img src="https://raw.githubusercontent.com/tubackkhoa/alphasharpe/master/assets/readme/diagrams/loop.webp" alt="トレードはループである：思いつきがリサーチと workspace に保存された仮説につながり、サイジングとリスク、注文、監視へと進み、監視が新しい証拠を仮説に返して確信度を動かす" width="880" />
 </p>
 
 ## 機能ハイライト
@@ -53,10 +53,10 @@ AI 金融ツールの多くは、質問に答えるためのものです。私�
 
 ### 🔎 Agent チームでリサーチする
 
-質問すると、LangAlpha はそれを並列のアナリストに振り分けます。アナリストは開示資料を読み、株価、オプション、マクロデータを取得し、コードで数字を計算します。実行中でもいつでも追加のメッセージを送って、方向を変えられます。CBRS では、Cerebras が何を売り、どれだけの速さで成長し、誰が支払っているのかをまとめた [HTML の入門資料](https://app.langalpha.ai/a/lep06ly8Qjfa)が最終的な成果になりました。
+質問すると、AlphaSharpe はそれを並列のアナリストに振り分けます。アナリストは開示資料を読み、株価、オプション、マクロデータを取得し、コードで数字を計算します。実行中でもいつでも追加のメッセージを送って、方向を変えられます。CBRS では、Cerebras が何を売り、どれだけの速さで成長し、誰が支払っているのかをまとめた [HTML の入門資料](https://app.langalpha.ai/a/lep06ly8Qjfa)が最終的な成果になりました。
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ginlix-ai/LangAlpha/main/assets/readme/chat-cbrs-research-subagents-primer.webp" alt="CBRS についての質問を 4 つの subagent に振り分けた様子。subagent はサイドバーで lead agent の下に並び、隣には Cerebras に誰が支払っているかを扱う入門資料のセクションがある" width="800" />
+  <img src="https://raw.githubusercontent.com/tubackkhoa/alphasharpe/master/assets/readme/chat-cbrs-research-subagents-primer.webp" alt="CBRS についての質問を 4 つの subagent に振り分けた様子。subagent はサイドバーで lead agent の下に並び、隣には Cerebras に誰が支払っているかを扱う入門資料のセクションがある" width="800" />
   <br />
   <sub><b>Subagents</b>：lead agent の下で 4 人のアナリストが質問に取り組み、各カードにはツールと token の使用数が表示されます。<code>/html-report</code> を 1 回実行すると、その調査結果が右の入門資料になります</sub>
 </p>
@@ -71,8 +71,8 @@ AI 金融ツールの多くは、質問に答えるためのものです。私�
 
 <table align="center">
   <tr>
-    <td width="50%" align="center" valign="top"><img src="https://raw.githubusercontent.com/ginlix-ai/LangAlpha/main/assets/readme/chat-cbrs-workspace-data-files.webp" alt="リサーチ途中の demo-cbrs workspace：agent が xlsx と dcf-model の skill を読み込み、市場データの入力値を得るコードを実行している。隣では、タスクごとに 1 フォルダのファイルツリーから、overview タスクの data フォルダにある revenue_history.json を開いている" /><br /><sub><b>Workspace Files</b>：大量のデータは agent の context ではなくファイルに保存されます。株価、開示資料、モデルの入力値が、ファイルツリー内の各タスクの data/ フォルダに入ります</sub></td>
-    <td width="50%" align="center" valign="top"><img src="https://raw.githubusercontent.com/ginlix-ai/LangAlpha/main/assets/readme/chat-cbrs-dashboard-openai-exposure.webp" alt="ダッシュボードの thread：作成の依頼と、別の thread のイベントファイルを取り込む追加の依頼。隣には OpenAI への依存度を示すライブの CBRS ダッシュボードがあり、エクスポージャー台帳と受注残のストレステストが表示されている" /><br /><sub><b>動くアプリ</b>：agent はインタラクティブなダッシュボードを作ります。棒、マーカー、行をクリックすると出典が表示され、OpenAI の受注残ストレステストはドラッグで操作でき、別の thread のファイルを @ で指定して取り込むこともできます</sub></td>
+    <td width="50%" align="center" valign="top"><img src="https://raw.githubusercontent.com/tubackkhoa/alphasharpe/master/assets/readme/chat-cbrs-workspace-data-files.webp" alt="リサーチ途中の demo-cbrs workspace：agent が xlsx と dcf-model の skill を読み込み、市場データの入力値を得るコードを実行している。隣では、タスクごとに 1 フォルダのファイルツリーから、overview タスクの data フォルダにある revenue_history.json を開いている" /><br /><sub><b>Workspace Files</b>：大量のデータは agent の context ではなくファイルに保存されます。株価、開示資料、モデルの入力値が、ファイルツリー内の各タスクの data/ フォルダに入ります</sub></td>
+    <td width="50%" align="center" valign="top"><img src="https://raw.githubusercontent.com/tubackkhoa/alphasharpe/master/assets/readme/chat-cbrs-dashboard-openai-exposure.webp" alt="ダッシュボードの thread：作成の依頼と、別の thread のイベントファイルを取り込む追加の依頼。隣には OpenAI への依存度を示すライブの CBRS ダッシュボードがあり、エクスポージャー台帳と受注残のストレステストが表示されている" /><br /><sub><b>動くアプリ</b>：agent はインタラクティブなダッシュボードを作ります。棒、マーカー、行をクリックすると出典が表示され、OpenAI の受注残ストレステストはドラッグで操作でき、別の thread のファイルを @ で指定して取り込むこともできます</sub></td>
   </tr>
 </table>
 
@@ -86,8 +86,8 @@ agent は workspace に 4 つの automation を設定します。毎週の前提
 
 <table align="center">
   <tr>
-    <td width="50%" align="center" valign="top"><img src="https://raw.githubusercontent.com/ginlix-ai/LangAlpha/main/assets/readme/automations-cbrs-schedules-price-watches.webp" alt="毎週の CBRS チェック、決算後のモデル更新、2 つの価格トリガーが並ぶ Automations ページ" /><br /><sub><b>Automations</b>：すべてのスケジュールと価格監視を 1 ページで管理できます。各監視が発火までどれだけ離れているか、結果がどこに届くかも表示されます</sub></td>
-    <td width="50%" align="center" valign="top"><img src="https://raw.githubusercontent.com/ginlix-ai/LangAlpha/main/assets/readme/automations-cbrs-new-price-move.webp" alt="CBRS が前日終値から 15% 上昇したときに agent を起動する新しい automation。指示内容と Slack DM への配信先が設定されている" /><br /><sub><b>値動きで起動</b>：前日終値または当日始値からの % 変動で agent を起動します。当日の変動があなたの閾値と並べて表示されます</sub></td>
+    <td width="50%" align="center" valign="top"><img src="https://raw.githubusercontent.com/tubackkhoa/alphasharpe/master/assets/readme/automations-cbrs-schedules-price-watches.webp" alt="毎週の CBRS チェック、決算後のモデル更新、2 つの価格トリガーが並ぶ Automations ページ" /><br /><sub><b>Automations</b>：すべてのスケジュールと価格監視を 1 ページで管理できます。各監視が発火までどれだけ離れているか、結果がどこに届くかも表示されます</sub></td>
+    <td width="50%" align="center" valign="top"><img src="https://raw.githubusercontent.com/tubackkhoa/alphasharpe/master/assets/readme/automations-cbrs-new-price-move.webp" alt="CBRS が前日終値から 15% 上昇したときに agent を起動する新しい automation。指示内容と Slack DM への配信先が設定されている" /><br /><sub><b>値動きで起動</b>：前日終値または当日始値からの % 変動で agent を起動します。当日の変動があなたの閾値と並べて表示されます</sub></td>
   </tr>
 </table>
 
@@ -101,15 +101,15 @@ agent は workspace に 4 つの automation を設定します。毎週の前提
 
 <table align="center">
   <tr>
-    <td width="50%" align="center" valign="top"><img src="https://raw.githubusercontent.com/ginlix-ai/LangAlpha/main/assets/readme/chat-cbrs-initiation-report.webp" alt="チャットの横に開いた 10 ページの CBRS 初回カバレッジレポート。売上と顧客集中度のチャートがある" /><br /><sub><b>ファイルパネル</b>：HTML レポートは、レンダリング表示でもソースでも読めます。根拠となった開示資料やプレスリリースは本文中に引用されます</sub></td>
-    <td width="50%" align="center" valign="top"><img src="https://raw.githubusercontent.com/ginlix-ai/LangAlpha/main/assets/readme/chat-cbrs-dcf-comps-workbook.webp" alt="スプレッドシートパネルに表示した CBRS のリバース DCF ワークブック。選択したセルをチャットに追加できる状態になっている" /><br /><sub><b>スプレッドシート</b>：DCF、WACC、Comps、Checks の各シートに生きた数式が入った本物のワークブックです。隣には、類似企業比較のデータを集めたリサーチの実行が並びます</sub></td>
+    <td width="50%" align="center" valign="top"><img src="https://raw.githubusercontent.com/tubackkhoa/alphasharpe/master/assets/readme/chat-cbrs-initiation-report.webp" alt="チャットの横に開いた 10 ページの CBRS 初回カバレッジレポート。売上と顧客集中度のチャートがある" /><br /><sub><b>ファイルパネル</b>：HTML レポートは、レンダリング表示でもソースでも読めます。根拠となった開示資料やプレスリリースは本文中に引用されます</sub></td>
+    <td width="50%" align="center" valign="top"><img src="https://raw.githubusercontent.com/tubackkhoa/alphasharpe/master/assets/readme/chat-cbrs-dcf-comps-workbook.webp" alt="スプレッドシートパネルに表示した CBRS のリバース DCF ワークブック。選択したセルをチャットに追加できる状態になっている" /><br /><sub><b>スプレッドシート</b>：DCF、WACC、Comps、Checks の各シートに生きた数式が入った本物のワークブックです。隣には、類似企業比較のデータを集めたリサーチの実行が並びます</sub></td>
   </tr>
 </table>
 
 <table align="center">
   <tr>
-    <td width="50%" align="center" valign="top"><img src="https://raw.githubusercontent.com/ginlix-ai/LangAlpha/main/assets/readme/chat-cbrs-initiation-peers.webp" alt="初回カバレッジの依頼と、PDF ビューアで開いた CBRS レポート。強気シナリオをピアのバリュエーションと利益率で検証するページを表示している" /><br /><sub><b>PDF ビューア</b>：完成した PDF をチャットの横でめくったり拡大したりできます。ここでは、強気シナリオをピアのマルチプルと利益率で検証するページを表示しています</sub></td>
-    <td width="50%" align="center" valign="top"><img src="https://raw.githubusercontent.com/ginlix-ai/LangAlpha/main/assets/readme/slack-cbrs-deliverables-dm.webp" alt="agent が初回カバレッジレポート、ワークブック、ダッシュボード、リサーチノートを Slack DM に送り、Slack 上でレポートを開いている" /><br /><sub><b>Slack</b>：すべてを 2 通のメッセージで届けます。先に成果物、次にリサーチノートで、各ファイルはそれぞれ個別のスレッド返信になります</sub></td>
+    <td width="50%" align="center" valign="top"><img src="https://raw.githubusercontent.com/tubackkhoa/alphasharpe/master/assets/readme/chat-cbrs-initiation-peers.webp" alt="初回カバレッジの依頼と、PDF ビューアで開いた CBRS レポート。強気シナリオをピアのバリュエーションと利益率で検証するページを表示している" /><br /><sub><b>PDF ビューア</b>：完成した PDF をチャットの横でめくったり拡大したりできます。ここでは、強気シナリオをピアのマルチプルと利益率で検証するページを表示しています</sub></td>
+    <td width="50%" align="center" valign="top"><img src="https://raw.githubusercontent.com/tubackkhoa/alphasharpe/master/assets/readme/slack-cbrs-deliverables-dm.webp" alt="agent が初回カバレッジレポート、ワークブック、ダッシュボード、リサーチノートを Slack DM に送り、Slack 上でレポートを開いている" /><br /><sub><b>Slack</b>：すべてを 2 通のメッセージで届けます。先に成果物、次にリサーチノートで、各ファイルはそれぞれ個別のスレッド返信になります</sub></td>
   </tr>
 </table>
 
@@ -122,7 +122,7 @@ agent は workspace に 4 つの automation を設定します。毎週の前提
 agent は大きく動いた日ごとに何が株価を動かしたのかを突き止め、ライブチャートに描き込みます。イベントバッジ 18 個、ロックアップのマーカー 4 個、そして IPO 価格 $185 とコンセンサス目標株価のラインです。バッジにカーソルを合わせると、そのメモを読めます。
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ginlix-ai/LangAlpha/main/assets/readme/chart-cbrs-post-ipo-event-annotations.webp" alt="IPO 以降の CBRS のライブ日足チャート。agent が描いたイベントバッジ、ロックアップのマーカー、参照ラインがある" width="800" />
+  <img src="https://raw.githubusercontent.com/tubackkhoa/alphasharpe/master/assets/readme/chart-cbrs-post-ipo-event-annotations.webp" alt="IPO 以降の CBRS のライブ日足チャート。agent が描いたイベントバッジ、ロックアップのマーカー、参照ラインがある" width="800" />
   <br />
   <sub><b>ライブチャート</b>：各メモは株価が反応した日に置かれ、チャットではすべての値動きが、根拠となる出典とともに表にまとめられます</sub>
 </p>
@@ -132,14 +132,14 @@ agent は大きく動いた日ごとに何が株価を動かしたのかを突�
 Sources パネルには、1 つの turn で agent が触れた開示資料、Web ページ、データ呼び出し、ファイルがすべて並びます。agent 自身の Python や Bash から行ったデータ呼び出しも含まれるので、結果を鵜呑みにせず、作業そのものを確かめられます。
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ginlix-ai/LangAlpha/main/assets/readme/chat-cbrs-sources-panel.webp" alt="1 つの turn の裏にある subagent の読み込み、SEC 開示資料、市場データ、データツールの呼び出しを一覧表示する Sources パネル" width="800" />
+  <img src="https://raw.githubusercontent.com/tubackkhoa/alphasharpe/master/assets/readme/chat-cbrs-sources-panel.webp" alt="1 つの turn の裏にある subagent の読み込み、SEC 開示資料、市場データ、データツールの呼び出しを一覧表示する Sources パネル" width="800" />
   <br />
   <sub><b>Sources</b>：この turn の 14 件と thread 全体の 560 件の出典を切り替えて表示します。出典は Web 検索とクロール、SEC 開示資料、市場データ、データツールに分類され、それぞれ実行時の prompt や引数も確認できます</sub>
 </p>
 
 ## Agent トレーディング
 
-私たちは、LangAlpha を agent トレーディングに最適な harness にすることに取り組んでいます。証券会社は今や AI agent が実際の口座で取引することを認めていますが、そこにつながる agent は汎用のものなので、注文は数ある tool call の 1 つにすぎません。LangAlpha では、注文こそが harness の設計の中心にある呼び出しです。
+私たちは、AlphaSharpe を agent トレーディングに最適な harness にすることに取り組んでいます。証券会社は今や AI agent が実際の口座で取引することを認めていますが、そこにつながる agent は汎用のものなので、注文は数ある tool call の 1 つにすぎません。AlphaSharpe では、注文こそが harness の設計の中心にある呼び出しです。
 
 - **モデルが何をしても崩れない制限。** 各接続に何を許可するか、どの注文があなたの承認を待つか、承認された注文は 1 回だけ実行されるというルールは、すべての注文が通る 1 本の[統制された経路](#統制された注文)上で、ホスト側で強制されます。どんな prompt も、agent が書くどんなスクリプトもこれらを広げることはできず、どのモデルを使っても同じです。
 - **読める注文経路。** モデルの呼び出しから証券会社が受け取るリクエストまで、注文が通るすべてのチェックはこのリポジトリ内のコードです。お金を預ける前にコードを読めますし、同じ制御のもとで自分のマシンで動かすこともできます。
@@ -161,8 +161,8 @@ Robinhood はローカルアプリに戻るサインインしか受け付けな�
 
 <table align="center">
   <tr>
-    <td width="50%" align="center" valign="top"><img src="https://raw.githubusercontent.com/ginlix-ai/LangAlpha/main/assets/readme/plugins-brokerages-capabilities.webp" alt="Plugins ページの Brokerages タブ。各証券口座の接続でできることを表示している" /><br /><sub><b>Brokerages</b>：証券口座を接続します。各カードには、連携する前にその口座で agent ができることが表示されます</sub></td>
-    <td width="50%" align="center" valign="top"><img src="https://raw.githubusercontent.com/ginlix-ai/LangAlpha/main/assets/readme/plugins-robinhood-connect-capabilities.webp" alt="Robinhood の接続画面。市場データから実注文まで、agent に許可する操作ごとにスイッチがあり、実注文はオフのままになっている" /><br /><sub><b>Capabilities</b>：信頼できるものだけをオンにします。保有ポジションをもとにサイズを決めた注文は承認カードで待機し、あなたが承認するまで証券会社には何も届きません</sub></td>
+    <td width="50%" align="center" valign="top"><img src="https://raw.githubusercontent.com/tubackkhoa/alphasharpe/master/assets/readme/plugins-brokerages-capabilities.webp" alt="Plugins ページの Brokerages タブ。各証券口座の接続でできることを表示している" /><br /><sub><b>Brokerages</b>：証券口座を接続します。各カードには、連携する前にその口座で agent ができることが表示されます</sub></td>
+    <td width="50%" align="center" valign="top"><img src="https://raw.githubusercontent.com/tubackkhoa/alphasharpe/master/assets/readme/plugins-robinhood-connect-capabilities.webp" alt="Robinhood の接続画面。市場データから実注文まで、agent に許可する操作ごとにスイッチがあり、実注文はオフのままになっている" /><br /><sub><b>Capabilities</b>：信頼できるものだけをオンにします。保有ポジションをもとにサイズを決めた注文は承認カードで待機し、あなたが承認するまで証券会社には何も届きません</sub></td>
   </tr>
 </table>
 
@@ -170,22 +170,22 @@ Robinhood はローカルアプリに戻るサインインしか受け付けな�
 
 **すでに料金を払っているモデルを使えます。** Claude や ChatGPT のサブスクリプションでサインインする、Kimi、GLM、MiniMax、OpenCode Go の coding plan を使う、任意の API key を持ち込む、セルフホストならローカルモデルを動かす、のいずれも選べます。
 
-**いつもの場所で使えます。** ブラウザ、macOS、Windows、Linux 向けの[デスクトップアプリ](https://github.com/ginlix-ai/langalpha/releases)、そして [LangAlpha.ai](https://langalpha.ai) なら Slack、Discord、Telegram、Feishu、iMessage からも使えます。
+**いつもの場所で使えます。** ブラウザ、macOS、Windows、Linux 向けの[デスクトップアプリ](https://github.com/tubackkhoa/alphasharpe/releases)、そして [AlphaSharpe.ai](https://alphasharpe.ai) なら Slack、Discord、Telegram、Feishu、iMessage からも使えます。
 
-**ホスト版（beta）。** [LangAlpha.ai](https://langalpha.ai) に登録すると、無料で始めるか、いずれかのプランを試用できます。市場データ、クラウド sandbox、証券口座の接続、チャネルはすべて設定済みです。beta 期間中はプランや機能が変わる可能性があります。
+**ホスト版（beta）。** [AlphaSharpe.ai](https://alphasharpe.ai) に登録すると、無料で始めるか、いずれかのプランを試用できます。市場データ、クラウド sandbox、証券口座の接続、チャネルはすべて設定済みです。beta 期間中はプランや機能が変わる可能性があります。
 
-**デスクトップアプリでセルフホスト。** macOS または Linux 向けの[オープンソース版デスクトップアプリ](https://github.com/ginlix-ai/langalpha/releases)をインストールし、**Run on this computer** を選びます。サーバーとデータベースが同梱されているので、ほかに動かすものはありません。Windows では、自分で動かしているサーバーに接続します。
+**デスクトップアプリでセルフホスト。** macOS または Linux 向けの[オープンソース版デスクトップアプリ](https://github.com/tubackkhoa/alphasharpe/releases)をインストールし、**Run on this computer** を選びます。サーバーとデータベースが同梱されているので、ほかに動かすものはありません。Windows では、自分で動かしているサーバーに接続します。
 
 **ソースからセルフホスト。** コードを変更する場合やサーバーで動かす場合に必要なのは Docker だけです。
 
 ```bash
-git clone https://github.com/ginlix-ai/langalpha.git && cd langalpha
+git clone https://github.com/tubackkhoa/alphasharpe.git && cd alphasharpe
 make up       # Postgres, Redis, backend and web app
 ```
 
 [http://localhost:5173](http://localhost:5173) を開いてください。API はポート 8000 で待ち受けており、インタラクティブなドキュメントは `/docs` にあります。手順は[セルフホストのクイックスタート](https://docs.langalpha.ai/get-started/self-hosting-quickstart/)（英語）を参照してください。
 
-**ドキュメント**。[LangAlpha とは](https://docs.langalpha.ai/get-started/what-is-langalpha/)でプロダクトの全体像を、[CLI リファレンス](https://docs.langalpha.ai/cli/overview/)でターミナルとスクリプトから使う `langalpha`（短縮形 `la`）を紹介しています。ドキュメントは英語です。
+**ドキュメント**。[AlphaSharpe とは](https://docs.langalpha.ai/get-started/what-is-langalpha/)でプロダクトの全体像を、[CLI リファレンス](https://docs.langalpha.ai/cli/overview/)でターミナルとスクリプトから使う `langalpha`（短縮形 `la`）を紹介しています。ドキュメントは英語です。
 
 どちらの場合も、初回起動時に agent を動かす場所、インストールするもの、追加するキー（モデルプロバイダー、任意で市場データと Web 検索）を尋ねます。これらは後から **Settings** で変更できます。ターミナルで設定したい場合は `make config` も引き続き使えます。
 
@@ -224,7 +224,7 @@ make up       # Postgres, Redis, backend and web app
 
 **どの context を、どんな形でモデルに届け、モデルが何に対して行動できるか。それが harness を決めます。**
 
-すでに慣習があるところでは、LangAlpha はフロンティアラボが自社の agent に搭載しているものに従います。読み取り、書き込み、編集、検索を行うファイルツール、Bash シェル、`SKILL.md` ファイルとしての skill、そして `AGENTS.md` にならった workspace 用の `agent.md` です。こうした形はモデルの学習データに含まれている可能性が高く、モデルは最初から使い方を知っています。
+すでに慣習があるところでは、AlphaSharpe はフロンティアラボが自社の agent に搭載しているものに従います。読み取り、書き込み、編集、検索を行うファイルツール、Bash シェル、`SKILL.md` ファイルとしての skill、そして `AGENTS.md` にならった workspace 用の `agent.md` です。こうした形はモデルの学習データに含まれている可能性が高く、モデルは最初から使い方を知っています。
 
 ### Workspace と Memory
 
@@ -245,13 +245,13 @@ make up       # Postgres, Redis, backend and web app
 
 ### Programmatic Tool Calling
 
-LangAlpha は 2026 年 1 月の最初のリリース以来、programmatic tool calling を中心に作られています。agent はツールを 1 回ずつ JSON で呼び出すのではなく、ツールを import する Python を書きます。LangAlpha は任意の [MCP](https://modelcontextprotocol.io) server をドキュメント付きの Python モジュールに変換し、そのコードは sandbox で実行されます。理由は 2 つあります。
+AlphaSharpe は 2026 年 1 月の最初のリリース以来、programmatic tool calling を中心に作られています。agent はツールを 1 回ずつ JSON で呼び出すのではなく、ツールを import する Python を書きます。AlphaSharpe は任意の [MCP](https://modelcontextprotocol.io) server をドキュメント付きの Python モジュールに変換し、そのコードは sandbox で実行されます。理由は 2 つあります。
 
-- **ツールは使う前から context を消費します。** JSON ツールとしてバインドすると、その turn で必要かどうかにかかわらず、すべての server のスキーマが毎回の呼び出しに乗ります。LangAlpha では prompt に載るのは server ごとに 1 行だけで、agent は server の完全なドキュメントを、初めて必要になったときにファイルから読みます。token を節約でき、ノイズも入らず、server を追加しても増えるのは 1 行です。
+- **ツールは使う前から context を消費します。** JSON ツールとしてバインドすると、その turn で必要かどうかにかかわらず、すべての server のスキーマが毎回の呼び出しに乗ります。AlphaSharpe では prompt に載るのは server ごとに 1 行だけで、agent は server の完全なドキュメントを、初めて必要になったときにファイルから読みます。token を節約でき、ノイズも入らず、server を追加しても増えるのは 1 行です。
 - **金融データは文章ではなく表です。** 12 銘柄の 10 年分の日足は約 30,000 行になります。モデルはそれをテキストとして扱えず、そのまま貼り付ければ context window が埋まってしまいます。コードなら agent はデータを集計、変換し、チャートにし、バリュエーションモデルやバックテストに渡せます。context に戻るのは結果だけです。
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ginlix-ai/LangAlpha/main/assets/readme/diagrams/ptc.webp" alt="Programmatic tool calling：モデルは sandbox 内で MCP server を Python モジュールとして import するコードを書き、生の行データは sandbox にとどまり、結果だけがモデルに戻る" width="880" />
+  <img src="https://raw.githubusercontent.com/tubackkhoa/alphasharpe/master/assets/readme/diagrams/ptc.webp" alt="Programmatic tool calling：モデルは sandbox 内で MCP server を Python モジュールとして import するコードを書き、生の行データは sandbox にとどまり、結果だけがモデルに戻る" width="880" />
 </p>
 
 コードはデフォルトであって、唯一の経路ではありません。どの MCP ツールも、Plugins ページでツールごとに設定すれば、通常の JSON tool call として実行できます。口座操作のように、呼び出し 1 つひとつを個別に見せるべき機微な操作にはこちらが向いています。注文ツールは常にこの方式で、[統制された経路](#統制された注文)上で実行されます。
@@ -266,9 +266,9 @@ LangAlpha は 2026 年 1 月の最初のリリース以来、programmatic tool c
 - **ファンダメンタルズとマクロ**：財務諸表と財務比率、アナリストデータ、インサイダー取引、決算カレンダーと経済カレンダー、マクロ系列、イールドカーブ。
 - **開示資料とテキスト**：SEC 開示資料と決算説明会のトランスクリプト、X の投稿、Web ページ。
 
-LangAlpha 独自のデータ server は、コードで扱いやすいように作られています。市場データツールはすべて同じエンベロープ（`symbol`、`currency`、`timezone`、`count`、`data`、`source`）を返し、時系列は古い順に並び、失敗は型付きのエラーコードとして返ります。そのため agent のコードは、文章を解析するのではなく、結果をそのままインデックスで参照できます。
+AlphaSharpe 独自のデータ server は、コードで扱いやすいように作られています。市場データツールはすべて同じエンベロープ（`symbol`、`currency`、`timezone`、`count`、`data`、`source`）を返し、時系列は古い順に並び、失敗は型付きのエラーコードとして返ります。そのため agent のコードは、文章を解析するのではなく、結果をそのままインデックスで参照できます。
 
-provider は市場ごとにフォールバックします。米国データには LangAlpha.ai のリアルタイムフィード、ファンダメンタルズとマクロには FMP、無料のフォールバック先として Yahoo Finance を使います。Web 検索は Tavily、Serper、Exa、Parallel、Bocha、DeepSeek に対応します。Web 取得は組み込みのクローラーを使い、オプションで Firecrawl か DeepSeek に委譲でき、provider ごとのサーキットブレーカーで保護されています。
+provider は市場ごとにフォールバックします。米国データには AlphaSharpe.ai のリアルタイムフィード、ファンダメンタルズとマクロには FMP、無料のフォールバック先として Yahoo Finance を使います。Web 検索は Tavily、Serper、Exa、Parallel、Bocha、DeepSeek に対応します。Web 取得は組み込みのクローラーを使い、オプションで Firecrawl か DeepSeek に委譲でき、provider ごとのサーキットブレーカーで保護されています。
 
 データ以外に、agent は次のツールを使います。
 
@@ -279,7 +279,7 @@ provider は市場ごとにフォールバックします。米国データに�
 | 出力 | チャット内にインタラクティブなウィジェットを表示し、銘柄のライブチャートに注釈を描く |
 | 協調 | [subagent と workflow](#subagent-と-agent-チーム) を起動し、構造化された質問をあなたに投げ、有効にすれば todo リストも管理する |
 | あなたの接続 | OAuth またはヘッダー認証による証券口座とリモート MCP server、Agent Plugins |
-| メッセージ | LangAlpha.ai では、接続済みのチャネルで、ファイルを添付してあなたにメッセージを送る |
+| メッセージ | AlphaSharpe.ai では、接続済みのチャネルで、ファイルを添付してあなたにメッセージを送る |
 
 **データ来歴**レイヤーは、agent が触れたすべてのソースを、モデルの context の外で記録します。対象は、市場データと MCP の呼び出し（モデルがツールを直接呼んだ場合も、sandbox 内で agent の Python や Bash が呼んだ場合も含む）、Web 検索と取得したページ、SEC 開示資料、そして agent が読んだファイルと memory です。各レコードには provider、マスク済みの引数、タイムスタンプ、結果のフィンガープリントが含まれ、結果そのものも 64 KB まで保存され、呼び出しを行った turn と agent（main agent か subagent か）に紐づけられます。Sources パネルは turn ごとにこれらを一覧表示し、API も同じレコードを返すので、回答をその根拠と突き合わせて確かめられます。
 
@@ -296,7 +296,7 @@ main agent は、それぞれ独自の context window を持つ **subagent** に
 **workflow** はスケールをさらに広げます。大規模な調査では、agent は workflow を実行します。workflow は短い JavaScript プログラムで、サーバー上の sandbox 化された QuickJS runtime の中で、`agent()`、`parallel()`、`pipeline()` を使って subagent に作業を振り分けます。保存済みの workflow を名前で実行することも、その場で新しく書くこともできます。ループを回すのは会話ではなくプログラムなので、100 社のスクリーニングでも 100 turn はかかりません。ただし、100 個の subagent 分の token は消費します。
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ginlix-ai/LangAlpha/main/assets/readme/diagrams/teams.webp" alt="context に仮説、計画、調査結果だけを保持する main agent が、subagent と、100 回の agent() 呼び出しに振り分ける workflow に作業を任せる。それぞれ tool call ではなく調査結果を返し、subagent は workspace のファイルを共有する" width="880" />
+  <img src="https://raw.githubusercontent.com/tubackkhoa/alphasharpe/master/assets/readme/diagrams/teams.webp" alt="context に仮説、計画、調査結果だけを保持する main agent が、subagent と、100 回の agent() 呼び出しに振り分ける workflow に作業を任せる。それぞれ tool call ではなく調査結果を返し、subagent は workspace のファイルを共有する" width="880" />
 </p>
 
 ### Context の組み立て方
@@ -304,7 +304,7 @@ main agent は、それぞれ独自の context window を持つ **subagent** に
 モデルへの呼び出しはすべて、最も安定したものから最も変わりやすいものの順に並んだレイヤーで組み立てられます。そのため長いセッションでも、provider の prompt cache に継続してヒットします。
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ginlix-ai/LangAlpha/main/assets/readme/diagrams/context.webp" alt="1 回のモデル呼び出しを、最も安定したものから最も変わりやすいものへ並べた 5 つのレイヤー：ツール、system prompt、固定された thread baseline、履歴、市場情報のスタンプを含む末尾。最初の 4 つのレイヤーの後にそれぞれキャッシュポイントがある" width="880" />
+  <img src="https://raw.githubusercontent.com/tubackkhoa/alphasharpe/master/assets/readme/diagrams/context.webp" alt="1 回のモデル呼び出しを、最も安定したものから最も変わりやすいものへ並べた 5 つのレイヤー：ツール、system prompt、固定された thread baseline、履歴、市場情報のスタンプを含む末尾。最初の 4 つのレイヤーの後にそれぞれキャッシュポイントがある" width="880" />
 </p>
 
 - **System prompt。** 1 つのテンプレートを、使用中のモデルの guidance レベルに合わせてレンダリングします。
@@ -315,9 +315,9 @@ main agent は、それぞれ独自の context window を持つ **subagent** に
 
 ### モデル
 
-LangAlpha はフロンティアモデルだけに合わせて調整されているわけではありません。すべてのモデルを同じツールと middleware で動かすので、オープンウェイトのモデルでも、わずかなコストで同等の結果を得られます。thread の途中で provider を切り替えることもでき、失敗した呼び出しはリトライされ、その後は設定したモデルにフォールバックします。
+AlphaSharpe はフロンティアモデルだけに合わせて調整されているわけではありません。すべてのモデルを同じツールと middleware で動かすので、オープンウェイトのモデルでも、わずかなコストで同等の結果を得られます。thread の途中で provider を切り替えることもでき、失敗した呼び出しはリトライされ、その後は設定したモデルにフォールバックします。
 
-多くの provider は Chat Completions 形式を受け付けますが、いくつかの provider では、重要な情報が落ちる互換レイヤーにすぎません。LangAlpha は provider ごとに、そのモデルを最もよく活かす API 形式を選びます。たとえば OpenAI と Codex には OpenAI の [Responses API](https://platform.openai.com/docs/api-reference/responses)、Claude、Kimi、MiniMax、DeepSeek には Anthropic の [Messages API](https://docs.anthropic.com/en/api/messages) を使います。選択の決め手は 2 つです。
+多くの provider は Chat Completions 形式を受け付けますが、いくつかの provider では、重要な情報が落ちる互換レイヤーにすぎません。AlphaSharpe は provider ごとに、そのモデルを最もよく活かす API 形式を選びます。たとえば OpenAI と Codex には OpenAI の [Responses API](https://platform.openai.com/docs/api-reference/responses)、Claude、Kimi、MiniMax、DeepSeek には Anthropic の [Messages API](https://docs.anthropic.com/en/api/messages) を使います。選択の決め手は 2 つです。
 
 - **思考が保持されます。** reasoning は turn 内でも turn をまたいでも、各 provider 独自の形式でモデルに戻されます。Anthropic の署名付き thinking ブロック、OpenAI の暗号化された reasoning item、GLM の reasoning テキストです。
 - **runtime context は適切なチャネルで届きます。** harness はモデルに多くの runtime context を渡します。OpenAI 形式の API では `developer` メッセージとして、それを尊重する Anthropic と GLM では会話途中の `system` メッセージとして、それ以外では user メッセージの中に入れて送ります。
@@ -339,15 +339,15 @@ key と OAuth token は pgcrypto で保存時に暗号化されます。
 
 ### Skills と Plugins
 
-skill は [Agent Skills](https://agentskills.io/specification) 仕様に、plugin は [Agent Plugins 1.0.0](https://agent-plugins.org) 形式に従います。組み込みの MCP server と skill は [`plugins/`](plugins/) 内の plugin バンドルとして提供されます。これは、Plugins ページでアップロードしたり git URL からインストールしたりするものと同じ形式です。これらの標準に加えて、LangAlpha は次の機能を追加しています。
+skill は [Agent Skills](https://agentskills.io/specification) 仕様に、plugin は [Agent Plugins 1.0.0](https://agent-plugins.org) 形式に従います。組み込みの MCP server と skill は [`plugins/`](plugins/) 内の plugin バンドルとして提供されます。これは、Plugins ページでアップロードしたり git URL からインストールしたりするものと同じ形式です。これらの標準に加えて、AlphaSharpe は次の機能を追加しています。
 
 - **skill は必要なときに読み込まれます。** prompt に載るのは skill ごとに 1 行のマニフェストだけで、skill 全体は slash command か、agent が `SKILL.md` を読んだときに読み込まれます。automation ツールのように skill が持ち込むツールは、その skill が読み込まれるまで隠れたままです。
 - **自分の skill を、自分のコマンドで。** skill を zip でアップロードして好きな slash command を割り当てたり、agent に GitHub から workspace へインストールさせたりできます。
-- **plugin の拡張は 1 つのブロックに。** `mcp.json` は形式自体のフィールドしか受け付けません。LangAlpha が追加するものはすべて、形式で唯一の拡張ポイントである `plugin.json` の `extensions["ai.langalpha"]` の下に置かれます。prompt に届く server ごとの `description` と `instruction`、agent が各ツールを最初にどこまで見るかを決める `tool_exposure_mode`（`summary` または `detailed`）、そして server が必要とする各 credential とそのバインド先を示す `secrets` です。このブロックを取り除いても、パッケージはどの Agent Plugins ホストにもインストールできます。詳細は [`plugins/README.md`](plugins/README.md) を参照してください。
-- **サードパーティの server は隔離して動きます。** LangAlpha が所有していないコードの server は、アプリ自身の環境からではなく、`uvx` か `npx` でバージョンを固定して起動します。そのため、どちらか一方で SDK をアップグレードしても、もう一方が壊れることはありません。
+- **plugin の拡張は 1 つのブロックに。** `mcp.json` は形式自体のフィールドしか受け付けません。AlphaSharpe が追加するものはすべて、形式で唯一の拡張ポイントである `plugin.json` の `extensions["ai.langalpha"]` の下に置かれます。prompt に届く server ごとの `description` と `instruction`、agent が各ツールを最初にどこまで見るかを決める `tool_exposure_mode`（`summary` または `detailed`）、そして server が必要とする各 credential とそのバインド先を示す `secrets` です。このブロックを取り除いても、パッケージはどの Agent Plugins ホストにもインストールできます。詳細は [`plugins/README.md`](plugins/README.md) を参照してください。
+- **サードパーティの server は隔離して動きます。** AlphaSharpe が所有していないコードの server は、アプリ自身の環境からではなく、`uvx` か `npx` でバージョンを固定して起動します。そのため、どちらか一方で SDK をアップグレードしても、もう一方が壊れることはありません。
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ginlix-ai/LangAlpha/main/assets/readme/plugins-builtin-packages.webp" alt="Plugins ページの Packages タブ。6 つの組み込み plugin バンドルが並んでいる" width="720" />
+  <img src="https://raw.githubusercontent.com/tubackkhoa/alphasharpe/master/assets/readme/plugins-builtin-packages.webp" alt="Plugins ページの Packages タブ。6 つの組み込み plugin バンドルが並んでいる" width="720" />
   <br />
   <sub><b>Packages</b>：MCP server と skill をまとめた 6 つの組み込みバンドルは、それぞれ一括でオン・オフでき、自分のバンドルも 50 個まで追加できます</sub>
 </p>
@@ -366,21 +366,21 @@ skill は [Agent Skills](https://agentskills.io/specification) 仕様に、plugi
 ## フルスタックアーキテクチャ
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ginlix-ai/LangAlpha/main/assets/readme/diagrams/architecture.webp" alt="アーキテクチャ：Web、デスクトップ、チャットチャネルはマルチワーカーの FastAPI backend につながり、その run ライフサイクルが agent を駆動する。agent は sandbox 化された computer の中で動き、そのファイルは Postgres とオブジェクトストレージに永続化される。証券口座とリモート MCP への呼び出しは、credential を付与する egress relay を通って外に出る" width="880" />
+  <img src="https://raw.githubusercontent.com/tubackkhoa/alphasharpe/master/assets/readme/diagrams/architecture.webp" alt="アーキテクチャ：Web、デスクトップ、チャットチャネルはマルチワーカーの FastAPI backend につながり、その run ライフサイクルが agent を駆動する。agent は sandbox 化された computer の中で動き、そのファイルは Postgres とオブジェクトストレージに永続化される。証券口座とリモート MCP への呼び出しは、credential を付与する egress relay を通って外に出る" width="880" />
 </p>
 
 turn は、それを開始した HTTP 接続から独立したバックグラウンドの run として実行されます。イベントは run ごとの Redis stream を経由して SSE で配信されるため、タブを閉じてもネットワークが切れても何も失われません。クライアントは再接続して追いつき、完了した turn は LangGraph の checkpoint から再生されます。Postgres が信頼できる唯一の情報源で、Redis は転送路にすぎないため、backend は複数のワーカーで動き、どのワーカーでもストリームの配信、キューの処理、孤立した run の復旧を担当できます。設定すれば、agent の run は LangSmith にトレースされ、backend は OpenTelemetry でトレースとメトリクスをエクスポートします。
 
 **ファイルは sandbox より長く残ります。** 各 turn の後と computer が停止するたびに、変更のあった workspace フォルダはすべてスナップショットされます。マニフェストは、パスごとに 1 行の Postgres レコードです。データ本体は sandbox から S3 互換のオブジェクトストレージへ直接送られ、オブジェクトストレージなしで運用している場合は Postgres に保存されます。computer が停止している間もファイルブラウザとダウンロードは使え、作り直した sandbox はスナップショットから復元されます。1 週間停止したままの Daytona computer は、さらにディスク全体をコールドストレージにアーカイブし、次回の起動時にそこから再開します。
 
-**チャネルゲートウェイ**は LangAlpha.ai の一部です。Slack、Discord、Telegram、Feishu、iMessage の会話を Web アプリと同じチャット API に届け、automation の結果を選んだチャネルに投稿します。
+**チャネルゲートウェイ**は AlphaSharpe.ai の一部です。Slack、Discord、Telegram、Feishu、iMessage の会話を Web アプリと同じチャット API に届け、automation の結果を選んだチャネルに投稿します。
 
 ### 統制された注文
 
 注文は実際のお金を動かすため、専用の経路を通ります。注文ツールは direct な JSON 呼び出しに固定されています。1 回の呼び出しが 1 件の注文になり、システムはそれを把握し、表示し、止めることができます。sandbox のスクリプトなら 1 回の実行で何件でも注文を出せてしまうため、注文ツールが sandbox に公開されることはありません。
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ginlix-ai/LangAlpha/main/assets/readme/diagrams/orders.webp" alt="統制された注文：モデルの注文呼び出しは記録され、承認のためにあなたに表示される。承認によって実行トークンが発行され、egress relay がそれを検証し、1 回限りの送信権を確保して、保存済みの credential で注文を送る" width="880" />
+  <img src="https://raw.githubusercontent.com/tubackkhoa/alphasharpe/master/assets/readme/diagrams/orders.webp" alt="統制された注文：モデルの注文呼び出しは記録され、承認のためにあなたに表示される。承認によって実行トークンが発行され、egress relay がそれを検証し、1 回限りの送信権を確保して、保存済みの credential で注文を送る" width="880" />
 </p>
 
 - **接続ごとの同意。** 証券口座を接続するときに、どの capability グループを許可するかを選びます。relay は、モデルが何を求めても、その範囲外の呼び出しをすべて拒否します。
@@ -398,25 +398,25 @@ turn は、それを開始した HTTP 接続から独立したバックグラウ
 ## ロードマップ
 
 - [x] リサーチ harness：コードで扱うデータ、永続する workspace、agent チーム
-- [x] LangAlpha.ai とデスクトップアプリ
+- [x] AlphaSharpe.ai とデスクトップアプリ
 - [x] 統制された注文を備えた証券口座連携
 - [ ] 暗号資産と予測市場向けに調整した agent
-- [ ] あなた自身の AI agent（ChatGPT、Claude）から LangAlpha に取引を引き渡せるようにする
+- [ ] あなた自身の AI agent（ChatGPT、Claude）から AlphaSharpe に取引を引き渡せるようにする
 
 ## コントリビュート
 
 Issue と pull request を歓迎します。[CONTRIBUTING.md](CONTRIBUTING.md) を参照してください。このリポジトリには、backend と agent のコア（[`src/`](src/)）、Web アプリ（[`web/`](web/)）、デスクトップシェル（[`desktop/`](desktop/)）、組み込み plugin（[`plugins/`](plugins/)）が含まれています。パートナーシップについては [contact@ginlix.ai](mailto:contact@ginlix.ai) までメールでご連絡ください。
 
-<a href="https://star-history.com/#ginlix-ai/langalpha&Date">
+<a href="https://star-history.com/#tubackkhoa/alphasharpe&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=ginlix-ai/langalpha&type=Date&theme=dark" />
-    <img alt="スター履歴" src="https://api.star-history.com/svg?repos=ginlix-ai/langalpha&type=Date" width="600" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=tubackkhoa/alphasharpe&type=Date&theme=dark" />
+    <img alt="スター履歴" src="https://api.star-history.com/svg?repos=tubackkhoa/alphasharpe&type=Date" width="600" />
   </picture>
 </a>
 
 ## 免責事項
 
-LangAlpha はソフトウェアであり、金融アドバイザーではありません。LangAlpha が生成するものはいずれも、投資助言でも、証券の売買の推奨でもありません。agent はあなたが与えた権限の範囲内でのみ動作し、あなたの口座で出されたすべての注文の責任はあなたにあります。必ずご自身でデューデリジェンスを行ってください。
+AlphaSharpe はソフトウェアであり、金融アドバイザーではありません。AlphaSharpe が生成するものはいずれも、投資助言でも、証券の売買の推奨でもありません。agent はあなたが与えた権限の範囲内でのみ動作し、あなたの口座で出されたすべての注文の責任はあなたにあります。必ずご自身でデューデリジェンスを行ってください。
 
 ## ライセンス
 

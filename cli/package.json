@@ -5,10 +5,10 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ginlix-ai/LangAlpha.git",
+    "url": "git+https://github.com/tubackkhoa/alphasharpe.git",
     "directory": "cli"
   },
-  "homepage": "https://github.com/ginlix-ai/LangAlpha/tree/main/cli#readme",
+  "homepage": "https://github.com/tubackkhoa/alphasharpe/tree/master/cli#readme",
   "type": "module",
   "bin": {
     "la": "dist/la.mjs",

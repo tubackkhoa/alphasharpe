@@ -1,6 +1,6 @@
-# Running LangAlpha on Kubernetes
+# Running AlphaSharpe on Kubernetes
 
-These manifests run LangAlpha on a Kubernetes cluster: the backend (the API and
+These manifests run AlphaSharpe on a Kubernetes cluster: the backend (the API and
 the agent) and the web app, and, if you want them, the routes in front, the SSH
 tunnel gateway and a throwaway database for a trial. They are plain Kubernetes
 YAML assembled with kustomize, which `kubectl` has built in (`kubectl apply
@@ -171,7 +171,7 @@ Build from a clean clone: the web build reads `web/.env` when one is in the
 build context, and a developer's local file would end up in the bundle.
 
 ```bash
-git clone https://github.com/ginlix-ai/langalpha.git && cd langalpha
+git clone https://github.com/tubackkhoa/alphasharpe.git && cd alphasharpe
 REG=registry.example.com/langalpha
 TAG=$(git rev-parse --short HEAD)
 

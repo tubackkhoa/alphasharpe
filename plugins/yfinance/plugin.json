@@ -5,9 +5,9 @@
   "description": "Yahoo Finance as four servers: price history with dividends and splits, financial statements and valuations, analyst and insider data, and the market screener with sector and calendar views.",
   "author": {
     "name": "LangAlpha",
-    "url": "https://langalpha.ai"
+    "url": "https://alphasharpe.ai"
   },
-  "homepage": "https://langalpha.ai",
+  "homepage": "https://alphasharpe.ai",
   "repository": "https://github.com/ranaroussi/yfinance",
   "license": "Apache-2.0",
   "keywords": [

@@ -1,6 +1,6 @@
-# Contributing to LangAlpha
+# Contributing to AlphaSharpe
 
-Thanks for your interest in contributing to LangAlpha! This guide covers how to
+Thanks for your interest in contributing to AlphaSharpe! This guide covers how to
 set up your environment and submit changes.
 
 > **Working language:** English is our preferred language for communication.
@@ -20,7 +20,7 @@ The whole stack — backend, frontend, PostgreSQL, and Redis — runs with Docke
 Compose:
 
 ```bash
-git clone https://github.com/ginlix-ai/langalpha.git
+git clone https://github.com/tubackkhoa/alphasharpe.git
 cd langalpha
 cp .env.example .env
 make config   # interactive wizard: LLM, data, sandbox, web search, and web fetch
@@ -65,7 +65,7 @@ source .venv/bin/activate && scrapling install
 ## Contributing Changes
 
 1. **Please start a feature with an issue.** Before building a feature, we'd
-   kindly ask you to open a [GitHub Issue](https://github.com/ginlix-ai/langalpha/issues)
+   kindly ask you to open a [GitHub Issue](https://github.com/tubackkhoa/alphasharpe/issues)
    with a short proposal. This lets a maintainer weigh in early and ensures a
    swift follow-up once your pull request lands. Bug fixes are welcome to go
    straight to a PR.
@@ -99,17 +99,17 @@ source .venv/bin/activate && scrapling install
 
 ## Reporting Issues
 
-Open a [GitHub Issue](https://github.com/ginlix-ai/langalpha/issues) with what you
+Open a [GitHub Issue](https://github.com/tubackkhoa/alphasharpe/issues) with what you
 expected vs what happened, steps to reproduce, and relevant logs or screenshots.
 
 ## Questions?
 
-Open a [GitHub Discussion](https://github.com/ginlix-ai/langalpha/discussions) or
+Open a [GitHub Discussion](https://github.com/tubackkhoa/alphasharpe/discussions) or
 email [contact@ginlix.ai](mailto:contact@ginlix.ai).
 
 ## License
 
-LangAlpha is licensed under the [Apache License 2.0](LICENSE). By submitting a
+AlphaSharpe is licensed under the [Apache License 2.0](LICENSE). By submitting a
 contribution, you agree that it is licensed under those same Apache-2.0 terms
 (the standard "inbound = outbound" model — see Apache-2.0 §5). Please only submit
 work you have the right to license under those terms.

@@ -5,10 +5,10 @@
   "description": "How the agent reaches a conclusion. Valuation models and comps, coverage initiation and sector work, earnings preparation and post-mortems, and the trackers that keep a thesis honest as the facts move.",
   "author": {
     "name": "LangAlpha",
-    "url": "https://langalpha.ai"
+    "url": "https://alphasharpe.ai"
   },
-  "homepage": "https://langalpha.ai",
-  "repository": "https://github.com/ginlix-ai/langalpha",
+  "homepage": "https://alphasharpe.ai",
+  "repository": "https://github.com/tubackkhoa/alphasharpe",
   "license": "Apache-2.0",
   "keywords": [
     "research",

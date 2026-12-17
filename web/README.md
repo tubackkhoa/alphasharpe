@@ -1,6 +1,6 @@
-# LangAlpha Web
+# AlphaSharpe Web
 
-React frontend for LangAlpha — a vibe investing agent with AI-powered research, trading charts, and automated workflows.
+React frontend for AlphaSharpe — a vibe investing agent with AI-powered research, trading charts, and automated workflows.
 
 ## Features
 

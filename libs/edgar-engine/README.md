@@ -1,4 +1,4 @@
-# langalpha-edgar-engine
+# alphasharpe-edgar-engine
 
 Structured data from SEC EDGAR filings, built on [edgartools](https://github.com/dgunning/edgartools). It uses
 edgartools for company lookup, filing lists and downloads, and does its own parsing, so it works on edgartools

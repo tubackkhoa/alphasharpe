@@ -2,9 +2,9 @@
 
 const path = require('node:path')
 
-const REPO = 'https://github.com/ginlix-ai/langalpha'
-const HOSTED = 'https://langalpha.ai'
-const HOSTED_DOWNLOAD = 'https://langalpha.ai/download'
+const REPO = 'https://github.com/tubackkhoa/alphasharpe'
+const HOSTED = 'https://alphasharpe.ai'
+const HOSTED_DOWNLOAD = 'https://alphasharpe.ai/download'
 
 const SYSTEM_NAMES = { darwin: 'macOS', linux: 'Linux' }
 
