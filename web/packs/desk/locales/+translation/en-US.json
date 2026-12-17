@@ -48,7 +48,9 @@
       "opensIn": "opens in {{span}}",
       "noSession": "no session scheduled",
       "capValue": "${{value}}T",
-      "footnote": "Regular sessions, lunch breaks and exchange holidays; pre- and after-market trading is not shown. Market caps are approximate, in US dollars, from World Federation of Exchanges statistics and public estimates."
+      "footnote": "Regular sessions, lunch breaks and exchange holidays; pre- and after-market trading is not shown. Market caps are approximate, in US dollars, from World Federation of Exchanges statistics and public estimates.",
+      "showAll": "Show all {{n}} exchanges",
+      "showTop": "Show the top {{n}} only"
     },
     "span": {
       "days": "{{d}}d {{h}}h",

@@ -530,6 +530,38 @@
   background: var(--as-amber);
 }
 
+.as-board__more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.8rem 1.25rem;
+  border: none;
+  border-top: 1px solid var(--as-line);
+  background: transparent;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--as-accent);
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.as-board__more:hover {
+  background: color-mix(in srgb, var(--as-accent) 8%, transparent);
+}
+
+.as-board__more-icon {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 200ms ease;
+}
+
+.as-board__more[aria-expanded='true'] .as-board__more-icon {
+  transform: rotate(180deg);
+}
+
 .as-board__footnote {
   margin: 0;
   padding: 0.9rem 1.25rem 1.1rem;

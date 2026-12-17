@@ -1,4 +1,5 @@
-import { Fragment, useLayoutEffect, useRef } from 'react';
+import { Fragment, useId, useLayoutEffect, useRef, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useLocale } from '@/hooks/useLocale';
@@ -69,6 +70,9 @@ function groups(rows: readonly BoardRow[]): { phase: Phase; rows: BoardRow[]; st
   return out;
 }
 
+/** Rows shown before the reader asks for the rest. */
+const COLLAPSED_ROWS = 10;
+
 const GROUP_LABEL: Record<Phase, string> = {
   open: 'landing.board.groupOpen',
   break: 'landing.board.groupBreak',
@@ -81,7 +85,10 @@ export default function ExchangeBoard({ now }: { now: number }) {
   const rows = rankBoard(now);
   const summary = summarize(rows);
   const maxCap = Math.max(...rows.map((r) => r.exchange.capUsdT));
-  const order = rows.map((r) => r.exchange.mic).join(',');
+  const [expanded, setExpanded] = useState(false);
+  const shown = expanded ? rows : rows.slice(0, COLLAPSED_ROWS);
+  const tableId = useId();
+  const order = shown.map((r) => r.exchange.mic).join(',');
   const body = useRowFlip(order);
 
   return (
@@ -134,7 +141,7 @@ export default function ExchangeBoard({ now }: { now: number }) {
       </dl>
 
       <div className="as-board__scroll">
-        <table className="as-board__table">
+        <table id={tableId} className="as-board__table">
           <thead>
             <tr>
               <th scope="col" className="as-board__rank">#</th>
@@ -145,11 +152,11 @@ export default function ExchangeBoard({ now }: { now: number }) {
             </tr>
           </thead>
           <tbody ref={body}>
-            {groups(rows).map((group) => (
+            {groups(shown).map((group) => (
               <Fragment key={group.phase}>
                 <tr className="as-board__group" data-key={`group-${group.phase}`} data-phase={group.phase}>
                   <th scope="rowgroup" colSpan={5}>
-                    {t(GROUP_LABEL[group.phase], { n: group.rows.length })}
+                    {t(GROUP_LABEL[group.phase], { n: rows.filter((r) => r.state.phase === group.phase).length })}
                   </th>
                 </tr>
                 {group.rows.map(({ exchange, state, tz }, i) => (
@@ -193,6 +200,21 @@ export default function ExchangeBoard({ now }: { now: number }) {
           </tbody>
         </table>
       </div>
+
+      {rows.length > COLLAPSED_ROWS && (
+        <button
+          type="button"
+          className="as-board__more"
+          aria-expanded={expanded}
+          aria-controls={tableId}
+          onClick={() => setExpanded((open) => !open)}
+        >
+          {expanded
+            ? t('landing.board.showTop', { n: COLLAPSED_ROWS })
+            : t('landing.board.showAll', { n: rows.length })}
+          <ChevronDown className="as-board__more-icon" aria-hidden="true" />
+        </button>
+      )}
 
       <p className="as-board__footnote">{t('landing.board.footnote')}</p>
     </section>
