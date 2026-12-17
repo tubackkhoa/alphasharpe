@@ -1,0 +1,249 @@
+// @vitest-environment node
+/**
+ * The request's wording outside the dialog: in Chinese, and as plain text for
+ * a desktop notification, where the thread cannot be a link.
+ */
+import { describe, expect, it } from 'vitest';
+import i18n from '@/i18n';
+import type { CliApproval } from '@/api/cliApprovals';
+import { approvalNotes, approvalTitle, formatCountdown, requestSentenceText } from '../copy';
+
+const base: CliApproval = {
+  approval_id: 'ap-1',
+  status: 'pending',
+  action: 'workspace_delete',
+  target: { id: 'w-1', name: 'Research' },
+  details: { delete_files: true },
+  requester: {
+    kind: 'chief_of_staff',
+    thread_id: 't-1',
+    thread_title: 'Morning brief',
+    workspace_id: null,
+    workspace_name: null,
+    computer_name: null,
+  },
+  created_at: '2026-11-14T00:00:00Z',
+  expires_at: '2026-11-14T00:05:00Z',
+};
+
+describe('cliApprovals copy', () => {
+  it('puts an automation change this build has no words for as the plain question, wherever it runs', () => {
+    const t = i18n.getFixedT('en-US');
+    const newer = {
+      ...base,
+      action: 'automation_change',
+      target: { id: 'a-1', name: 'Morning brief' },
+      details: { kind: 'pause', automation_name: 'Morning brief', prompt_preview: null, workspace_name: 'AMD', computer_name: 'Laptop', in_home: false },
+    } as unknown as CliApproval;
+    expect(requestSentenceText(t, newer)).toBe(
+      'Your Chief of Staff asked in “Morning brief” to do something this version of the app cannot describe. Reload the page to see what it is.',
+    );
+  });
+
+  it('reads as plain text, the thread unlinked', () => {
+    const t = i18n.getFixedT('en-US');
+    expect(approvalTitle(t, base)).toBe('Delete workspace “Research”?');
+    expect(requestSentenceText(t, base)).toBe(
+      'Your Chief of Staff asked in “Morning brief” to delete this workspace, its threads and its files.',
+    );
+  });
+
+  it('words each requester in Chinese', () => {
+    const t = i18n.getFixedT('zh-CN');
+    expect(approvalTitle(t, base)).toBe('删除工作区“Research”？');
+    expect(requestSentenceText(t, base)).toBe('CoS Agent 在“Morning brief”中请求删除这个工作区及其中的对话和文件。');
+    const analyst = { ...base, requester: { ...base.requester, kind: 'analyst' as const, workspace_name: 'NVDA' } };
+    expect(requestSentenceText(t, analyst)).toBe('“NVDA”的分析师在“Morning brief”中请求删除这个工作区及其中的对话和文件。');
+    const command: CliApproval = {
+      ...base,
+      action: 'computer_remove',
+      target: { id: 'c-1', name: 'Box' },
+      details: { remove_key: false, delete_files: false, delete_workspaces: [], delete_workspace_names: [] },
+      requester: { ...base.requester, kind: 'command', thread_id: null, thread_title: null, computer_name: 'My Mac' },
+    };
+    expect(approvalTitle(t, command)).toBe('移除计算机“Box”？');
+    expect(requestSentenceText(t, command)).toBe('“My Mac”上运行的命令请求移除这台计算机。');
+  });
+
+  it('words the requests that start work, in English and Chinese', () => {
+    const analyst = { ...base.requester, kind: 'analyst' as const, workspace_name: 'NVDA', thread_title: 'Earnings prep' };
+    const at = (request: Pick<CliApproval, 'action' | 'target' | 'details'>): CliApproval =>
+      ({ ...base, requester: analyst, ...request }) as CliApproval;
+    const send = at({
+      action: 'thread_send',
+      target: { id: 't-5', name: 'Q3 prep' },
+      details: { kind: 'send', message_preview: 'Hi', workspace_name: 'AMD', computer_name: 'Laptop', in_home: false },
+    });
+    const retry = at({
+      action: 'thread_send',
+      target: { id: 't-5', name: 'Q3 prep' },
+      details: { kind: 'retry', message_preview: null, workspace_name: 'AMD', computer_name: 'Laptop', in_home: false },
+    });
+    const home = at({
+      action: 'thread_create',
+      target: { id: 'w-h', name: null },
+      details: { message_preview: null, workspace_name: null, computer_name: 'Laptop', in_home: true },
+    });
+    const named = at({
+      action: 'thread_create',
+      target: { id: 'w-3', name: 'AMD' },
+      details: { message_preview: null, workspace_name: 'AMD', computer_name: null, in_home: false },
+    });
+    const trigger = at({
+      action: 'automation_change',
+      target: { id: 'a-1', name: 'Morning brief' },
+      details: {
+        kind: 'trigger',
+        automation_name: 'Morning brief',
+        prompt_preview: null,
+        workspace_name: null,
+        computer_name: 'Laptop',
+        in_home: true,
+      },
+    });
+    const resume = at({
+      action: 'automation_change',
+      target: { id: 'a-1', name: 'Morning brief' },
+      details: {
+        kind: 'resume',
+        automation_name: 'Morning brief',
+        prompt_preview: null,
+        workspace_name: 'AMD',
+        computer_name: 'Laptop',
+        in_home: false,
+      },
+    });
+    const create = at({
+      action: 'automation_change',
+      target: { id: null, name: 'Morning brief' },
+      details: {
+        kind: 'create',
+        automation_name: 'Morning brief',
+        prompt_preview: null,
+        workspace_name: 'AMD',
+        computer_name: 'Laptop',
+        in_home: false,
+      },
+    });
+    const editNowhere = at({
+      action: 'automation_change',
+      target: { id: 'a-1', name: 'Morning brief' },
+      details: {
+        kind: 'edit',
+        automation_name: 'Morning brief',
+        prompt_preview: null,
+        workspace_name: null,
+        computer_name: null,
+        in_home: false,
+      },
+    });
+
+    const en = i18n.getFixedT('en-US');
+    expect(approvalTitle(en, send)).toBe('Send a message to “Q3 prep”?');
+    expect(approvalTitle(en, retry)).toBe('Retry the failed turn in “Q3 prep”?');
+    expect(requestSentenceText(en, retry)).toBe(
+      "The analyst in “NVDA” asked in “Earnings prep” to run this thread's failed turn again on “Laptop”.",
+    );
+    expect(approvalTitle(en, home)).toBe('Start a thread with your Chief of Staff?');
+    expect(approvalTitle(en, named)).toBe('Start a thread in “AMD”?');
+    expect(approvalTitle(en, trigger)).toBe('Run automation “Morning brief”?');
+    expect(requestSentenceText(en, trigger)).toBe(
+      'The analyst in “NVDA” asked in “Earnings prep” to run this automation now, with your Chief of Staff on “Laptop”.',
+    );
+    expect(approvalTitle(en, editNowhere)).toBe('Change automation “Morning brief”?');
+    expect(requestSentenceText(en, editNowhere)).toBe('The analyst in “NVDA” asked in “Earnings prep” to change this automation.');
+    expect(approvalTitle(en, resume)).toBe('Resume automation “Morning brief”?');
+    expect(requestSentenceText(en, resume)).toBe(
+      'The analyst in “NVDA” asked in “Earnings prep” to resume this automation, which runs in “AMD” on “Laptop”.',
+    );
+    for (const a of [send, retry, home, trigger, resume, create, editNowhere]) expect(approvalNotes(en, a)).toEqual([]);
+
+    const zh = i18n.getFixedT('zh-CN');
+    expect(approvalTitle(zh, send)).toBe('向对话“Q3 prep”发送消息？');
+    expect(requestSentenceText(zh, send)).toBe('“NVDA”的分析师在“Earnings prep”中请求在“Laptop”上向这个对话发送消息。');
+    expect(approvalTitle(zh, retry)).toBe('重试对话“Q3 prep”中失败的一轮？');
+    expect(approvalTitle(zh, home)).toBe('与 CoS Agent 新建对话？');
+    expect(requestSentenceText(zh, home)).toBe('“NVDA”的分析师在“Earnings prep”中请求在“Laptop”上与 CoS Agent 新建对话。');
+    expect(approvalTitle(zh, create)).toBe('创建自动化“Morning brief”？');
+    expect(requestSentenceText(zh, create)).toBe(
+      '“NVDA”的分析师在“Earnings prep”中请求创建这个自动化，它将在“Laptop”上的“AMD”中运行。',
+    );
+    expect(approvalTitle(zh, resume)).toBe('继续自动化“Morning brief”？');
+    expect(requestSentenceText(zh, resume)).toBe(
+      '“NVDA”的分析师在“Earnings prep”中请求继续这个自动化，它在“Laptop”上的“AMD”中运行。',
+    );
+    expect(requestSentenceText(zh, trigger)).toBe(
+      '“NVDA”的分析师在“Earnings prep”中请求立即由 CoS Agent 在“Laptop”上运行这个自动化。',
+    );
+  });
+
+  it('words the secret requests, for the dialog and the desktop notification, in English and Chinese', () => {
+    const command = { ...base.requester, kind: 'command' as const, thread_id: null, thread_title: null, computer_name: 'My Mac' };
+    const request = (exists: boolean): CliApproval => ({
+      ...base,
+      requester: command,
+      action: 'secret_request',
+      target: { name: 'GITHUB_TOKEN', exists },
+      details: { description: 'GitHub PAT', reason: 'To push the release tag' },
+    });
+    const remove: CliApproval = { ...base, requester: command, action: 'secret_delete', target: { name: 'OLD_KEY' }, details: {} };
+
+    const en = i18n.getFixedT('en-US');
+    expect(approvalTitle(en, request(false))).toBe('Add secret “GITHUB_TOKEN”?');
+    expect(requestSentenceText(en, request(false))).toBe('A command on “My Mac” asked to add this secret to Secrets.');
+    expect(approvalTitle(en, request(true))).toBe('Replace secret “GITHUB_TOKEN”?');
+    expect(requestSentenceText(en, request(true))).toBe("A command on “My Mac” asked to replace this secret's value.");
+    expect(approvalNotes(en, request(true))).toEqual([
+      'This replaces the value saved now.',
+      'Code on any of your computers can read this value. Save it only if you expected this request.',
+    ]);
+    expect(approvalTitle(en, remove)).toBe('Delete secret “OLD_KEY”?');
+    expect(requestSentenceText(en, remove)).toBe('A command on “My Mac” asked to delete this secret.');
+    expect(approvalNotes(en, remove)).toEqual(["This can't be undone."]);
+
+    const zh = i18n.getFixedT('zh-CN');
+    expect(approvalTitle(zh, request(false))).toBe('添加密钥“GITHUB_TOKEN”？');
+    expect(requestSentenceText(zh, request(false))).toBe('“My Mac”上运行的命令请求添加这个密钥。');
+    expect(approvalTitle(zh, request(true))).toBe('替换密钥“GITHUB_TOKEN”？');
+    expect(requestSentenceText(zh, request(true))).toBe('“My Mac”上运行的命令请求替换这个密钥的值。');
+    expect(approvalTitle(zh, remove)).toBe('删除密钥“OLD_KEY”？');
+    expect(requestSentenceText(zh, remove)).toBe('“My Mac”上运行的命令请求删除这个密钥。');
+    expect(approvalNotes(zh, request(false))).toEqual([
+      '你任何一台电脑上运行的代码都能读到这个值。如果你没有预料到这个请求，请不要保存。',
+    ]);
+  });
+
+  it('words an import by its count and file, in English and Chinese', () => {
+    const command = { ...base.requester, kind: 'command' as const, thread_id: null, thread_title: null, computer_name: 'My Mac' };
+    const imp = (source: string, count: number): CliApproval => ({
+      ...base,
+      requester: command,
+      action: 'secret_import',
+      target: { secrets: Array.from({ length: count }, (_, i) => ({ name: `KEY_${i}`, exists: i === 0 })) },
+      details: { source, reason: '', skipped: [] },
+    });
+    const en = i18n.getFixedT('en-US');
+    expect(approvalTitle(en, imp('/home/workspace/proj/.env', 2))).toBe('Import 2 secrets from “.env”?');
+    expect(approvalTitle(en, imp('C:\\work\\.env.local', 1))).toBe('Import 1 secret from “.env.local”?');
+    expect(approvalTitle(en, imp('', 4))).toBe('Import 4 secrets?');
+    expect(requestSentenceText(en, imp('/x/.env', 2))).toBe('A command on “My Mac” asked to import these secrets into Secrets.');
+    expect(approvalNotes(en, imp('/x/.env', 2))).toEqual([
+      'These values come from a file on the computer, which the agent can write. Code on any of your computers can read them.',
+    ]);
+
+    const zh = i18n.getFixedT('zh-CN');
+    expect(approvalTitle(zh, imp('/home/workspace/proj/.env', 2))).toBe('从“.env”导入 2 个密钥？');
+    expect(approvalTitle(zh, imp('', 1))).toBe('导入 1 个密钥？');
+    expect(requestSentenceText(zh, imp('/x/.env', 2))).toBe('“My Mac”上运行的命令请求导入这些密钥。');
+    expect(approvalNotes(zh, imp('/x/.env', 2))).toEqual([
+      '这些值来自这台电脑上的一个文件，Agent 可以改写这个文件。你任何一台电脑上运行的代码都能读到它们。',
+    ]);
+  });
+
+  it('counts down in minutes, and in hours past one', () => {
+    expect(formatCountdown(90_000)).toBe('1:30');
+    expect(formatCountdown(59_001)).toBe('1:00');
+    expect(formatCountdown(3_725_000)).toBe('1:02:05');
+    expect(formatCountdown(-5)).toBe('0:00');
+  });
+});

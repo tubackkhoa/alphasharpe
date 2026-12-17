@@ -1,0 +1,40 @@
+/* Dashboard Header Search Styles */
+
+.dashboard-search-form {
+  position: relative;
+  width: 100%;
+}
+
+.dashboard-search-icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.dashboard-search-input {
+  flex: 1;
+  height: 100%;
+  padding: 0;
+  font-size: var(--cs-text-field, 0.875rem);
+  background: transparent;
+}
+
+.dashboard-search-placeholder {
+  color: var(--color-text-tertiary);
+  font-size: var(--cs-text-menu, 1em);
+  text-transform: var(--term-case);
+  letter-spacing: calc(0.04em * var(--term-track));
+}
+
+/* The phone's field is a button that opens the palette (DashboardHeader):
+   its placeholder sits where the input's does. */
+.dashboard-search-button-text {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

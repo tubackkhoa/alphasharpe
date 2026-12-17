@@ -1,0 +1,165 @@
+/**
+ * A failed start and its fixes, as the computer surfaces read them: whether
+ * a row shows the failure, which fix it offers beside Start, how this client
+ * can reconnect a machine, and a refused reinstall or reconnect in words.
+ */
+import type { useTranslation } from 'react-i18next';
+
+import type { Computer, ComputerReconnectTarget, ComputerStartFailure, StartFailureRemedy } from '@/types/api';
+
+import { apiErrorDetailMessage, apiErrorObject, apiErrorReason, apiErrorStatus } from '@/api/errors';
+import { folderMarkedOwner } from '../utils/sshLimit';
+import { connectionExplains, statusIsConnection } from '../utils/computerStatus';
+import { activeSpecChange } from './specChangeUi';
+
+type Translate = ReturnType<typeof useTranslation>['t'];
+
+/** A fix a failed start offers, which waiting or retrying cannot make. */
+export type StartFailureRepair = Exclude<StartFailureRemedy, 'retry'>;
+
+/**
+ * What every computer surface shows of a failed start: the failure, if any
+ * is news, whether it is `stale` (kept, dimmed, while a new attempt runs),
+ * and the fix offered beside it.
+ */
+export interface StartFailureView {
+  failure: ComputerStartFailure | null;
+  stale: boolean;
+  remedy: StartFailureRepair | null;
+}
+
+/**
+ * The one reading of a failed start, or null where there is nothing to show.
+ *
+ * At rest (stopped, in error) the failure is news. While a new start or
+ * connection runs it is kept, stale: the server holds it on the row until an
+ * attempt succeeds, and dropping it as one begins, to put it back if that
+ * fails too, would move everything under it twice. Running, or under a spec
+ * change, it is no news; nor is a failure from before the machine paired
+ * with another account, which it no longer explains.
+ *
+ * A machine whose status is its connection is never started, so a failure
+ * to reach it says nothing its connection line does not, unless it needs a
+ * repair or is in error. Any other failure (a use refused, a start that
+ * reached it and failed there) holds it stopped however it connects, and is
+ * the one line that says why. Reinstall and Reconnect are its own; a computer in
+ * error is past them, as the routes take only a stopped one. A machine that
+ * paired again elsewhere needs no failed start to offer Reconnect: Start
+ * alone cannot bring it back, and the server repairs one still running.
+ */
+export function startFailureView(computer: Computer): StartFailureView | null {
+  const { status } = computer;
+  const elsewhere = pairedElsewhere(computer);
+  const attempting = status === 'starting' || status === 'stopping';
+  const kept = computer.start_failure;
+  let failure = kept
+    && (status === 'stopped' || status === 'error' || attempting)
+    && !activeSpecChange(computer)
+    && (!elsewhere || kept.code === 'paired_elsewhere')
+    ? kept
+    : null;
+  const connects = statusIsConnection(computer);
+  const repair = connects && (failure?.remedy === 'reinstall' || failure?.remedy === 'reconnect') ? failure.remedy : null;
+  if (failure && connects && !repair && !elsewhere && status !== 'error' && connectionExplains(failure.code)) failure = null;
+  const remedy = elsewhere && (status === 'stopped' || status === 'running')
+    ? 'reconnect'
+    : repair && (status === 'stopped' || attempting) ? repair : null;
+  if (!failure && !remedy) return null;
+  return { failure, stale: !!failure && attempting, remedy };
+}
+
+/** Whether the machine paired again with another account, which only Reconnect undoes. */
+export function pairedElsewhere(computer: Computer): boolean {
+  return statusIsConnection(computer) && !!computer.ssh?.paired_elsewhere;
+}
+
+/**
+ * Whether *b* is the login *a* named, key and all: a refusal answers for the
+ * target it was sent with, and a new one on the same host (another user or
+ * port) is asked afresh rather than moved to on the old one's answer.
+ */
+export function sameReconnectTarget(a: ComputerReconnectTarget, b: ComputerReconnectTarget): boolean {
+  return (
+    a.host === b.host
+    && a.port === b.port
+    && a.username === b.username
+    && (a.tunnel_id ?? null) === (b.tunnel_id ?? null)
+    && a.host_key === b.host_key
+  );
+}
+
+/** The folder a reinstall offers in place of `root`: beside it, with a suffix. */
+export function suggestedNewFolder(root: string): string {
+  const trimmed = root.replace(/\/+$/, '');
+  return trimmed ? `${trimmed}-2` : '';
+}
+
+/**
+ * How this client can reconnect the computer: by the SSH command, by remote
+ * control of the Mac it runs on, or not here (`elsewhere`: a helper's Mac
+ * from where the helper cannot be paired; `otherMac`: this Mac is already
+ * another computer, whose helper pairing it here would take away).
+ */
+export type ReconnectWay = 'ssh' | 'thisMac' | 'elsewhere' | 'otherMac';
+
+export function reconnectWay(computer: Pick<Computer, 'ssh'>, thisMacIs: string | null, remoteControl: boolean): ReconnectWay {
+  if (!computer.ssh?.helper) return 'ssh';
+  if (!remoteControl) return 'elsewhere';
+  return thisMacIs ? 'otherMac' : 'thisMac';
+}
+
+/**
+ * A refused reinstall or reconnect, in this app's words for the refusals the
+ * routes name, else the server's own sentence. A folder another computer
+ * holds also says whose, so the dialog can offer to take it.
+ */
+export interface RestartRefusal {
+  message: string;
+  /** On `folder_marked`: the computer whose folder it is, which a retry may take it from. */
+  takeOver: string | null;
+  /** On `different_machine`: the machine holds nothing of the computer, which a retry may move there. */
+  moveTo?: boolean;
+}
+
+/** `action` names what was refused, for the line a refusal with no words of its own gets. */
+export function restartRefusal(err: unknown, t: Translate, action: 'reinstall' | 'reconnect'): RestartRefusal {
+  const takeOver = folderMarkedOwner(err);
+  if (takeOver) {
+    return {
+      takeOver,
+      message: t(
+        'computer.restartRefused.folderMarked',
+        'That folder is another computer\'s, possibly one from another {{brand}} account or server.',
+      ),
+    };
+  }
+  const server = apiErrorDetailMessage(err, t);
+  switch (apiErrorObject(err)?.code) {
+    case 'folder_owned':
+      // The server's sentence names the computer, which only it knows.
+      return {
+        takeOver: null,
+        message: server ?? t('computer.restartRefused.folderOwned', 'Another of your computers works in that folder. Remove it to free the folder.'),
+      };
+    // Only a machine on its way in or out: the server repairs a running one itself.
+    case 'not_stopped':
+      return { takeOver: null, message: t('computer.restartRefused.notStopped', 'This computer is connecting or disconnecting. Try again in a moment.') };
+    case 'spec_in_progress':
+      return { takeOver: null, message: t('computer.restartRefused.specInProgress', 'A spec change is running on this computer. Try again once it finishes.') };
+    case 'different_machine':
+      // The dialog words it, since it names the computer and the machine.
+      return { takeOver: null, moveTo: true, message: server ?? '' };
+  }
+  if (server) return { takeOver: null, message: server };
+  if (apiErrorStatus(err) === 503) {
+    return { takeOver: null, message: t('computer.restartRefused.unanswered', "The machine didn't answer. Check that it's on and connected, then try again.") };
+  }
+  const reason = apiErrorReason(err, t);
+  if (reason) return { takeOver: null, message: reason };
+  return {
+    takeOver: null,
+    message: action === 'reinstall'
+      ? t('computer.restartRefused.reinstallFailed', "Couldn't reinstall this computer. Try again.")
+      : t('computer.restartRefused.reconnectFailed', "Couldn't reconnect this computer. Try again."),
+  };
+}

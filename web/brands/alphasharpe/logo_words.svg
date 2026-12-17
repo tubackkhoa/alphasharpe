@@ -1,0 +1,8 @@
+<svg width="1920" height="1080" viewBox="0 0 1440 810" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="1440" height="810" fill="white"/>
+<g transform="translate(120 245) scale(5.2)">
+<path d="M40 30C36.5 22.5 31.5 19 26 19C18.5 19 12.5 23.5 12.5 30.5C12.5 37.5 18.5 42 26 42C31.5 42 36.5 38.5 40 30C42 35.5 44.5 40 48.5 42.5" stroke="black" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M40 30L43.5 24L46.5 27L50.5 17.5" stroke="black" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="400" y="452" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="150" font-weight="500" fill="black" letter-spacing="-3">AlphaSharpe</text>
+</svg>
