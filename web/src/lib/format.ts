@@ -50,6 +50,23 @@ export const nameCollator = perLocale((locale) => new Intl.Collator(locale, { nu
 export const shortMonthDay = createDateFormatter({ month: 'short', day: 'numeric' });
 export const clockTime = createDateFormatter({ hour: 'numeric', minute: '2-digit' });
 export const paddedClockTime = createDateFormatter({ hour: '2-digit', minute: '2-digit' });
+
+const zonedClocks = new Map<string, Intl.DateTimeFormat>();
+
+/** Hours and minutes on the wall clock of `timeZone` (an IANA name), as `locale` writes them. */
+export function zonedClockTime(d: Date | number, locale: string, timeZone: string): string {
+  const key = `${locale}\u0000${timeZone}`;
+  let fmt = zonedClocks.get(key);
+  if (!fmt) {
+    try {
+      fmt = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone });
+    } catch {
+      fmt = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+    }
+    zonedClocks.set(key, fmt);
+  }
+  return fmt.format(d);
+}
 export const mediumDate = createDateFormatter({ dateStyle: 'medium' });
 export const mediumTime = createDateFormatter({ timeStyle: 'medium' });
 export const shortWeekday = createDateFormatter({ weekday: 'short' });

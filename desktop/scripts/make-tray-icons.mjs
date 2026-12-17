@@ -22,14 +22,15 @@ const here = path.dirname(fileURLToPath(import.meta.url))
 const img = path.join(here, '..', '..', 'web', 'src', 'assets', 'img')
 const outDir = path.join(here, '..', 'resources')
 
+// Every stroke, whatever its paint (a color or the logo's gradient), in black.
 const glyph = fs.readFileSync(path.join(img, 'logo.svg'), 'utf8')
-  .replace(/stroke="white"/g, 'stroke="black"')
-  .replace(/stroke-width="3"/g, 'stroke-width="4.6"')
+  .replace(/stroke="[^"]*"/g, 'stroke="black"')
+  .replace(/stroke-width="[\d.]+"/g, 'stroke-width="4.6"')
   // The glyph's own extent, so it fills the menu bar's square.
   .replace('viewBox="0 0 60 60"', 'viewBox="6.5 6.5 47 47"')
 
 const squircle = fs.readFileSync(path.join(img, 'logo-favicon-dark.svg'), 'utf8')
-  .replace(/stroke-width="3"/g, 'stroke-width="4"')
+  .replace(/stroke-width="3(\.\d+)?"/g, 'stroke-width="4"')
 
 async function render(svg, size, file) {
   await sharp(Buffer.from(svg), { density: 72 * Math.ceil(size / 18) * 4 })

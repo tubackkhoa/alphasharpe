@@ -4,5 +4,56 @@
   },
   "deskRefusals": {
     "notFound": "That plan is no longer on the Desk."
+  },
+  "landing": {
+    "eyebrow": "Global markets · live",
+    "title": "AI-powered financial research and trading for <1>global markets.</1>",
+    "subtitle": "{{brand}} gives an AI analyst a computer of its own. It reads the filings, runs the numbers in code and hands you research and trade plans you can act on, on every major exchange.",
+    "pillars": {
+      "research": {
+        "title": "Deep research",
+        "body": "Filings, transcripts and live market data, read and cited."
+      },
+      "analysis": {
+        "title": "Analysis in code",
+        "body": "Every figure computed in a sandbox you can open and check."
+      },
+      "trading": {
+        "title": "Idea to order",
+        "body": "Trade plans with the risk set out, sent to your broker on your OK."
+      }
+    },
+    "stats": {
+      "open": "Exchanges open",
+      "inSession": "Market cap in session",
+      "ofTotal": "of ${{value}}T",
+      "next": "Next to open"
+    },
+    "board": {
+      "title": "The world’s 30 largest stock exchanges",
+      "caption": "Ranked live: exchanges in session first, then by market capitalisation.",
+      "utcLabel": "Coordinated Universal Time",
+      "exchange": "Exchange",
+      "localTime": "Local time",
+      "status": "Status",
+      "cap": "Market cap",
+      "groupOpen": "In session · {{n}}",
+      "groupBreak": "Lunch break · {{n}}",
+      "groupClosed": "Closed · {{n}}",
+      "open": "Open",
+      "break": "Lunch",
+      "closed": "Closed",
+      "closesIn": "closes in {{span}}",
+      "resumesIn": "resumes in {{span}}",
+      "opensIn": "opens in {{span}}",
+      "noSession": "no session scheduled",
+      "capValue": "${{value}}T",
+      "footnote": "Regular sessions, lunch breaks and exchange holidays; pre- and after-market trading is not shown. Market caps are approximate, in US dollars, from World Federation of Exchanges statistics and public estimates."
+    },
+    "span": {
+      "days": "{{d}}d {{h}}h",
+      "hours": "{{h}}h {{m}}m",
+      "minutes": "{{m}}m"
+    }
   }
 }

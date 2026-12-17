@@ -4,5 +4,56 @@
   },
   "deskRefusals": {
     "notFound": "这份计划已不在交易台上。"
+  },
+  "landing": {
+    "eyebrow": "全球市场 · 实时",
+    "title": "AI 驱动的金融研究与交易，覆盖<1>全球市场。</1>",
+    "subtitle": "{{brand}} 为 AI 分析师配备一台专属电脑：它阅读公告与财报，用代码完成计算，为你交付可执行的研究与交易计划，覆盖全球各大交易所。",
+    "pillars": {
+      "research": {
+        "title": "深度研究",
+        "body": "公告、电话会纪要与实时行情，逐条引用。"
+      },
+      "analysis": {
+        "title": "代码驱动的分析",
+        "body": "每个数字都在可查看的沙箱中计算得出。"
+      },
+      "trading": {
+        "title": "从想法到下单",
+        "body": "交易计划写明风险，经你确认后发送至券商。"
+      }
+    },
+    "stats": {
+      "open": "开市交易所",
+      "inSession": "交易中的市值",
+      "ofTotal": "共 {{value}} 万亿美元",
+      "next": "下一个开市"
+    },
+    "board": {
+      "title": "全球市值最大的 30 家证券交易所",
+      "caption": "实时排序：交易中的交易所在前，其后按市值排列。",
+      "utcLabel": "协调世界时",
+      "exchange": "交易所",
+      "localTime": "当地时间",
+      "status": "状态",
+      "cap": "市值",
+      "groupOpen": "交易中 · {{n}}",
+      "groupBreak": "午间休市 · {{n}}",
+      "groupClosed": "已收市 · {{n}}",
+      "open": "交易中",
+      "break": "午休",
+      "closed": "已收市",
+      "closesIn": "{{span}}后收市",
+      "resumesIn": "{{span}}后复市",
+      "opensIn": "{{span}}后开市",
+      "noSession": "暂无交易时段",
+      "capValue": "{{value}} 万亿美元",
+      "footnote": "按常规交易时段、午间休市与交易所假日计算，不含盘前盘后交易。市值为近似值（美元），来自世界交易所联合会统计及公开估算。"
+    },
+    "span": {
+      "days": "{{d}}天{{h}}小时",
+      "hours": "{{h}}小时{{m}}分",
+      "minutes": "{{m}}分钟"
+    }
   }
 }

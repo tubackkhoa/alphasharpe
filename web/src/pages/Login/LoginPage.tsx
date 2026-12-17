@@ -16,6 +16,8 @@ import AccountRecoveryHint from './AccountRecoveryHint';
 import EmailOnlyView from './EmailOnlyView';
 import MarketScanlines from './MarketScanlines';
 import EdgeGrain from './EdgeGrain';
+import { LANDING } from './landing';
+import { cn } from '@/lib/utils';
 import './AuthPage.css';
 import './LoginPage.css';
 
@@ -258,12 +260,12 @@ function LoginPage() {
   const inboxBackView: LoginView = FLOWS[sentKind].backView;
 
   return (
-    <div className="login-page login-page--split owns-its-edge">
+    <div className={cn('login-page login-page--split owns-its-edge', LANDING?.className)}>
       <div className="login-page__frame">
       {/* Not gated on visualHidden: the grain is a frame-level texture (visible
           on mobile too) and only animates on ember seeds, which never spawn
-          while the tape pane is unmounted. */}
-      <EdgeGrain />
+          while the tape pane is unmounted. A pack's landing draws its own. */}
+      {!LANDING && <EdgeGrain />}
       <div className="login-page__auth-pane">
         <div className="login-page__auth-inner">
         <div className="login-page__card-header">
@@ -554,13 +556,19 @@ function LoginPage() {
         </p>
         </div>
       </div>
-      <div className="login-page__visual-pane" aria-hidden="true">
-        {!visualHidden && <MarketScanlines />}
-        <div className="login-page__visual-copy">
-          <h2 className="login-page__visual-title">{t('auth.visualTitle')}</h2>
-          <p className="login-page__visual-subtitle">{t('auth.visualSubtitle')}</p>
+      {LANDING ? (
+        <div className="login-page__visual-pane">
+          <LANDING.Visual />
         </div>
-      </div>
+      ) : (
+        <div className="login-page__visual-pane" aria-hidden="true">
+          {!visualHidden && <MarketScanlines />}
+          <div className="login-page__visual-copy">
+            <h2 className="login-page__visual-title">{t('auth.visualTitle')}</h2>
+            <p className="login-page__visual-subtitle">{t('auth.visualSubtitle')}</p>
+          </div>
+        </div>
+      )}
       </div>
     </div>
   );
