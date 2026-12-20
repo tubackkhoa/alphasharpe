@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · AlphaSharpe</title>
+<link rel="icon" href="/logo-favicon-dark.svg" type="image/svg+xml">
+<style>
+  :root {
+    --ink: #0b1513; --panel: #101d1a; --panel-2: #142521; --line: #1f332e; --line-2: #2a443d;
+    --text: #e6f1ee; --muted: #8aa39c; --faint: #5d7570;
+    --accent: #2dd4a7; --accent-2: #38bdf8; --amber: #f5b544; --red: #f87171;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--ink); color: var(--text);
+    font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { min-height: 100vh;
+    background:
+      radial-gradient(1200px 500px at 85% -10%, rgba(56,189,248,.08), transparent 60%),
+      radial-gradient(900px 500px at -10% 0%, rgba(45,212,167,.09), transparent 60%),
+      var(--ink); }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .muted { color: var(--muted); }
+  .faint { color: var(--faint); }
+  [hidden] { display: none !important; }
+
+  /* sign-in */
+  .login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+  .login form { width: min(380px, 100%); background: rgba(16,29,26,.85); border: 1px solid var(--line);
+    border-radius: 16px; padding: 28px; backdrop-filter: blur(8px);
+    box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: .01em; }
+  .brand svg { width: 30px; height: 30px; flex: none; }
+  .brand small { font-weight: 500; color: var(--muted); }
+  .login h1 { font-size: 18px; margin: 22px 0 4px; }
+  .login p { margin: 0 0 18px; color: var(--muted); }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 12px 0 6px; }
+  input[type=text], input[type=password], input[type=search] {
+    width: 100%; background: var(--ink); border: 1px solid var(--line-2); border-radius: 10px;
+    padding: 10px 12px; outline: none; }
+  input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(45,212,167,.15); }
+  .primary { width: 100%; margin-top: 20px; border: 0; border-radius: 10px; padding: 11px;
+    background: var(--accent); color: #062019; font-weight: 600; }
+  .primary:disabled { opacity: .6; cursor: default; }
+  .error { color: var(--red); font-size: 13px; margin-top: 12px; min-height: 1em; }
+
+  /* dashboard */
+  header.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 16px;
+    padding: 14px 28px; border-bottom: 1px solid var(--line); background: rgba(11,21,19,.85);
+    backdrop-filter: blur(10px); }
+  header.top .spacer { flex: 1; }
+  .ghost { background: transparent; border: 1px solid var(--line-2); border-radius: 9px; padding: 6px 12px; white-space: nowrap;
+    color: var(--text); }
+  .ghost:hover { border-color: var(--accent); }
+  .ghost.danger:hover { border-color: var(--red); color: var(--red); }
+  .ghost:disabled { opacity: .45; cursor: default; border-color: var(--line-2); color: var(--text); }
+  main { padding: 24px 28px 60px; max-width: 1500px; margin: 0 auto; }
+  .banner { border: 1px solid rgba(245,181,68,.4); background: rgba(245,181,68,.08); color: var(--amber);
+    border-radius: 10px; padding: 10px 14px; margin-bottom: 18px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .stat .label { font-size: 12px; color: var(--muted); }
+  .stat .value { font-size: 24px; font-weight: 600; margin-top: 4px; }
+  .stat .sub { font-size: 12px; color: var(--faint); margin-top: 2px; }
+  .stat.accent .value { color: var(--accent); }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .toolbar input[type=search] { width: 320px; max-width: 100%; }
+  .seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: 10px; overflow: hidden; }
+  .seg button { background: transparent; border: 0; padding: 8px 12px; color: var(--muted); }
+  .seg button[aria-pressed=true] { background: var(--panel-2); color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+  .count { margin-left: auto; color: var(--muted); font-size: 13px; }
+
+  .table-wrap { border: 1px solid var(--line); border-radius: 12px; overflow: auto; background: var(--panel); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { font-size: 12px; font-weight: 500; color: var(--muted); background: var(--panel-2); position: sticky; top: 0;
+    user-select: none; }
+  th[data-sort] { cursor: pointer; }
+  th[data-sort]:hover { color: var(--text); }
+  th .arrow { color: var(--accent); margin-left: 4px; }
+  td.r, th.r { text-align: right; }
+  tbody tr.row { cursor: pointer; }
+  tbody tr.row:hover { background: rgba(45,212,167,.04); }
+  tbody tr.row.open { background: rgba(45,212,167,.06); }
+  .who { display: flex; align-items: center; gap: 10px; min-width: 240px; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; flex: none; background: var(--panel-2);
+    display: grid; place-items: center; font-weight: 600; color: var(--accent); overflow: hidden;
+    border: 1px solid var(--line-2); }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .who .name { font-weight: 500; }
+  .who .email { font-size: 12px; color: var(--muted); }
+  .chip { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line-2);
+    color: var(--muted); margin-left: 6px; vertical-align: 1px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 2px 9px; border-radius: 999px; }
+  .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .pill.online { color: var(--accent); background: rgba(45,212,167,.1); }
+  .pill.active { color: var(--accent-2); background: rgba(56,189,248,.1); }
+  .pill.idle { color: var(--muted); background: rgba(138,163,156,.1); }
+  .pill.blocked { color: var(--red); background: rgba(248,113,113,.12); }
+  .actions { display: flex; gap: 6px; justify-content: flex-end; }
+  .actions .ghost { padding: 4px 10px; font-size: 12px; }
+  tr.detail td { background: var(--ink); white-space: normal; }
+  .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 24px; padding: 6px 4px; }
+  .detail-grid div span { display: block; font-size: 11px; color: var(--faint); text-transform: uppercase; letter-spacing: .05em; }
+  .copy { font-family: var(--mono); font-size: 12px; cursor: copy; color: var(--muted); }
+  .empty { padding: 40px; text-align: center; color: var(--muted); }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--panel-2);
+    border: 1px solid var(--line-2); border-radius: 10px; padding: 10px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+  .toast.err { border-color: var(--red); color: var(--red); }
+  @media (max-width: 900px) {
+    header.top, main { padding-left: 14px; padding-right: 14px; }
+    .hide-sm { display: none; }
+  }
+</style>
+</head>
+<body>
+<template id="logo">
+  <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="as-g" x1="10" y1="38" x2="50" y2="14" gradientUnits="userSpaceOnUse"><stop stop-color="#2DD4A7"/><stop offset="1" stop-color="#38BDF8"/></linearGradient></defs><rect width="56" height="56" rx="13" fill="#0B1513"/><rect x="0.5" y="0.5" width="55" height="55" rx="12.5" stroke="#2DD4A7" stroke-opacity="0.28"/><path d="M38 28C34.5 20.5 29.5 17 24 17C16.5 17 10.5 21.5 10.5 28.5C10.5 35.5 16.5 40 24 40C29.5 40 34.5 36.5 38 28C40 33.5 42.5 38 46.5 40.5" stroke="url(#as-g)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 28L41.5 22L44.5 25L49 14.5" stroke="url(#as-g)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M44.6 15.2L49 14.5L50.2 18.8" stroke="url(#as-g)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</template>
+
+<section class="login" id="login" hidden>
+  <form id="login-form" autocomplete="on">
+    <div class="brand" data-logo>AlphaSharpe <small>Admin</small></div>
+    <h1>Sign in</h1>
+    <p>Operator access to every account on this deployment.</p>
+    <label for="u">Username</label>
+    <input id="u" name="username" type="text" autocomplete="username" required autofocus>
+    <label for="p">Password</label>
+    <input id="p" name="password" type="password" autocomplete="current-password" required>
+    <button class="primary" type="submit">Sign in</button>
+    <div class="error" id="login-error" role="alert"></div>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand" data-logo>AlphaSharpe <small>Admin</small></div>
+    <div class="spacer"></div>
+    <span class="muted hide-sm" id="updated"></span>
+    <button class="ghost" id="refresh" type="button">Refresh</button>
+    <a class="ghost hide-sm" href="/" style="text-decoration:none">Open app</a>
+    <button class="ghost" id="logout" type="button">Sign out</button>
+  </header>
+  <main>
+    <div class="banner" id="auth-banner" hidden>
+      The Supabase Auth database could not be reached, so sign-in details are missing and
+      Sign out / Block are off. Set <code>ADMIN_AUTH_DATABASE_URL</code> if it is not
+      <code>supabase_auth</code> on the app's Postgres.
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Search name, email or id" aria-label="Search users">
+      <div class="seg" role="group" aria-label="Filter" id="filters">
+        <button type="button" data-f="all" aria-pressed="true">All</button>
+        <button type="button" data-f="online" aria-pressed="false">Signed in</button>
+        <button type="button" data-f="active" aria-pressed="false">Active 7d</button>
+        <button type="button" data-f="dormant" aria-pressed="false">Dormant</button>
+        <button type="button" data-f="blocked" aria-pressed="false">Blocked</button>
+      </div>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr id="head"></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const DAY = 864e5;
+  const state = { data: null, q: "", filter: "all", sort: "seen", dir: -1, open: new Set(), timer: null };
+
+  // Each copy gets its own gradient id: a url(#id) inside a hidden copy paints nothing.
+  document.querySelectorAll("[data-logo]").forEach((el, i) => {
+    const svg = $("logo").content.cloneNode(true);
+    svg.querySelector("linearGradient").id = "as-g" + i;
+    svg.querySelectorAll("path").forEach((p) => p.setAttribute("stroke", "url(#as-g" + i + ")"));
+    el.prepend(svg);
+  });
+
+  function el(tag, attrs, ...kids) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === "class") node.className = v;
+      else if (k === "text") node.textContent = v;
+      else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+      else node.setAttribute(k, v === true ? "" : v);
+    }
+    for (const kid of kids.flat()) if (kid != null) node.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    return node;
+  }
+
+  function toast(msg, err) {
+    const t = $("toast");
+    t.textContent = msg; t.className = "toast" + (err ? " err" : ""); t.hidden = false;
+    clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 3500);
+  }
+
+  async function call(path, opts = {}) {
+    const res = await fetch(path, {
+      credentials: "same-origin",
+      headers: opts.body ? { "Content-Type": "application/json" } : {},
+      method: opts.method || "GET",
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+    });
+    if (res.status === 401 && !opts.login) { showLogin(); throw new Error("Signed out"); }
+    let data = null;
+    try { data = await res.json(); } catch (_) {}
+    if (!res.ok) throw new Error((data && data.detail) || "Request failed (" + res.status + ")");
+    return data;
+  }
+
+  // --- time & numbers ---
+  const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: "auto", style: "short" });
+  const ts = (v) => (v ? new Date(v).getTime() : 0);
+  function ago(v) {
+    if (!v) return "—";
+    const s = (ts(v) - Date.now()) / 1000, a = Math.abs(s);
+    if (a < 60) return "just now";
+    if (a < 3600) return rtf.format(Math.round(s / 60), "minute");
+    if (a < 86400) return rtf.format(Math.round(s / 3600), "hour");
+    if (a < 86400 * 45) return rtf.format(Math.round(s / 86400), "day");
+    return new Date(v).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  }
+  const full = (v) => (v ? new Date(v).toLocaleString() : "");
+  const usd = (n) => "$" + (n >= 100 ? n.toFixed(0) : n.toFixed(2));
+  const int = (n) => Number(n || 0).toLocaleString();
+
+  // --- derived fields ---
+  const blocked = (u) => !!u.banned_until && ts(u.banned_until) > Date.now();
+  const seen = (u) => Math.max(ts(u.last_seen_at), ts(u.last_sign_in_at), ts(u.last_turn_at));
+  function status(u) {
+    if (blocked(u)) return ["blocked", "Blocked"];
+    if (u.sessions > 0 && Date.now() - seen(u) < 2 * 3600e3) return ["online", "Signed in"];
+    if (Date.now() - seen(u) < 7 * DAY) return ["active", "Active"];
+    return ["idle", "Dormant"];
+  }
+
+  const FILTERS = {
+    all: () => true,
+    online: (u) => status(u)[0] === "online",
+    active: (u) => Date.now() - seen(u) < 7 * DAY && !blocked(u),
+    dormant: (u) => status(u)[0] === "idle",
+    blocked,
+  };
+
+  const COLS = [
+    { key: "user", label: "User", sort: (u) => (u.name || u.email || "").toLowerCase() },
+    { key: "joined", label: "Joined", sort: (u) => ts(u.created_at), cls: "hide-sm" },
+    { key: "seen", label: "Last seen", sort: seen },
+    { key: "sessions", label: "Sessions", sort: (u) => u.sessions, cls: "r hide-sm" },
+    { key: "workspaces", label: "Workspaces", sort: (u) => u.workspaces, cls: "r hide-sm" },
+    { key: "threads", label: "Threads", sort: (u) => u.threads, cls: "r hide-sm" },
+    { key: "turns", label: "Turns 30d", sort: (u) => u.turns_30d, cls: "r" },
+    { key: "cost", label: "Spend 30d", sort: (u) => u.cost_30d_usd, cls: "r" },
+    { key: "status", label: "Status", sort: (u) => ["online", "active", "idle", "blocked"].indexOf(status(u)[0]) },
+    { key: "actions", label: "", cls: "r" },
+  ];
+
+  function renderHead() {
+    const head = $("head"); head.replaceChildren();
+    for (const c of COLS) {
+      const th = el("th", { class: c.cls, "data-sort": c.sort ? c.key : null, scope: "col" }, c.label);
+      if (c.sort) {
+        if (state.sort === c.key) th.append(el("span", { class: "arrow", text: state.dir > 0 ? "▲" : "▼" }));
+        th.addEventListener("click", () => {
+          state.dir = state.sort === c.key ? -state.dir : (c.key === "user" ? 1 : -1);
+          state.sort = c.key; render();
+        });
+      }
+      head.append(th);
+    }
+  }
+
+  function stat(label, value, sub, accent) {
+    return el("div", { class: "stat" + (accent ? " accent" : "") },
+      el("div", { class: "label", text: label }),
+      el("div", { class: "value num", text: value }),
+      sub ? el("div", { class: "sub", text: sub }) : null);
+  }
+
+  function renderStats(users) {
+    const now = Date.now();
+    const online = users.filter((u) => status(u)[0] === "online").length;
+    const day = users.filter((u) => now - seen(u) < DAY).length;
+    const week = users.filter((u) => now - seen(u) < 7 * DAY).length;
+    const newWeek = users.filter((u) => now - ts(u.created_at) < 7 * DAY).length;
+    const sessions = users.reduce((s, u) => s + (u.sessions || 0), 0);
+    const turns = users.reduce((s, u) => s + (u.turns_30d || 0), 0);
+    const cost30 = users.reduce((s, u) => s + (u.cost_30d_usd || 0), 0);
+    const costAll = users.reduce((s, u) => s + (u.cost_usd || 0), 0);
+    $("stats").replaceChildren(
+      stat("Users", int(users.length), newWeek + " new this week"),
+      stat("Signed in now", int(online), int(sessions) + " live sessions", true),
+      stat("Active today", int(day), int(week) + " in the last 7 days"),
+      stat("Blocked", int(users.filter(blocked).length)),
+      stat("Turns · 30d", int(turns)),
+      stat("Model spend · 30d", usd(cost30), usd(costAll) + " all time"),
+    );
+  }
+
+  function avatar(u) {
+    const box = el("div", { class: "avatar" });
+    if (u.avatar_url && /^https:\/\//.test(u.avatar_url)) {
+      const img = el("img", { src: u.avatar_url, alt: "", referrerpolicy: "no-referrer", loading: "lazy" });
+      img.addEventListener("error", () => { img.remove(); box.textContent = initial(u); });
+      box.append(img);
+    } else box.textContent = initial(u);
+    return box;
+  }
+  const initial = (u) => ((u.name || u.email || "?").trim()[0] || "?").toUpperCase();
+
+  async function act(u, kind) {
+    const who = u.email || u.name || u.id;
+    if (kind === "block" && !confirm("Block " + who + "?\n\nThey are signed out everywhere and cannot sign in again until unblocked. A page they already have open keeps working for up to an hour.")) return;
+    if (kind === "unblock" && !confirm("Unblock " + who + "?")) return;
+    if (kind === "signout" && !confirm("Sign " + who + " out of every device?")) return;
+    try {
+      if (kind === "signout") {
+        const r = await call("/admin/api/users/" + encodeURIComponent(u.id) + "/sign-out", { method: "POST", body: {} });
+        toast("Signed out " + who + " (" + r.sessions_ended + " sessions)");
+      } else {
+        await call("/admin/api/users/" + encodeURIComponent(u.id) + "/block", { method: "POST", body: { blocked: kind === "block" } });
+        toast((kind === "block" ? "Blocked " : "Unblocked ") + who);
+      }
+      await load();
+    } catch (e) { toast(e.message, true); }
+  }
+
+  function detail(u) {
+    const item = (label, value) => el("div", {}, el("span", { text: label }), value);
+    const id = el("span", { class: "copy", title: "Copy", text: u.id });
+    id.addEventListener("click", (e) => { e.stopPropagation(); navigator.clipboard.writeText(u.id).then(() => toast("Copied")); });
+    return el("tr", { class: "detail" }, el("td", { colspan: COLS.length },
+      el("div", { class: "detail-grid" },
+        item("User id", id),
+        item("Signed up", full(u.created_at) || "—"),
+        item("Last sign-in", full(u.last_sign_in_at) || "—"),
+        item("Last activity", full(u.last_seen_at) || "—"),
+        item("Last agent turn", full(u.last_turn_at) || "—"),
+        item("Turns (all time)", int(u.turns) + " · " + usd(u.cost_usd)),
+        item("Computers", int(u.computers) + (u.computers_running ? " · " + u.computers_running + " running" : "")),
+        item("Own model keys (BYOK)", u.byok ? "Yes" : "No"),
+        item("Email confirmed", u.confirmed == null ? "—" : u.confirmed ? "Yes" : "No"),
+        item("Time zone", u.timezone || "—"),
+        item("Records", (u.in_auth ? "Supabase Auth" : "") + (u.in_auth && u.in_app ? " + " : "") + (u.in_app ? "app profile" : "")),
+        blocked(u) ? item("Blocked until", full(u.banned_until)) : null,
+      )));
+  }
+
+  function row(u) {
+    const [cls, label] = status(u);
+    const providers = (u.providers || []).map((p) => el("span", { class: "chip", text: p }));
+    const authOk = state.data.auth_db && u.in_auth;
+    const actions = el("div", { class: "actions" },
+      el("button", { class: "ghost", type: "button", disabled: !authOk || !u.sessions, title: "End every session",
+        onclick: (e) => { e.stopPropagation(); act(u, "signout"); } }, "Sign out"),
+      blocked(u)
+        ? el("button", { class: "ghost", type: "button", disabled: !authOk, onclick: (e) => { e.stopPropagation(); act(u, "unblock"); } }, "Unblock")
+        : el("button", { class: "ghost danger", type: "button", disabled: !authOk, onclick: (e) => { e.stopPropagation(); act(u, "block"); } }, "Block"));
+    const tr = el("tr", { class: "row" + (state.open.has(u.id) ? " open" : ""), tabindex: "0", "aria-expanded": String(state.open.has(u.id)) },
+      el("td", {}, el("div", { class: "who" }, avatar(u),
+        el("div", {}, el("div", { class: "name" }, u.name || u.email || "Unnamed", providers),
+          el("div", { class: "email", text: u.name ? (u.email || "") : u.id.slice(0, 8) })))),
+      el("td", { class: "hide-sm", title: full(u.created_at), text: ago(u.created_at) }),
+      el("td", { title: full(seen(u) || null), text: seen(u) ? ago(seen(u)) : "Never" }),
+      el("td", { class: "r num hide-sm", text: int(u.sessions) }),
+      el("td", { class: "r num hide-sm", text: int(u.workspaces) }),
+      el("td", { class: "r num hide-sm", text: int(u.threads) }),
+      el("td", { class: "r num", text: int(u.turns_30d) }),
+      el("td", { class: "r num", title: usd(u.cost_usd) + " all time", text: usd(u.cost_30d_usd) }),
+      el("td", {}, el("span", { class: "pill " + cls, text: label })),
+      el("td", { class: "r" }, actions));
+    const toggle = () => { state.open.has(u.id) ? state.open.delete(u.id) : state.open.add(u.id); render(); };
+    tr.addEventListener("click", toggle);
+    tr.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+    return state.open.has(u.id) ? [tr, detail(u)] : [tr];
+  }
+
+  function render() {
+    if (!state.data) return;
+    const users = state.data.users;
+    renderStats(users);
+    renderHead();
+    const q = state.q.trim().toLowerCase();
+    const col = COLS.find((c) => c.key === state.sort);
+    const list = users
+      .filter(FILTERS[state.filter])
+      .filter((u) => !q || [u.name, u.email, u.id, ...(u.providers || [])].some((v) => v && String(v).toLowerCase().includes(q)))
+      .sort((a, b) => { const x = col.sort(a), y = col.sort(b); return (x > y ? 1 : x < y ? -1 : 0) * state.dir; });
+    $("count").textContent = list.length + " of " + users.length + " users";
+    $("rows").replaceChildren(...(list.length ? list.flatMap(row)
+      : [el("tr", {}, el("td", { colspan: COLS.length, class: "empty", text: "No users match." }))]));
+    $("auth-banner").hidden = state.data.auth_db;
+    $("updated").textContent = "Updated " + new Date(state.data.generated_at).toLocaleTimeString();
+  }
+
+  async function load() {
+    state.data = await call("/admin/api/users");
+    showApp(); render();
+  }
+
+  function showLogin() {
+    clearInterval(state.timer); state.timer = null;
+    $("app").hidden = true; $("login").hidden = false; $("u").focus();
+  }
+  function showApp() {
+    $("login").hidden = true; $("app").hidden = false;
+    if (!state.timer) state.timer = setInterval(() => { if (!document.hidden) load().catch(() => {}); }, 60000);
+  }
+
+  $("login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector("button"); btn.disabled = true; $("login-error").textContent = "";
+    try {
+      await call("/admin/login", { method: "POST", login: true, body: { username: $("u").value, password: $("p").value } });
+      $("p").value = ""; await load();
+    } catch (err) { $("login-error").textContent = err.message; }
+    finally { btn.disabled = false; }
+  });
+  $("logout").addEventListener("click", async () => { await call("/admin/logout", { method: "POST", body: {} }).catch(() => {}); state.data = null; showLogin(); });
+  $("refresh").addEventListener("click", () => load().then(() => toast("Refreshed")).catch((e) => toast(e.message, true)));
+  $("q").addEventListener("input", (e) => { state.q = e.target.value; render(); });
+  $("filters").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-f]"); if (!b) return;
+    state.filter = b.dataset.f;
+    $("filters").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    render();
+  });
+
+  load().catch((e) => { if (e.message !== "Signed out") { showLogin(); $("login-error").textContent = e.message; } });
+})();
+</script>
+</body>
+</html>

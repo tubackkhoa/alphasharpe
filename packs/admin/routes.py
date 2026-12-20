@@ -1,0 +1,146 @@
+"""The dashboard's page and its JSON, all under ``/admin``.
+
+The page is one self-contained HTML file, so it ships with the server and
+needs no web build. Every route 404s while ``ADMIN_USERNAME`` /
+``ADMIN_PASSWORD`` are unset. Writes need the session cookie (SameSite=Strict)
+and a JSON body, which a cross-site form cannot send.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import uuid
+from datetime import UTC, datetime
+from pathlib import Path
+
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import HTMLResponse, JSONResponse
+from pydantic import BaseModel
+
+from src.packs.admin import auth, store
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/admin", tags=["Admin"], include_in_schema=False)
+
+_PAGE = Path(__file__).with_name("page.html")
+
+_PAGE_HEADERS = {
+    "Cache-Control": "no-store",
+    "X-Robots-Tag": "noindex, nofollow",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": (
+        "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+        "img-src 'self' https: data:; connect-src 'self'; frame-ancestors 'none'; "
+        "base-uri 'none'; form-action 'self'"
+    ),
+}
+_JSON_HEADERS = {"Cache-Control": "no-store"}
+
+
+def _json_only(request: Request) -> None:
+    if not request.headers.get("content-type", "").startswith("application/json"):
+        raise HTTPException(status_code=415, detail="Send JSON")
+
+
+def _user_id(user_id: str) -> str:
+    try:
+        return str(uuid.UUID(user_id))
+    except ValueError:
+        raise HTTPException(status_code=404, detail="No such user") from None
+
+
+@router.get("", response_class=HTMLResponse)
+@router.get("/", response_class=HTMLResponse, include_in_schema=False)
+async def page() -> HTMLResponse:
+    auth.require_enabled()
+    return HTMLResponse(_PAGE.read_text(encoding="utf-8"), headers=_PAGE_HEADERS)
+
+
+class Login(BaseModel):
+    username: str
+    password: str
+
+
+@router.post("/login", dependencies=[Depends(_json_only)])
+async def login(body: Login, request: Request) -> Response:
+    creds = auth.require_enabled()
+    client = auth.client_of(request)
+    if await auth.locked(client):
+        raise HTTPException(
+            status_code=429, detail="Too many attempts. Try again in 15 minutes."
+        )
+    if not auth.check_password(creds, body.username, body.password):
+        await auth.note_failure(client)
+        logger.warning("admin: failed sign-in from %s", client)
+        await asyncio.sleep(1)
+        raise HTTPException(status_code=401, detail="Wrong username or password")
+    await auth.clear_failures(client)
+    logger.info("admin: signed in from %s", client)
+    response = JSONResponse({"ok": True}, headers=_JSON_HEADERS)
+    host = (request.headers.get("host") or "").split(":")[0]
+    response.set_cookie(
+        auth.COOKIE,
+        auth.issue(creds),
+        max_age=auth.SESSION_SECONDS,
+        path=auth.COOKIE_PATH,
+        httponly=True,
+        samesite="strict",
+        # Behind Cloudflare the origin sees http while the browser is on https.
+        secure=host not in ("localhost", "127.0.0.1"),
+    )
+    return response
+
+
+@router.post("/logout")
+async def logout() -> Response:
+    response = JSONResponse({"ok": True}, headers=_JSON_HEADERS)
+    response.delete_cookie(auth.COOKIE, path=auth.COOKIE_PATH)
+    return response
+
+
+@router.get("/api/users", dependencies=[Depends(auth.require_admin)])
+async def users() -> Response:
+    data = await store.overview()
+    data["generated_at"] = datetime.now(UTC)
+    return JSONResponse(jsonable_encoder(data), headers=_JSON_HEADERS)
+
+
+@router.post(
+    "/api/users/{user_id}/sign-out",
+    dependencies=[Depends(auth.require_admin), Depends(_json_only)],
+)
+async def sign_out(user_id: str, request: Request) -> Response:
+    ended = await store.sign_out(_user_id(user_id))
+    if ended is None:
+        raise HTTPException(status_code=404, detail="No such account in Supabase Auth")
+    logger.info(
+        "admin: signed out %s (%d sessions) from %s",
+        user_id,
+        ended,
+        auth.client_of(request),
+    )
+    return JSONResponse({"ok": True, "sessions_ended": ended}, headers=_JSON_HEADERS)
+
+
+class Block(BaseModel):
+    blocked: bool
+
+
+@router.post(
+    "/api/users/{user_id}/block",
+    dependencies=[Depends(auth.require_admin), Depends(_json_only)],
+)
+async def block(user_id: str, body: Block, request: Request) -> Response:
+    if not await store.set_blocked(_user_id(user_id), body.blocked):
+        raise HTTPException(status_code=404, detail="No such account in Supabase Auth")
+    logger.info(
+        "admin: %s %s from %s",
+        "blocked" if body.blocked else "unblocked",
+        user_id,
+        auth.client_of(request),
+    )
+    return JSONResponse({"ok": True, "blocked": body.blocked}, headers=_JSON_HEADERS)
