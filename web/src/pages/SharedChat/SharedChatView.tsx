@@ -586,6 +586,55 @@ export default function SharedChatView({ shareToken, access = shareToken, metada
     };
   }, [loading, shareToken]);
 
+  // The address follows the reader: `#turn-N` names the question whose part of
+  // the conversation is on screen, so the address bar is a link to share as it
+  // stands. Replaced, never pushed, so Back leaves the share rather than
+  // stepping through questions; and replacing fires no `hashchange`, so the
+  // view does not jump. At the very top the address is the share's own.
+  useEffect(() => {
+    if (loading) return;
+    const viewport = scrollAreaRef.current?.firstElementChild;
+    if (!(viewport instanceof HTMLElement)) return;
+    let frame = 0;
+    const follow = () => {
+      frame = 0;
+      const box = viewport.getBoundingClientRect();
+      const line = box.top + Math.min(160, box.height * 0.3);
+      const atEnd = viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight - 2;
+      let current: string | null = null;
+      if (viewport.scrollTop > 1) {
+        // A question counts once it reaches the reading line; at the end, the
+        // last one on screen does, since a short last answer never lifts its
+        // question that far.
+        for (const el of viewport.querySelectorAll<HTMLElement>('[id^="turn-"]')) {
+          if (parseTurnAnchor(el.id) === null) continue;
+          const top = el.getBoundingClientRect().top;
+          if (top <= line || (atEnd && top < box.bottom)) current = el.id;
+          else break;
+        }
+      }
+      const hash = current ? `#${current}` : '';
+      if (window.location.hash === hash) return;
+      try {
+        window.history.replaceState(
+          window.history.state,
+          '',
+          `${window.location.pathname}${window.location.search}${hash}`,
+        );
+      } catch {
+        // Safari refuses a burst of replacements; the next scroll catches up.
+      }
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(follow);
+    };
+    viewport.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      viewport.removeEventListener('scroll', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [loading, shareToken]);
+
   // Deep link: `?file=<path>` opens that report directly once metadata + file
   // permission are known. One-shot — the share-link target from §1.3b.
   const fileDeepLinkConsumedRef = useRef(false);
