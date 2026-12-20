@@ -94,3 +94,19 @@ html.desktop-mac .share-page {
   margin: 0 auto;
   padding: 0.5rem 0 2rem;
 }
+
+/* The question a `#turn-N` link opened at: a neutral tint that fades, since
+   amber is for annotations only (DESIGN.md). Held still for reduced motion. */
+[data-turn-target] {
+  border-radius: 8px;
+  background-color: var(--color-bg-hover);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-turn-target] {
+    animation: share-turn-target 2.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@keyframes share-turn-target {
+  0%, 35% { background-color: var(--color-bg-hover); }
+  100% { background-color: transparent; }
+}

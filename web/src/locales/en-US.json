@@ -1277,6 +1277,8 @@
     "diagram": "Diagram",
     "actions": {
       "copyMessage": "Copy message",
+      "copyTurnLink": "Copy link to this question",
+      "linkCopied": "Link copied",
       "copied": "Copied!",
       "editMessage": "Edit message",
       "goodResponse": "Good response",

@@ -1265,6 +1265,8 @@
     "diagram": "图表",
     "actions": {
       "copyMessage": "复制消息",
+      "copyTurnLink": "复制这个问题的链接",
+      "linkCopied": "链接已复制",
       "copied": "已复制！",
       "editMessage": "编辑消息",
       "goodResponse": "点赞回复",

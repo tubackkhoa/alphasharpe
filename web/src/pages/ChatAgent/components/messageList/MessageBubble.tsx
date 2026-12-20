@@ -1,10 +1,11 @@
 import { useSharedBubble } from './SharedThreadContext';
 import React, { useContext, useState, useEffect, useLayoutEffect, useRef, useMemo, memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Building2, Check, Copy, FileSearch, GitBranch, Info, Pencil, RefreshCw, RotateCcw, StopCircle, ThumbsDown, ThumbsUp, WifiOff } from 'lucide-react';
+import { Building2, Check, Copy, FileSearch, GitBranch, Info, Link2, Pencil, RefreshCw, RotateCcw, StopCircle, ThumbsDown, ThumbsUp, WifiOff } from 'lucide-react';
 import { useAccount } from '@/hooks/useAccount';
 import { ThumbDownDialog } from '../ThumbDownSentDialog';
 import { copyText } from '@/lib/clipboard';
+import { turnAnchorId } from '../../utils/turnAnchor';
 import { AnimatePresence } from '@/lib/framer';
 import { focusIsLost, lastInputWasPointer } from '@/lib/inputModality';
 import { useMotionSafe } from '@/lib/reducedMotion';
@@ -184,7 +185,7 @@ interface MessageBubbleProps {
  * chunk never re-renders settled bubbles through a handler identity.
  */
 export const MessageBubble = memo(function MessageBubble({ message, contentProjection, turnIndex, isTurnTail, endsReply = isTurnTail, canRegenerate = true, isLatestReply = true, isTurnLive, turnFiles, completedAt, quietEnd, feedback, isLoading, fold = 'unfolded', isSubagentView, readOnly, allowFiles, isMobile, dispatcherContext, continuesSender, held = false, borrowedFrom = null }: MessageBubbleProps): React.ReactElement | null {
-  const { onOpenFile, onDownloadFile, onRevealFiles, onOpenSources, onEditMessage, onFocusComposer, editDrafts, onRegenerate, onRetry, onRetryOnPickedModel, onForkFromTurn, onThumbUp, onThumbDown, onThumbDownFollowUp, onSendNow, reportThreadId, feedbackLoading } = useMessageActions();
+  const { onOpenFile, onDownloadFile, onRevealFiles, onOpenSources, onEditMessage, onFocusComposer, editDrafts, onRegenerate, onRetry, onRetryOnPickedModel, onForkFromTurn, onThumbUp, onThumbDown, onThumbDownFollowUp, onSendNow, reportThreadId, feedbackLoading, turnLink } = useMessageActions();
   const { t } = useTranslation();
   const root = useWorkspaceFolders()?.rootDir;
   const projection = contentProjection ?? projectMessageContent(message, isSubagentView, root);
@@ -225,8 +226,11 @@ export const MessageBubble = memo(function MessageBubble({ message, contentProje
   // Copy state
   const [copied, setCopied] = useState(false);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [linkCopied, setLinkCopied] = useState(false);
+  const linkTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => {
     if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    if (linkTimerRef.current) clearTimeout(linkTimerRef.current);
   }, []);
 
   // Feedback state, seeded from the turn's stored rating. Data, not a lookup
@@ -352,6 +356,12 @@ export const MessageBubble = memo(function MessageBubble({ message, contentProje
   // the rest also wait out the session's running turn (`ownActions`).
   const ownTurn = turnSettled && !borrowedFrom;
   const ownActions = ownTurn && !isLoading;
+  // The question that opens a turn carries the turn's address where the host
+  // gives one (a shared chat), read-only or not. A steer continues a turn and
+  // is not where it starts; a send not yet in a turn has no address.
+  const linkTurn = isUser && !isSteering && !isPendingDelivery && turnIndex !== null && !!turnLink && !isSubagentView && !turnLive
+    ? turnIndex
+    : null;
   // Retry reruns the thread's latest attempt. A rule's refusal gets the same
   // answer however often it is sent, so it has none.
   const canRetry = ownActions && isAssistant && hasError && !unloaded && !!onRetry && isLatestReply && !failure?.ruleStop && shared.canRewrite;
@@ -388,6 +398,7 @@ export const MessageBubble = memo(function MessageBubble({ message, contentProje
     // It changes nothing here, so a running turn holds back only its own
     // reply, and the thread's turns need not be the viewer's to rewrite.
     fork: ownTurn && isAssistant && !!isTurnTail && !!onForkFromTurn && turnIndex !== null && (!hasError || hasBody) && !unloaded,
+    link: linkTurn !== null,
   };
   const rowShown = Object.values(visible).some(Boolean);
   // A message shows when it was sent and a reply when its turn ended. A
@@ -442,6 +453,15 @@ export const MessageBubble = memo(function MessageBubble({ message, contentProje
     if (editButtonRef.current) editButtonRef.current.focus({ preventScroll: true });
     else onFocusComposer?.();
   }, [isEditing, onFocusComposer]);
+
+  const handleCopyLink = useStableHandler(() => {
+    if (linkTurn === null || !turnLink) return;
+    copyText(turnLink(linkTurn)).then(() => {
+      setLinkCopied(true);
+      if (linkTimerRef.current) clearTimeout(linkTimerRef.current);
+      linkTimerRef.current = setTimeout(() => setLinkCopied(false), COPIED_MS);
+    }).catch(() => {});
+  });
 
   const handleCopy = useStableHandler(() => {
     // A quiet turn's closing line stands as its answer, so it is copied too.
@@ -504,7 +524,7 @@ export const MessageBubble = memo(function MessageBubble({ message, contentProje
   // keep the buttons out of the a11y tree and tab order while opacity-0 is
   // hiding them, so screen readers don't announce "Copy, Thumbs up, ..." for
   // every streaming message.
-  const actionsRow = canShowActions && !isEditing ? (
+  const actionsRow = (canShowActions || visible.link) && !isEditing ? (
   <div
     aria-hidden={!rowShown}
     inert={!rowShown || undefined}
@@ -547,6 +567,21 @@ export const MessageBubble = memo(function MessageBubble({ message, contentProje
         to={<Check className={ICON} style={{ color: 'var(--color-text-primary)' }} />}
       />
     </button>
+    )}
+    {visible.link && (
+      <button
+        onClick={handleCopyLink}
+        className={ACTION_BUTTON}
+        title={linkCopied ? t('chat.actions.linkCopied') : t('chat.actions.copyTurnLink')}
+        aria-label={linkCopied ? t('chat.actions.linkCopied') : t('chat.actions.copyTurnLink')}
+      >
+        <InPlaceSwap
+          swapped={linkCopied}
+          scale
+          from={<Link2 className={ICON} style={QUIET_INK} />}
+          to={<Check className={ICON} style={{ color: 'var(--color-text-primary)' }} />}
+        />
+      </button>
     )}
     {visible.thumbUp && (
       <button
@@ -709,6 +744,7 @@ export const MessageBubble = memo(function MessageBubble({ message, contentProje
 
   return (
     <div
+      id={linkTurn !== null ? turnAnchorId(linkTurn) : undefined}
       data-message-id={message.id as string}
       data-message-role={isUser ? 'user' : 'assistant'}
       className={cn('group flex items-start', atEnd ? 'justify-end' : 'justify-start', theirs && 'gap-2')}

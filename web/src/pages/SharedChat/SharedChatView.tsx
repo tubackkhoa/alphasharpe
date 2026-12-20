@@ -57,6 +57,8 @@ import type { MessageRecord, SetMessages } from '../ChatAgent/hooks/utils/types'
 import { applyPlanSnapshot, readPlanSteps } from '@/pages/ChatAgent/session/planUpdate';
 import { eventOrder } from '@/pages/ChatAgent/session/eventOrder';
 import { threadPlans } from '../ChatAgent/components/messageList/requestPlans';
+import { parseTurnAnchor, turnAnchorId } from '../ChatAgent/utils/turnAnchor';
+import './SharePage.css';
 
 
 /** The divider's bounds: a floor any tab fits, and a share of the window the thread keeps. */
@@ -362,14 +364,6 @@ export default function SharedChatView({ shareToken, access = shareToken, metada
     return () => { cancelled = true; };
   }, [shareToken]);
 
-  // Auto-scroll on new messages
-  useEffect(() => {
-    if (scrollAreaRef.current) {
-      const el = scrollAreaRef.current.querySelector('[data-radix-scroll-area-viewport]');
-      if (el) el.scrollTop = el.scrollHeight;
-    }
-  }, [messages]);
-
   // Permissions
   const permissions = (metadata.permissions || {}) as Record<string, unknown>;
   const canBrowseFiles = permissions.allow_files === true;
@@ -498,6 +492,10 @@ export default function SharedChatView({ shareToken, access = shareToken, metada
   // surfaces, so a value would be dead weight pretending to be the gate.
   const readOnlyActions = useMemo<MessageActions>(() => ({
     ...READ_ONLY_MESSAGE_ACTIONS,
+    // The share's public address, never a member's grant, so a copied link
+    // opens for whoever it is sent to.
+    turnLink: (turnIndex: number) =>
+      `${window.location.origin}/s/${encodeURIComponent(shareToken)}#${turnAnchorId(turnIndex)}`,
     onOpenFile: handleOpenFile,
     onOpenPackTab: handleOpenPackTab,
     // A copy-link share grants allow_files without allow_download, so the
@@ -531,7 +529,62 @@ export default function SharedChatView({ shareToken, access = shareToken, metada
           }
         }
       : undefined,
-  }), [handleOpenFile, handleOpenPackTab, canDownload, access, getRecentWritePaths, t]);
+  }), [shareToken, handleOpenFile, handleOpenPackTab, canDownload, access, getRecentWritePaths, t]);
+
+  // Deep link: `#turn-N` opens the conversation at its Nth question, once the
+  // replay is whole, and again when the fragment changes on this page (a
+  // copied link pasted back in). Content above the question can still grow as
+  // its images and cards settle, so the position is held for a moment, unless
+  // the reader scrolls first. A question this thread does not have leaves the
+  // view where a share opens, at its start.
+  useEffect(() => {
+    if (loading) return;
+    // `ScrollArea` scrolls its one child.
+    const viewport = scrollAreaRef.current?.firstElementChild;
+    if (!(viewport instanceof HTMLElement)) return;
+    let timers: ReturnType<typeof setTimeout>[] = [];
+    let marked: HTMLElement | null = null;
+    let readerMoved = false;
+    const onReader = () => { readerMoved = true; };
+    const settle = () => {
+      timers.forEach(clearTimeout);
+      timers = [];
+      if (marked) delete marked.dataset.turnTarget;
+      marked = null;
+    };
+    const open = () => {
+      settle();
+      const turn = parseTurnAnchor(window.location.hash);
+      if (turn === null) return;
+      const target = document.getElementById(turnAnchorId(turn));
+      if (!target || !viewport.contains(target)) return;
+      readerMoved = false;
+      const place = () => {
+        if (readerMoved) return;
+        const offset = target.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
+        viewport.scrollTop += offset - 16;
+      };
+      place();
+      timers = [250, 800, 1600].map((ms) => setTimeout(place, ms));
+      marked = target;
+      // Restarts the tint when the same question is opened twice.
+      void target.offsetWidth;
+      target.dataset.turnTarget = '';
+      timers.push(setTimeout(() => { if (marked === target) { delete target.dataset.turnTarget; marked = null; } }, 2600));
+    };
+    open();
+    window.addEventListener('hashchange', open);
+    viewport.addEventListener('wheel', onReader, { passive: true });
+    viewport.addEventListener('touchstart', onReader, { passive: true });
+    viewport.addEventListener('keydown', onReader);
+    return () => {
+      settle();
+      window.removeEventListener('hashchange', open);
+      viewport.removeEventListener('wheel', onReader);
+      viewport.removeEventListener('touchstart', onReader);
+      viewport.removeEventListener('keydown', onReader);
+    };
+  }, [loading, shareToken]);
 
   // Deep link: `?file=<path>` opens that report directly once metadata + file
   // permission are known. One-shot — the share-link target from §1.3b.

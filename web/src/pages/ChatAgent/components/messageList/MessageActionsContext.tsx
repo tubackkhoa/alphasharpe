@@ -46,6 +46,10 @@ export interface MessageActions {
    *  hand-off's report. Through the host's scroll controller for the reason
    *  above. False when the message is not drawn, so the link can go elsewhere. */
   onRevealMessage?: (messageId: string) => boolean;
+  /** The address that opens this view at a turn's question (`#turn-N`). Where
+   *  it is given, each question carries its anchor id and a Copy link button,
+   *  a read-only view included; absent where a turn has no address to share. */
+  turnLink?: (turnIndex: number) => string;
   /** Saves a workspace file to disk. Separate from `onOpenFile` because a host
    *  may grant reading without granting download: a copy-link share does. Its
    *  absence is what hides the deliverable card's Download item. */
