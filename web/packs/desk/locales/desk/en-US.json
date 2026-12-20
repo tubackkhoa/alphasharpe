@@ -5,7 +5,8 @@
   "tabs": {
     "label": "Plans",
     "open": "Open",
-    "closed": "Past"
+    "closed": "Past",
+    "forecasts": "Forecasts"
   },
   "empty": {
     "title": "No plans on the Desk yet",
@@ -71,5 +72,83 @@
   "errors": {
     "load": "Your plans couldn't be loaded. Try again in a moment.",
     "chatUnavailable": "The chat couldn't be opened. Try again in a moment."
+  },
+  "forecasts": {
+    "lead": "When you ask for the odds on a recurring event, such as an inflation print, an earnings report or a rate decision, the forecast is kept here and scored once the result is out. After each one, {{brand}} keeps what drove the result, rechecks it against fresh evidence next time, and never carries the old answer forward.",
+    "loading": "Loading your forecasts",
+    "record": {
+      "label": "Track record",
+      "resolved": "Scored",
+      "resolvedSub_one": "{{count}} waiting for a result",
+      "resolvedSub_other": "{{count}} waiting for a result",
+      "hits": "Top call right",
+      "hitsSub": "{{hits}} of {{n}}",
+      "brier": "Brier score",
+      "brierSub": "{{even}} for an even guess; lower is better",
+      "brierHelp": "The average squared gap between the probabilities given and what happened: 0 is perfect.",
+      "memory": "Events remembered",
+      "memorySub_one": "across {{count}} series",
+      "memorySub_other": "across {{count}} series",
+      "none": "—"
+    },
+    "open": "Waiting for a result",
+    "resolved": "Scored",
+    "memory": "What is remembered",
+    "resolves": "result on {{date}}",
+    "due": "result due {{date}}",
+    "outcome": "Result: {{outcome}}",
+    "actual": "({{actual}})",
+    "hit": "Top call right",
+    "miss": "Top call wrong",
+    "score": "Brier {{score}} vs {{even}} even",
+    "checks_one": "{{count}} remembered link rechecked",
+    "checks_other": "{{count}} remembered links rechecked",
+    "status": {
+      "preserved": "Still holds",
+      "reversed": "Reversed",
+      "contradicted": "No longer holds",
+      "unverified": "No evidence yet"
+    },
+    "support": {
+      "direct": "Size measured directly",
+      "derived": "Size built from components",
+      "direction_only": "Direction only, size unknown",
+      "insufficient": "Thin evidence"
+    },
+    "map": {
+      "meta": "{{event}} · {{date}}",
+      "count_one": "{{count}} event remembered",
+      "count_other": "{{count}} events remembered",
+      "factors": "What mattered",
+      "links": "How it connected",
+      "raises": "raises",
+      "lowers": "lowers",
+      "target": "the result",
+      "holds": "Holds when",
+      "fails": "Fails when",
+      "lesson": "Lesson",
+      "reopen": "To check next time",
+      "forget": "Forget this event"
+    },
+    "actions": {
+      "openChat": "Open the chat",
+      "resolve": "Score it now",
+      "resolvePrompt": "The result for my forecast \"{{question}}\" should be out. Look it up, score the forecast, and keep what this event taught for next time.",
+      "again": "Forecast the next one",
+      "againPrompt": "Forecast the next {{series}}, using what the earlier ones taught, checked against today's evidence. Give me the odds.",
+      "delete": "Delete"
+    },
+    "empty": {
+      "title": "No forecasts yet",
+      "body": "Ask for the odds on a scheduled event. You get probabilities for each outcome, and after the result {{brand}} scores itself and remembers what drove it."
+    },
+    "starters": {
+      "cpi": "What are the odds the next US CPI print comes in above consensus?",
+      "earnings": "Odds that NVDA beats revenue guidance next quarter, and how to position for it",
+      "fed": "What will the Fed do at its next meeting? Give me probabilities and a gold plan around it"
+    },
+    "errors": {
+      "load": "Your forecasts couldn't be loaded. Try again in a moment."
+    }
   }
 }

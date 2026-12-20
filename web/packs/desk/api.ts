@@ -80,3 +80,100 @@ export async function fetchPrices(symbols: readonly string[]): Promise<Record<st
   const rows = ((data as { snapshots?: DeskPrice[] })?.snapshots ?? []).filter((r) => r && typeof r.symbol === 'string');
   return Object.fromEntries(rows.map((r) => [r.symbol.toUpperCase(), r]));
 }
+
+export interface ForecastOption {
+  label: string;
+  probability: number;
+}
+
+export type LinkStatus = 'preserved' | 'reversed' | 'contradicted' | 'unverified';
+
+/** What today's evidence said about one remembered link, as the agent recorded it. */
+export interface LinkCheck {
+  link: string;
+  status: LinkStatus;
+  evidence: string;
+}
+
+/** A probability forecast of a recurring event; scored once `status` is `resolved`. */
+export interface DeskForecast {
+  forecast_id: string;
+  workspace_id: string | null;
+  thread_id: string | null;
+  series: string;
+  instrument: string | null;
+  question: string;
+  options: ForecastOption[];
+  link_checks: LinkCheck[];
+  size_support: string;
+  rationale: string | null;
+  /** `YYYY-MM-DD`, the day the outcome is published. */
+  resolves_on: string;
+  status: 'open' | 'resolved';
+  outcome: string | null;
+  actual: string | null;
+  /** Mean squared error over the options, 0 best; null until resolved. */
+  brier: number | null;
+  /** What an even spread over the same options scores. */
+  even_brier: number;
+  hit: boolean | null;
+  resolved_at: string | null;
+  created_at: string;
+}
+
+export interface MapFactor {
+  id: string;
+  name: string;
+  watch: string;
+}
+
+export interface MapLink {
+  id: string;
+  cause: string;
+  effect: string;
+  relation: 'raises' | 'lowers';
+  mechanism: string;
+  holds_when: string;
+  fails_when: string;
+  source: string;
+}
+
+/** What one resolved event taught: its factors and the links between them, with no outcome in it. */
+export interface ReasoningMap {
+  map_id: string;
+  series: string;
+  event: string;
+  event_date: string;
+  factors: MapFactor[];
+  links: MapLink[];
+  lesson: string | null;
+  reopen: string;
+  created_at: string;
+}
+
+export interface ForecastRecord {
+  resolved: number;
+  open: number;
+  hits: number;
+  brier: number | null;
+  even_brier: number | null;
+}
+
+export interface DeskForecasts {
+  record: ForecastRecord;
+  forecasts: DeskForecast[];
+  maps: ReasoningMap[];
+}
+
+export async function listForecasts(): Promise<DeskForecasts> {
+  const { data } = await api.get(`${BASE}/forecasts`);
+  return data as DeskForecasts;
+}
+
+export async function deleteForecast(forecastId: string): Promise<void> {
+  await api.delete(`${BASE}/forecasts/${encodeURIComponent(forecastId)}`);
+}
+
+export async function deleteMap(mapId: string): Promise<void> {
+  await api.delete(`${BASE}/maps/${encodeURIComponent(mapId)}`);
+}

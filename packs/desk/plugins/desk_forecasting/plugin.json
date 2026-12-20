@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "desk-forecasting",
+  "version": "1.0.0",
+  "description": "Forecasting recurring market events with memory: the reasoning kept from the last release is rechecked against today's evidence, and every forecast is scored once the outcome is in.",
+  "license": "Apache-2.0",
+  "keywords": [
+    "forecasting",
+    "trading",
+    "memory",
+    "macro",
+    "earnings"
+  ],
+  "extensions": {
+    "ai.langalpha": {
+      "skills": {
+        "event-forecast": {
+          "needs_own_data": true
+        }
+      }
+    }
+  }
+}

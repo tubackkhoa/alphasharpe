@@ -5,7 +5,8 @@
   "tabs": {
     "label": "计划",
     "open": "进行中",
-    "closed": "已结束"
+    "closed": "已结束",
+    "forecasts": "预测"
   },
   "empty": {
     "title": "交易台上还没有计划",
@@ -71,5 +72,83 @@
   "errors": {
     "load": "无法加载你的计划，请稍后再试。",
     "chatUnavailable": "无法打开对话，请稍后再试。"
+  },
+  "forecasts": {
+    "lead": "当你询问周期性事件（如通胀数据、财报或利率决议）的概率时，预测会保存在这里，并在结果公布后评分。每次事件之后，{{brand}} 会保留影响结果的因素，下次用最新证据重新核对，绝不沿用旧答案。",
+    "loading": "正在加载你的预测",
+    "record": {
+      "label": "历史表现",
+      "resolved": "已评分",
+      "resolvedSub_one": "{{count}} 个等待结果",
+      "resolvedSub_other": "{{count}} 个等待结果",
+      "hits": "首选判断正确",
+      "hitsSub": "{{n}} 次中 {{hits}} 次",
+      "brier": "Brier 分数",
+      "brierSub": "均匀猜测为 {{even}}；越低越好",
+      "brierHelp": "给出的概率与实际结果之间的平均平方差：0 为完美。",
+      "memory": "已记住的事件",
+      "memorySub_one": "涵盖 {{count}} 个系列",
+      "memorySub_other": "涵盖 {{count}} 个系列",
+      "none": "—"
+    },
+    "open": "等待结果",
+    "resolved": "已评分",
+    "memory": "已记住的内容",
+    "resolves": "{{date}} 公布结果",
+    "due": "结果应于 {{date}} 公布",
+    "outcome": "结果：{{outcome}}",
+    "actual": "（{{actual}}）",
+    "hit": "首选判断正确",
+    "miss": "首选判断错误",
+    "score": "Brier {{score}}，均匀猜测 {{even}}",
+    "checks_one": "重新核对了 {{count}} 条记住的关联",
+    "checks_other": "重新核对了 {{count}} 条记住的关联",
+    "status": {
+      "preserved": "仍然成立",
+      "reversed": "已反转",
+      "contradicted": "不再成立",
+      "unverified": "尚无证据"
+    },
+    "support": {
+      "direct": "幅度有直接度量",
+      "derived": "幅度由分项推算",
+      "direction_only": "只知方向，幅度未知",
+      "insufficient": "证据不足"
+    },
+    "map": {
+      "meta": "{{event}} · {{date}}",
+      "count_one": "记住了 {{count}} 次事件",
+      "count_other": "记住了 {{count}} 次事件",
+      "factors": "关键因素",
+      "links": "因果关联",
+      "raises": "推高",
+      "lowers": "压低",
+      "target": "结果",
+      "holds": "成立条件",
+      "fails": "失效条件",
+      "lesson": "经验",
+      "reopen": "下次先核对",
+      "forget": "忘记这次事件"
+    },
+    "actions": {
+      "openChat": "打开对话",
+      "resolve": "现在评分",
+      "resolvePrompt": "我的预测“{{question}}”的结果应该已经公布。请查明结果，为预测评分，并保存这次事件的经验以备下次使用。",
+      "again": "预测下一次",
+      "againPrompt": "预测下一次 {{series}}，使用之前几次的经验，并用今天的证据重新核对。给我各结果的概率。",
+      "delete": "删除"
+    },
+    "empty": {
+      "title": "还没有预测",
+      "body": "询问某个已排期事件的概率。你会得到每种结果的概率，结果公布后 {{brand}} 会给自己评分，并记住影响结果的因素。"
+    },
+    "starters": {
+      "cpi": "下一次美国 CPI 高于市场预期的概率是多少？",
+      "earnings": "NVDA 下季度营收超出指引的概率，以及如何布局",
+      "fed": "美联储下次会议会怎么做？给我概率，并围绕它制定黄金交易计划"
+    },
+    "errors": {
+      "load": "无法加载你的预测，请稍后再试。"
+    }
   }
 }

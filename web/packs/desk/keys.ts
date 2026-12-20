@@ -6,5 +6,6 @@
 export const deskKeys = {
   all: ['desk'] as const,
   plans: (status: string) => [...deskKeys.all, 'plans', status] as const,
+  forecasts: () => [...deskKeys.all, 'forecasts'] as const,
   prices: (symbols: readonly string[]) => [...deskKeys.all, 'prices', ...symbols] as const,
 };

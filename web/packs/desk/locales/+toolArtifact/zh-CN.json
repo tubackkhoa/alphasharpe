@@ -1,9 +1,15 @@
 {
   "tool": {
-    "trackPlan": "将计划放上交易台"
+    "trackPlan": "将计划放上交易台",
+    "recallEventMemory": "回顾以往事件的经验",
+    "recordForecast": "记录预测",
+    "recordOutcome": "为预测评分并保存经验"
   },
   "inProgress": {
     "trackingPlan": "正在将 {{instrument}} 计划放上交易台...",
-    "trackingAPlan": "正在将计划放上交易台..."
+    "trackingAPlan": "正在将计划放上交易台...",
+    "recallingEventMemory": "正在回顾以往事件的经验...",
+    "recordingForecast": "正在记录预测...",
+    "recordingOutcome": "正在为预测评分..."
   }
 }

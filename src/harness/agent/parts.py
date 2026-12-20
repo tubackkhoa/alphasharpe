@@ -600,6 +600,12 @@ def __getattr__(name: str) -> Any:
         from harness.core.sandbox.livefs_mount import CallContext
 
         return CallContext
+    # ``PlacedSkill`` holds a ``SkillDefinition``, so a part names the class
+    # from here too; the registry imports this module as it loads.
+    if name == "SkillDefinition":
+        from harness.agent.middleware.skills.registry import SkillDefinition
+
+        return SkillDefinition
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 

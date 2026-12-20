@@ -1,5 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { deletePlan, fetchPrices, listPlans, setPlanStatus, type DeskPrice, type PlanStatus } from './api';
+import {
+  deleteForecast,
+  deleteMap,
+  deletePlan,
+  fetchPrices,
+  listForecasts,
+  listPlans,
+  setPlanStatus,
+  type DeskPrice,
+  type PlanStatus,
+} from './api';
 import { deskKeys } from './keys';
 
 export function useDeskPlans(status: PlanStatus) {
@@ -38,4 +48,26 @@ export function useDeskPrice(symbol: string | null): DeskPrice | null {
     refetchIntervalInBackground: false,
   });
   return key && data ? (data[key] ?? null) : null;
+}
+
+/** The user's forecasts of recurring events, their record, and the reasoning maps kept from them. */
+export function useDeskForecasts(enabled: boolean) {
+  return useQuery({ queryKey: deskKeys.forecasts(), queryFn: listForecasts, staleTime: 15_000, enabled });
+}
+
+export function useDeleteForecast() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (forecastId: string) => deleteForecast(forecastId),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: deskKeys.forecasts() }),
+  });
+}
+
+/** Forget one reasoning map: the next forecast of its series no longer reads it. */
+export function useDeleteMap() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (mapId: string) => deleteMap(mapId),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: deskKeys.forecasts() }),
+  });
 }

@@ -21,8 +21,21 @@ PLAN = dict(
     bias="Neutral early, bullish from Wednesday",
     valid_until="2099-12-18",
     setups=[
-        dict(label="Sell the range top", side="short", entry_low=3745, entry_high=3755, stop=3790, targets=[3670, 3645]),
-        dict(label="Buy the hold", side="long", entry_low=3700, stop=3622, targets=[3845, 3878]),
+        dict(
+            label="Sell the range top",
+            side="short",
+            entry_low=3745,
+            entry_high=3755,
+            stop=3790,
+            targets=[3670, 3645],
+        ),
+        dict(
+            label="Buy the hold",
+            side="long",
+            entry_low=3700,
+            stop=3622,
+            targets=[3845, 3878],
+        ),
     ],
 )
 
@@ -46,10 +59,15 @@ def test_r_comes_from_the_middle_of_the_entry_zone():
         (dict(stop=3710), "a long's stop must sit below its entry"),
         (dict(targets=[3690]), "a long's targets must sit above its entry"),
         (dict(targets=[3878, 3845]), "targets go nearest first"),
-        (dict(side="short", stop=3650, targets=[3600]), "a short's stop must sit above its entry"),
+        (
+            dict(side="short", stop=3650, targets=[3600]),
+            "a short's stop must sit above its entry",
+        ),
     ],
 )
-def test_levels_that_contradict_their_side_are_refused_in_words_the_agent_can_act_on(setup, refusal):
+def test_levels_that_contradict_their_side_are_refused_in_words_the_agent_can_act_on(
+    setup, refusal
+):
     tool = make_track_plan("user-1", None, None)
     answer = asyncio.run(tool.ainvoke(_with_setup(**setup)))
     assert answer.startswith("Not recorded, fix and call again")
@@ -57,6 +75,12 @@ def test_levels_that_contradict_their_side_are_refused_in_words_the_agent_can_ac
 
 
 def test_a_plan_with_no_user_or_a_past_window_is_not_recorded():
-    assert asyncio.run(make_track_plan(None, None, None).ainvoke(PLAN)) == "Not recorded: this conversation has no user."
+    assert (
+        asyncio.run(make_track_plan(None, None, None).ainvoke(PLAN))
+        == "Not recorded: this conversation has no user."
+    )
     past = {**PLAN, "valid_until": "2000-01-01"}
-    assert asyncio.run(make_track_plan("user-1", None, None).ainvoke(past)) == "Not recorded: valid_until is in the past."
+    assert (
+        asyncio.run(make_track_plan("user-1", None, None).ainvoke(past))
+        == "Not recorded: valid_until is in the past."
+    )

@@ -1,9 +1,15 @@
 {
   "tool": {
-    "trackPlan": "Put the plan on the Desk"
+    "trackPlan": "Put the plan on the Desk",
+    "recallEventMemory": "Recall what past events taught",
+    "recordForecast": "Record the forecast",
+    "recordOutcome": "Score the forecast and keep the lesson"
   },
   "inProgress": {
     "trackingPlan": "putting the {{instrument}} plan on the Desk...",
-    "trackingAPlan": "putting the plan on the Desk..."
+    "trackingAPlan": "putting the plan on the Desk...",
+    "recallingEventMemory": "recalling what past events taught...",
+    "recordingForecast": "recording the forecast...",
+    "recordingOutcome": "scoring the forecast..."
   }
 }

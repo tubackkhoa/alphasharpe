@@ -18,6 +18,9 @@ const shell: ShellPart = {
   feedEvents: {
     // A plan was recorded by the agent, or closed, reopened or deleted elsewhere.
     'desk.plans_changed': (_event, { queryClient }) => queryClient.invalidateQueries({ queryKey: deskKeys.all }),
+    // A forecast was recorded or resolved by the agent, or a row deleted elsewhere.
+    'desk.forecasts_changed': (_event, { queryClient }) =>
+      queryClient.invalidateQueries({ queryKey: deskKeys.forecasts() }),
   },
 };
 

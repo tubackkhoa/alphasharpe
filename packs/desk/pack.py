@@ -13,5 +13,9 @@ def _http() -> HttpPart:
 
 
 PACK = Pack(
-    name="desk", agent=AGENT, server=ServerPart(http=_http, tables=("desk_plans",))
+    name="desk",
+    agent=AGENT,
+    server=ServerPart(
+        http=_http, tables=("desk_plans", "desk_forecasts", "desk_reasoning_maps")
+    ),
 )

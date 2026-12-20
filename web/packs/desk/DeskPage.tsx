@@ -7,10 +7,13 @@ import { TextShimmer } from '@/components/ui/text-shimmer';
 import { useNow } from '@/hooks/useNow';
 import type { PlanStatus } from './api';
 import { useAskInChat } from './components/askInChat';
+import { ForecastsTab } from './components/ForecastsTab';
 import { PlanCard } from './components/PlanCard';
 import { useDeskPlans } from './hooks';
 
 const STARTERS = ['gold', 'stock', 'fx'] as const;
+const TABS = ['open', 'closed', 'forecasts'] as const;
+type Tab = Extract<PlanStatus, 'open' | 'closed'> | 'forecasts';
 
 /** The reader's calendar day, `YYYY-MM-DD`, for "has this plan run out". */
 function localDay(now: number): string {
@@ -26,8 +29,9 @@ function localDay(now: number): string {
  */
 export default function DeskPage() {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<Extract<PlanStatus, 'open' | 'closed'>>('open');
-  const plans = useDeskPlans(tab);
+  const [tab, setTab] = useState<Tab>('open');
+  // The forecasts tab reads its own rows; the plans stay on the last list shown.
+  const plans = useDeskPlans(tab === 'forecasts' ? 'open' : tab);
   const today = localDay(useNow(60_000));
   const ask = useAskInChat();
 
@@ -45,7 +49,7 @@ export default function DeskPage() {
         </div>
         <span aria-hidden="true" className="hidden h-5 w-px sm:block" style={{ background: 'var(--color-border-muted)' }} />
         <div role="tablist" aria-label={t('desk:tabs.label')} className="flex items-stretch gap-4 self-stretch">
-          {(['open', 'closed'] as const).map((value) => {
+          {TABS.map((value) => {
             const selected = tab === value;
             return (
               <button
@@ -73,10 +77,12 @@ export default function DeskPage() {
 
       <main className="mx-auto flex w-full max-w-[1080px] flex-col gap-5 px-4 py-6 sm:px-6 sm:py-8">
         <p className="text-sm leading-6" style={{ color: 'var(--color-text-tertiary)' }}>
-          {t('desk:lead')}
+          {t(tab === 'forecasts' ? 'desk:forecasts.lead' : 'desk:lead')}
         </p>
 
-        {plans.isPending ? (
+        {tab === 'forecasts' ? (
+          <ForecastsTab today={today} />
+        ) : plans.isPending ? (
           <div role="status" className="flex items-center gap-2 text-sm">
             <Loader size={14} label={t('desk:loading')} />
             <TextShimmer as="span">{t('desk:loading')}</TextShimmer>
