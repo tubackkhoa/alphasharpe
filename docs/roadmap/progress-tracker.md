@@ -8,14 +8,15 @@ Status is one of: Not started, In progress, In review, Merged, Blocked.
 |---|---|---|---|---|---|---|
 | 001 | Economic calendar | `feature/001-economic-calendar` | Merged | 2026-12-21 | 2026-12-21 | `3ec2f90` |
 | 002 | Central bank officials | `feature/002-central-bank-officials` | Merged | 2026-12-21 | 2026-12-21 | `1eb38e4` |
-| 003 | Scheduled monitoring | `feature/003-scheduled-monitoring` | Not started | | | |
-| 004 | Channel gateway and Telegram | `feature/004-channel-gateway-telegram` | Not started | | | |
-| 005 | WhatsApp | `feature/005-whatsapp` | Not started | | | |
-| 006 | Accounts and plans | `feature/006-accounts-and-plans` | Not started | | | |
-| 007 | Plan limits | `feature/007-plan-limits` | Not started | | | |
-| 008 | Enterprise-only connectors | `feature/008-enterprise-connectors` | Not started | | | |
-| 009 | Organizations and collaboration | `feature/009-organizations-collaboration` | Not started | | | |
-| 010 | QR invitations | `feature/010-qr-invitations` | Not started | | | |
+| 003 | Scheduled monitoring | `feature/003-scheduled-monitoring` | Merged | 2026-12-21 | 2026-12-21 | `614e9e2` |
+| 004 | Channel gateway and Telegram | `feature/004-channel-gateway-telegram` | Merged | 2026-12-21 | 2026-12-21 | `b919a80` |
+| 005 | WhatsApp | `feature/005-whatsapp` | Merged | 2026-12-21 | 2026-12-21 | `491e6f3` |
+| 006 | Accounts and plans | `feature/006-accounts-and-plans` | Merged | 2026-12-21 | 2026-12-21 | `295dcd2` |
+| 007 | Plan limits | `feature/007-plan-limits` | Merged | 2026-12-21 | 2026-12-21 | `199e9d5` |
+| 008 | Enterprise-only connectors | `feature/008-enterprise-connectors` | Merged | 2026-12-21 | 2026-12-21 | `e58b82a` |
+| 009 | Organizations and collaboration | `feature/009-organizations-collaboration` | Merged | 2026-12-21 | 2026-12-21 | `8740455` |
+| 006b | Plan rollout (own keys off, models and daily queries per plan) | `feature/006b-plan-rollout` | Merged | 2026-12-21 | 2026-12-21 | `3ec2e2f` |
+| 010 | QR invitations | `feature/010-qr-invitations` | Merged | 2026-12-21 | 2026-12-21 | `0ef9d8b` |
 
 ## Notes
 
@@ -32,3 +33,15 @@ Record here, per SPEC, anything the next session needs: a claim in the SPEC that
 | 2026-12-21 | 002 | Verified with two real turns (local backend, `deepseek-flash`, Waller and Lagarde followed): turn 1 recorded 5 items, turn 2 listed them as already recorded, added 6 newer ones and made no duplicate; X was skipped with the reason given. The agent also records the bank's own policy statements when only an official of it is followed; left as is. |
 | 2026-12-21 | 002 | A new skill reaches a sandbox that is already warm only after the first turn starts (the asset sync ran ~100 s after the agent's read), so the first run after deploy may get the tools without the skill's text. Platform behaviour, not changed here. |
 | 2026-12-21 | 002 | Pre-existing on `master` whenever desk is loaded (`LANGALPHA_TEST_PACKS=finance,desk`): three tests in `tests/unit/packs/test_agent_parts.py` expect finance alone. Not touched. In zsh, expand the gate's `$GUARDS` as `${=GUARDS}`, or pytest runs nothing. |
+| 2026-12-21 | all | At the user's request, 003 to 010 were built in parallel, each by an agent in its own git worktree from the latest `master`, merged one by one (conflicts resolved at merge), and deployed once at the end, instead of one SPEC at a time as the roadmap's rules say. |
+| 2026-12-21 | 003 | Web only: Desk monitors are automations tagged `desk_monitor` (`web/packs/desk/monitors.ts`), with a 15-minute floor kept by the Desk form alone. **Gap:** a calendar digest is slow without `FMP_API_KEY`, because the agent's calendar tool has no official-schedule fallback (the Desk page has one). |
+| 2026-12-21 | 004 | Channels pack (`packs/channels`), with Telegram; a person may also bring their own bot (token in their vault, webhook `/api/v1/channels/telegram/webhook/{bot_id}`). The shared bot is @NovalexBot. **The token was pasted in chat: rotate it with @BotFather**, then replace `TELEGRAM_BOT_TOKEN` in the server's `.env`, restart and set the webhook again (`packs/channels/README.md`). |
+| 2026-12-21 | 005 | WhatsApp is merged and deployed but off: it needs a Meta app (callback `https://alphasharpe.ai/api/v1/channels/whatsapp/webhook`, the verify token, an approved Utility template for notices past the 24-hour window) and `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` (optional `WHATSAPP_NOTICE_TEMPLATE`) in the server's `.env`. |
+| 2026-12-21 | 006 | The accounts pack is the deployment's own account service, at `PLATFORM_SERVICE_URL=http://127.0.0.1:8000/accounts` (loopback; Caddy answers 404 to `/accounts/*` from outside). The operator page stays at `/admin` for now; `admin.alphasharpe.ai` is for later. |
+| 2026-12-21 | 006b | Decided by the user: own keys and model sign-ins off; Free runs DeepSeek Flash, Enterprise every model; daily queries per plan (Free 20, Retail 200, Enterprise unlimited, by UTC day), all editable on `/admin` → Plans. You on Enterprise, the other existing users on Retail, new sign-ups on Free (backfill: 1 enterprise, 7 retail). **The server's only model key is `FPT_API_KEY`**, so Free and Retail run `fpt-deepseek-flash` (DeepSeek V4.1 Flash from FPT AI) and the server's default model is the same; `DEEPSEEK_API_KEY` is empty there. Every other model, Enterprise's included, needs its provider's key in `.env` before it can run. Sign-up is open, so every new account gets 20 turns a day on that key. |
+| 2026-12-21 | 007 | Count limits by tier in `config.yaml` `plan_limits` are placeholders (Free 5/3/2/1, Retail 30/15/10/3, Enterprise 200/100/20/8 for skills, connectors, custom subagents, subagents at once). Set the real numbers. |
+| 2026-12-21 | 008 | The three institutional connectors are offered to Enterprise only (`mcp.servers` audiences in the server's `agent_config.dev.yaml`). Marquee runs on the computer, so an enterprise user reads it with their own Marquee keys in their vault; DataQuery and Bloomberg go through the egress relay, which the server does not run yet (`EGRESS…` unset), so they stay off there. |
+| 2026-12-21 | 009 | Teams and shared workspaces are on in the server's overlay. Organizations are made on `/admin` → Organizations. |
+| 2026-12-21 | 010 | The invitations migration was renumbered to accounts `0004` at merge (006b took `0003`). Open: the Invite dialog opens from Settings → Organization, not from `MembersDialog` (that needs a new slot); an open invitation's QR cannot be shown again (only its hash is stored); the admin page has no invitation screen yet (the operator routes exist); the link `/?invite=<code>` lands in access logs. |
+| 2026-12-21 | 003–010 | Deployed to alphasharpe.ai together (server `0ef9d8b`; web built locally with `VITE_PACKS=finance,calls,desk,usage,accounts,channels`). Backups on the server: `.env`, both overlays and the Caddyfile as `*.bak-plans-20261221140012`, `web/dist.bak-pre-plans`, database `/root/langalpha-before-plans-20261221140012.dump`. Verified: a turn naming no model ran on `fpt-deepseek-flash`; naming `deepseek-flash` is refused for having no server key; Telegram's webhook is set; `/accounts` is 404 from outside. **Rollback** of plans: unset `PLATFORM_SERVICE_URL` and the `policy` block, restart. |
+| 2026-12-21 | all | Known failures on `master`, not touched: `test_the_committed_catalog_is_what_the_code_says`, `test_docstrings_match_tuned_lock`, three in `test_agent_parts.py` with a root pack loaded, two FeedRail usage-limit web tests, and, with accounts or admin loaded, `test_every_route_naming_a_user_passes_the_gate` and the web-dist and features route lists. |

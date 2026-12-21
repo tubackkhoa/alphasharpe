@@ -10,14 +10,14 @@ The specs were planned against `master` at `d382269` (2026-12-21). No requiremen
 |---|---|---|---|---|---|
 | 1 | [SPEC-001](../specs/SPEC-001-economic-calendar.md) | Economic calendar | `feature/001-economic-calendar` | none | Merged |
 | 2 | [SPEC-002](../specs/SPEC-002-central-bank-officials.md) | Central bank officials and their speeches | `feature/002-central-bank-officials` | none | Merged |
-| 3 | [SPEC-003](../specs/SPEC-003-scheduled-monitoring.md) | Scheduled monitoring | `feature/003-scheduled-monitoring` | 001, 002 | Not started |
-| 4 | [SPEC-004](../specs/SPEC-004-channel-gateway-telegram.md) | Channel gateway and Telegram | `feature/004-channel-gateway-telegram` | none | Not started |
-| 5 | [SPEC-005](../specs/SPEC-005-whatsapp.md) | WhatsApp | `feature/005-whatsapp` | 004 | Not started |
-| 6 | [SPEC-006](../specs/SPEC-006-accounts-and-plans.md) | Accounts pack: free, retail and enterprise plans | `feature/006-accounts-and-plans` | none | Not started |
-| 7 | [SPEC-007](../specs/SPEC-007-plan-limits.md) | Plan limits for skills, connectors and subagents | `feature/007-plan-limits` | 006 | Not started |
-| 8 | [SPEC-008](../specs/SPEC-008-enterprise-connectors.md) | Enterprise-only connectors | `feature/008-enterprise-connectors` | 006 | Not started |
-| 9 | [SPEC-009](../specs/SPEC-009-organizations-collaboration.md) | Organizations, teams and shared work | `feature/009-organizations-collaboration` | 006 | Not started |
-| 10 | [SPEC-010](../specs/SPEC-010-qr-invitations.md) | QR-code invitations | `feature/010-qr-invitations` | 009 | Not started |
+| 3 | [SPEC-003](../specs/SPEC-003-scheduled-monitoring.md) | Scheduled monitoring | `feature/003-scheduled-monitoring` | 001, 002 | Merged |
+| 4 | [SPEC-004](../specs/SPEC-004-channel-gateway-telegram.md) | Channel gateway and Telegram | `feature/004-channel-gateway-telegram` | none | Merged |
+| 5 | [SPEC-005](../specs/SPEC-005-whatsapp.md) | WhatsApp | `feature/005-whatsapp` | 004 | Merged |
+| 6 | [SPEC-006](../specs/SPEC-006-accounts-and-plans.md) | Accounts pack: free, retail and enterprise plans | `feature/006-accounts-and-plans` | none | Merged |
+| 7 | [SPEC-007](../specs/SPEC-007-plan-limits.md) | Plan limits for skills, connectors and subagents | `feature/007-plan-limits` | 006 | Merged |
+| 8 | [SPEC-008](../specs/SPEC-008-enterprise-connectors.md) | Enterprise-only connectors | `feature/008-enterprise-connectors` | 006 | Merged |
+| 9 | [SPEC-009](../specs/SPEC-009-organizations-collaboration.md) | Organizations, teams and shared work | `feature/009-organizations-collaboration` | 006 | Merged |
+| 10 | [SPEC-010](../specs/SPEC-010-qr-invitations.md) | QR-code invitations | `feature/010-qr-invitations` | 009 | Merged |
 
 The order runs three tracks one after another: research features (001 to 003), chat apps (004, 005), and accounts (006 to 010). The tracks do not depend on each other, so a track can be moved ahead of another without changing any spec. Details are in the [dependency matrix](dependency-matrix.md); status is kept in the [progress tracker](progress-tracker.md).
 
