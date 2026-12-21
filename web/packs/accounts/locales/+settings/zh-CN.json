@@ -1,4 +1,56 @@
 {
-  "section": { "accountPlan": "套餐" },
-  "definition": { "accountPlan": "你的账户所在的套餐，由本服务器的管理员设置" }
+  "section": {
+    "accountPlan": "套餐",
+    "organization": "组织"
+  },
+  "definition": {
+    "accountPlan": "你的账户所在的套餐，由本服务器的管理员设置",
+    "organization": "你所在的组织，以及加入它的邀请"
+  },
+  "organization": {
+    "loading": "加载中…",
+    "none": "你还不在任何组织中。组织的管理者可以用链接或二维码邀请你。",
+    "roleManager": "管理者",
+    "roleMember": "成员",
+    "teams": "你的团队",
+    "invite": "邀请成员",
+    "joining": "正在加入组织…",
+    "joined": "你已加入 {{org}}。",
+    "joinedTeam": "你已加入 {{org}} 及其团队 {{team}}。",
+    "alreadyIn": "你已经在 {{org}} 中。",
+    "refused": {
+      "notFound": "此邀请链接无效，请索取新的链接。",
+      "revoked": "此邀请已被撤销，请索取新的邀请。",
+      "expired": "此邀请已过期，请索取新的邀请。",
+      "usedUp": "此邀请已被使用，请索取新的邀请。",
+      "otherOrg": "你已在另一个组织（{{org}}）中。请先退出该组织再加入其他组织。",
+      "notReady": "你的账户仍在设置中，请稍后再次打开邀请链接。",
+      "unknown": "无法使用此邀请，请重新打开链接。"
+    },
+    "dialog": {
+      "title": "邀请成员加入 {{org}}",
+      "description": "出示二维码或发送链接。打开链接并登录的人将加入该组织。",
+      "qrLabel": "邀请链接的二维码",
+      "link": "邀请链接",
+      "copy": "复制",
+      "copied": "链接已复制",
+      "copyFailed": "无法复制链接",
+      "expires": "{{when}} 过期",
+      "singleUse": "仅限一次",
+      "usedOf": "已使用 {{used}} / {{max}}",
+      "another": "新建邀请",
+      "expiresIn": "有效期",
+      "days_other": "{{count}} 天",
+      "uses": "可使用人数",
+      "people_other": "{{count}} 人",
+      "team": "同时加入团队",
+      "noTeam": "不加入团队",
+      "role": "角色",
+      "create": "创建邀请",
+      "createFailed": "无法创建邀请",
+      "open": "有效的邀请",
+      "noneOpen": "没有有效的邀请。",
+      "revoke": "撤销"
+    }
+  }
 }

@@ -2,7 +2,10 @@
 up with its foreign key to ``users``, holds one plan per user, follows a
 deleted user away, and the documented rollback takes it down; 0002's
 organizations keep a user in one at most, keep a team's people inside its
-organization, and go down to 0001 leaving the plans.
+organization, and go down to 0001 leaving the plans; 0003 adds the plans'
+settings; 0004's invitations keep their team inside their organization, never
+count past their uses, go with their organization, and go down to 0003
+leaving the organizations and the settings.
 
 Runs against the database ``TEST_DB_*`` names, and leaves the pack's chain as
 it found it.
@@ -45,7 +48,7 @@ def test_the_accounts_chain_goes_up_and_back_down():
     before = db.applied(chain) if chain else ()
     try:
         migrate.upgrade(db, (chain,))
-        assert db.applied(chain) == ("0002",)
+        assert db.applied(chain) == ("0004",)
         with psycopg.connect(uri, autocommit=True) as conn:
             refs = conn.execute(
                 "SELECT pg_get_constraintdef(oid) FROM pg_constraint"
@@ -76,6 +79,28 @@ def test_the_accounts_chain_goes_up_and_back_down():
 
         with psycopg.connect(uri, autocommit=True) as conn:
             _check_organizations(conn)
+            _check_invitations(conn)
+        migrate.downgrade(db, chain, "0003", (chain,))
+        assert db.applied(chain) == ("0003",)
+        with psycopg.connect(uri, autocommit=True) as conn:
+            assert (
+                conn.execute("SELECT to_regclass('account_invitations')").fetchone()[0]
+                is None
+            )
+            assert conn.execute("SELECT to_regclass('account_orgs')").fetchone()[0]
+            assert conn.execute(
+                "SELECT to_regclass('account_plan_settings')"
+            ).fetchone()[0]
+        migrate.downgrade(db, chain, "0002", (chain,))
+        assert db.applied(chain) == ("0002",)
+        with psycopg.connect(uri, autocommit=True) as conn:
+            assert (
+                conn.execute("SELECT to_regclass('account_plan_settings')").fetchone()[
+                    0
+                ]
+                is None
+            )
+            assert conn.execute("SELECT to_regclass('account_orgs')").fetchone()[0]
         migrate.downgrade(db, chain, "0001", (chain,))
         assert db.applied(chain) == ("0001",)
         with psycopg.connect(uri, autocommit=True) as conn:
@@ -95,7 +120,7 @@ def test_the_accounts_chain_goes_up_and_back_down():
         with psycopg.connect(uri, autocommit=True) as conn:
             conn.execute("DELETE FROM users WHERE user_id = ANY(%s)", ([USER, OTHER],))
             if conn.execute("SELECT to_regclass('account_orgs')").fetchone()[0]:
-                conn.execute("DELETE FROM account_orgs WHERE org_id LIKE 'org-0002-%'")
+                conn.execute("DELETE FROM account_orgs WHERE org_id LIKE 'org-000%'")
         if before:
             migrate.upgrade(db, (chain,), base=False)
 
@@ -154,3 +179,37 @@ def _check_organizations(conn: psycopg.Connection) -> None:
     conn.execute("DELETE FROM account_orgs WHERE org_id LIKE 'org-0002-%'")
     assert conn.execute("SELECT count(*) FROM account_teams").fetchone()[0] == 0
     conn.execute("DELETE FROM users WHERE user_id = %s", (OTHER,))
+
+
+def _check_invitations(conn: psycopg.Connection) -> None:
+    conn.execute("INSERT INTO account_orgs (org_id, name) VALUES ('org-0003-a', 'A')")
+    conn.execute("INSERT INTO account_orgs (org_id, name) VALUES ('org-0003-b', 'B')")
+    conn.execute(
+        "INSERT INTO account_teams (team_id, org_id, name) VALUES ('team-0003', 'org-0003-a', 'Semis')"
+    )
+    insert = (
+        "INSERT INTO account_invitations"
+        " (invitation_id, code_hash, org_id, team_id, expires_at, max_uses, use_count)"
+        " VALUES (%s, %s, %s, %s, now() + interval '1 day', %s, %s)"
+    )
+    conn.execute(insert, ("inv-1", "a" * 64, "org-0003-a", "team-0003", 1, 0))
+    # A team of another organization is refused.
+    with pytest.raises(psycopg.errors.ForeignKeyViolation):
+        conn.execute(insert, ("inv-2", "b" * 64, "org-0003-b", "team-0003", 1, 0))
+    # A code is one invitation's.
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        conn.execute(insert, ("inv-3", "a" * 64, "org-0003-a", None, 1, 0))
+    with pytest.raises(psycopg.errors.CheckViolation):
+        conn.execute(insert, ("inv-4", "c" * 64, "org-0003-a", None, 1, 2))
+    with pytest.raises(psycopg.errors.CheckViolation):
+        conn.execute(
+            "UPDATE account_invitations SET use_count = 2 WHERE invitation_id = 'inv-1'"
+        )
+    # Deleting the team takes its invitations; deleting the organization the rest.
+    conn.execute(insert, ("inv-5", "d" * 64, "org-0003-a", None, 1, 0))
+    conn.execute("DELETE FROM account_teams WHERE team_id = 'team-0003'")
+    assert [
+        r[0] for r in conn.execute("SELECT invitation_id FROM account_invitations")
+    ] == ["inv-5"]
+    conn.execute("DELETE FROM account_orgs WHERE org_id LIKE 'org-0003-%'")
+    assert conn.execute("SELECT count(*) FROM account_invitations").fetchone()[0] == 0

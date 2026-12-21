@@ -4,6 +4,7 @@ import { KeyOwners } from '@/packs/merge';
 import { BASE_OWNER, PackClash } from '@/packs/types';
 import { offeredSlot, type OfferedPacks } from '@/packs/offered';
 import type { PackRoute } from '@/packs/slots/shell';
+import type { EntryParam } from './entryParams';
 
 /** The sections base routes; `components/Main/Main.tsx` holds a chunk for each. */
 export const BASE_SECTIONS = [
@@ -47,6 +48,26 @@ function claimSections(): ReadonlySet<string> {
 }
 
 const SECTIONS = claimSections();
+
+/** The query parameters the app's entry itself reads, which no pack may take. */
+const BASE_ENTRY_PARAMS = ['redirect'] as const;
+
+function claimEntryParams(): readonly EntryParam[] {
+  const names = new KeyOwners('entry params');
+  for (const name of BASE_ENTRY_PARAMS) names.claim(name, BASE_OWNER);
+  return shellParts.flatMap(({ pack, part }) =>
+    Object.entries(part.entryParams ?? {}).map(([name, page]) => {
+      names.claim(name, pack);
+      if (appSectionOf(page.split(/[?#]/)[0]) === null) {
+        throw new PackClash(`entry params: ${pack} sends "${name}" to "${page}", which no route takes`);
+      }
+      return { pack, name, page };
+    }),
+  );
+}
+
+/** Each selected pack's entry parameters (`ShellPart.entryParams`), with the pack that owns each. */
+export const ENTRY_PARAMS: readonly EntryParam[] = claimEntryParams();
 
 /**
  * The sections the shell warms once idle, in the order the rail lists them,

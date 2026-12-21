@@ -173,6 +173,17 @@ async def roster(team_id: str, org_id: str) -> dict[str, Any] | None:
     }
 
 
+async def teams_of(org_id: str) -> list[dict[str, Any]]:
+    """The organization's teams (``id``, ``name``), by name."""
+    async with get_db_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+        await cur.execute(
+            "SELECT team_id AS id, name FROM account_teams WHERE org_id = %s"
+            " ORDER BY lower(name), team_id",
+            (org_id,),
+        )
+        return await cur.fetchall()
+
+
 # -- the operator's view -------------------------------------------------------
 
 
