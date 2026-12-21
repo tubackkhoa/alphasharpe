@@ -1,0 +1,26 @@
+{
+  "section": { "channels": "聊天应用" },
+  "definition": { "channels": "在 Telegram 中与智能体对话，并在那里接收自动化结果" },
+  "channelsPage": {
+    "loading": "正在加载聊天应用…",
+    "loadFailed": "无法加载聊天应用，请稍后再试。",
+    "none": "此服务器未运行任何聊天应用。",
+    "failed": "操作未成功，请稍后再试。",
+    "linkTitle": "你的账户",
+    "linkDesc": "关联一次账户后，给机器人发消息，智能体就会在那里回复。",
+    "notLinked": "未关联。关联后即可在 {{app}} 中给智能体发消息。",
+    "pending": "打开链接，并在与 {{bot}} 的对话中点击 Start。链接仅可使用一次，15 分钟内有效。",
+    "linkedAs": "已关联为 {{name}}",
+    "link": "关联",
+    "open": "打开 {{app}}",
+    "unlink": "取消关联",
+    "ownTitle": "你自己的机器人",
+    "ownDesc": "可选：用你自己创建的机器人代替此服务器的机器人。它只回复你。",
+    "ownBot": "自有机器人",
+    "ownBotHint": "粘贴 @BotFather 给你的令牌。它会以 {{secret}} 保存在你的密钥库中，之后关联将通过你的机器人进行。",
+    "ownBotOn": "{{bot}} 正在为你的账户服务。如尚未关联，请在上方关联。",
+    "tokenPlaceholder": "123456789:AA…",
+    "connectBot": "连接",
+    "removeBot": "移除"
+  }
+}

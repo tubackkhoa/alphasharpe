@@ -56,4 +56,6 @@ export type SlotParts = [
   Holds<Fills<typeof import('../../../packs/usage/slots/settings'), typeof import('virtual:packs/settings')>>,
   Holds<Fills<typeof import('../../../packs/accounts/slots/settingsMeta'), typeof import('virtual:packs/settingsMeta')>>,
   Holds<Fills<typeof import('../../../packs/accounts/slots/settings'), typeof import('virtual:packs/settings')>>,
+  Holds<Fills<typeof import('../../../packs/channels/slots/settingsMeta'), typeof import('virtual:packs/settingsMeta')>>,
+  Holds<Fills<typeof import('../../../packs/channels/slots/settings'), typeof import('virtual:packs/settings')>>,
 ];

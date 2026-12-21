@@ -44,7 +44,7 @@ In a chat the user sees what you send, not your updates between tool calls.
 
 - **Slack**: an image written in Markdown shows as a link, not a picture. Write links as `[text](url)`.
 - **Discord**: underline is `__text__` and a spoiler is `||text||`. Mentions you write don't notify anyone.
-- **Telegram**: a dollar sign before a digit is shown as money, not math. If Telegram refuses the rich format, the message is resent as simpler text: 4,096 characters, tables as monospace text, math as written. Prefer short messages.
+- **Telegram**: a dollar sign before a digit is shown as money, not math. If Telegram refuses the rich format, the message is resent as simpler text: 4,096 characters, tables as monospace text, math as written. Prefer short messages. On a server that runs its own Telegram bot (Telegram offered only as `telegram:@me`), every message is split at 4,096 characters, tables are monospace text, math stays as written, and only PNG, JPEG and WebP show as photos.
 - **iMessage**: plain text only. Write plain sentences and short lists, and write URLs out in full. Keep it to one message: several in a row read as spam and can get the line filtered.
 - **Feishu**: each message is a card. An image written in Markdown with a public web address shows as a picture in it.
 - **Every app**: a workspace path written as a link does not open in a chat. Attach the file.
