@@ -1,0 +1,38 @@
+{
+  "palette": {
+    "label": "Tìm cuộc trò chuyện, tệp, mã, cài đặt, hoặc hỏi bất cứ điều gì",
+    "placeholder": "Tìm cuộc trò chuyện, tệp, mã, cài đặt, hoặc hỏi bất cứ điều gì"
+  },
+  "menubar": {
+    "signedOut": {
+      "body": "Thị trường, danh mục đầu tư của bạn và công việc của agent sẽ hiển thị ở đây khi bạn đăng nhập."
+    }
+  },
+  "workspace": {
+    "cosStarter2": "Thiết lập không gian làm việc để theo dõi độ rộng thị trường bán dẫn",
+    "cosStarter3": "Hôm nay danh sách theo dõi của tôi có gì biến động và vì sao?"
+  },
+  "onboarding": {
+    "gettingStarted": {
+      "tasks": {
+        "firstChat": {
+          "desc": "Hỏi về bất kỳ mã, ngành hoặc hồ sơ nào."
+        }
+      }
+    },
+    "welcome": {
+      "agent": {
+        "proactivity": {
+          "when_needed": {
+            "desc": "Chỉ khi có điều gì cần bạn chú ý, như biến động lớn ở một cổ phiếu đang nắm giữ."
+          }
+        }
+      }
+    }
+  },
+  "sharedWorkspace": {
+    "create": {
+      "namePlaceholder": "Đánh giá báo cáo lợi nhuận Q4"
+    }
+  }
+}

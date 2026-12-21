@@ -1,0 +1,9 @@
+{
+  "sidebar": {
+    "example": "Danh sách đọc"
+  },
+  "readingList": {
+    "full": "Danh sách đọc của bạn đã đầy. Hãy xóa một mục để thêm mục khác.",
+    "fullAt": "Danh sách đọc của bạn đã đầy ({{limit}} trang). Hãy xóa một mục để thêm mục khác."
+  }
+}

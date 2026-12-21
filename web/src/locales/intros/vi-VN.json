@@ -1,0 +1,56 @@
+{
+  "chat": {
+    "modes": {
+      "title": "Hai cách làm việc",
+      "body": "Chọn một không gian làm việc và Analyst của nó sẽ làm việc ở đó, với các tệp của không gian làm việc đó. Chọn Chief of Staff và nó sẽ lo phần còn lại: tự trả lời các câu hỏi nhanh và giao việc chuyên sâu cho Analyst phù hợp."
+    },
+    "chiefOfStaff": {
+      "title": "Chief of Staff của bạn: hỏi bất cứ điều gì",
+      "body": "Chỉ cần nói điều bạn cần, tại đây hoặc từ ứng dụng chat như Slack hoặc iMessage. Chief of Staff của bạn trả lời câu hỏi nhanh, tạo không gian làm việc, giao việc chuyên sâu cho các Analyst của chúng và báo cáo lại nơi bạn đã hỏi, đồng thời quản lý các tự động hóa của bạn. Các cuộc trò chuyện của nó được liệt kê dưới Chief of Staff, và các tệp riêng của nó nằm trong Home."
+    },
+    "analyst": {
+      "title": "Một không gian làm việc: Analyst của nó làm việc",
+      "body": "Mỗi không gian làm việc có Analyst riêng, và mọi cuộc trò chuyện trong đó dùng chung tệp, dữ liệu và công việc trước đây, nên nghiên cứu được tích lũy dần. Nó xử lý các bộ dữ liệu lớn, chạy quy trình nhiều bước và tạo ra sản phẩm cuối: mô hình Excel, tài liệu Word, PDF, bảng điều khiển."
+    },
+    "workspace": {
+      "title": "Làm quen với không gian làm việc",
+      "body": "Không gian làm việc là một bàn làm việc cho một dự án: các cuộc trò chuyện của nó dùng chung tệp, dữ liệu và kết quả, tách biệt với công việc khác của bạn. Mỗi không gian làm việc nằm trên một máy tính: Home nằm trên máy chính của bạn, và bạn có thể thêm nhiều máy khác, kể cả Mac của riêng bạn qua điều khiển từ xa."
+    },
+    "create": {
+      "title": "Giao cho mỗi nhiệm vụ thực sự không gian làm việc riêng",
+      "body": "Nếu công việc liên quan đến xử lý dữ liệu hoặc tạo ra sản phẩm cuối, hãy giao cho nó một không gian làm việc: nhấn \"New workspace\" và đặt tên theo nhiệm vụ, hoặc nhờ Chief of Staff thiết lập một cái."
+    }
+  },
+  "thread": {
+    "filePanel": {
+      "title": "Mọi tệp đều nằm trong bảng tệp",
+      "body": "Tài liệu Word, mô hình Excel, PDF, biểu đồ: bất cứ thứ gì agent tạo ra đều được lưu vào không gian làm việc. Mở bảng từ nút ở góc trên bên phải để duyệt, xem trước và tải xuống."
+    },
+    "memory": {
+      "title": "Agent ghi nhớ cách bạn làm việc",
+      "body": "Nó duy trì bộ nhớ dài hạn xuyên suốt các cuộc trò chuyện: cách bạn muốn báo cáo được viết, giới hạn rủi ro của bạn, các quy ước bạn làm theo. Hãy nói “remember this” để thêm vào."
+    },
+    "share": {
+      "title": "Chia sẻ một cuộc trò chuyện hoặc một tệp",
+      "body": "Chia sẻ một cuộc trò chuyện dưới dạng liên kết chỉ đọc, và chọn xem người xem có thể duyệt và tải xuống các tệp của nó hay không. Hoặc chia sẻ riêng một tệp, chẳng hạn báo cáo hoặc bảng điều khiển, qua liên kết riêng: cuộc trò chuyện vẫn được giữ riêng tư."
+    }
+  },
+  "automations": {
+    "trigger": {
+      "title": "Theo lịch, hoặc khi giá biến động",
+      "body": "Bắt đầu từ mẫu hoặc tự viết chỉ dẫn, rồi đặt thời gian chạy: ví dụ mỗi ngày trong tuần lúc 8:00, hoặc ngay khi NVDA vượt $190."
+    },
+    "ask": {
+      "title": "Hoặc thiết lập trong chat",
+      "body": "Thay vào đó, hãy mô tả điều bạn muốn. Agent của bạn tóm tắt lịch và chỉ dẫn, tạo nó khi bạn đồng ý, và có thể tạm dừng, thay đổi hoặc xóa theo cùng cách."
+    },
+    "feed": {
+      "title": "Mỗi lần chạy là một lần nghiên cứu đầy đủ",
+      "body": "Agent làm việc giống như khi trò chuyện, và mỗi lần chạy là một cuộc trò chuyện bạn có thể mở. Kết quả tìm được sẽ nằm trong bảng tin, mới nhất trước."
+    },
+    "delivery": {
+      "title": "Kết quả được gửi đến ứng dụng chat của bạn",
+      "body": "Gửi kết quả của mỗi lần chạy đến Slack, Discord, Telegram, iMessage hoặc Feishu. Thiết lập trong More options, cùng với không gian làm việc mà lần chạy sử dụng."
+    }
+  }
+}

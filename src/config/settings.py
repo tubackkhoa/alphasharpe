@@ -193,6 +193,8 @@ def get_locale_config(locale: str, prompt_language: str) -> Dict[str, str]:
         timezone = "America/New_York"
     elif locale_lower == "zh-cn":
         timezone = "Asia/Shanghai"
+    elif locale_lower == "vi-vn":
+        timezone = "Asia/Ho_Chi_Minh"
     else:
         timezone = "UTC"
 

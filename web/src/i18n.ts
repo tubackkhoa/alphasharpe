@@ -26,6 +26,7 @@ type Catalog = () => Promise<{ default: ResourceKey }>;
 const CATALOGS: Record<Locale, Catalog> = {
   'en-US': () => import('./locales/en-US.json'),
   'zh-CN': () => import('./locales/zh-CN.json'),
+  'vi-VN': () => import('./locales/vi-VN.json'),
 };
 
 // Every other namespace is a folder of its own, `locales/<ns>/<locale>.json`,

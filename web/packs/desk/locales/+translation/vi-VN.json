@@ -1,0 +1,61 @@
+{
+  "sidebar": {
+    "desk": "Desk"
+  },
+  "deskRefusals": {
+    "notFound": "Kế hoạch đó không còn trên Desk."
+  },
+  "landing": {
+    "eyebrow": "Thị trường toàn cầu · trực tiếp",
+    "title": "Nghiên cứu tài chính và giao dịch bằng AI cho <1>thị trường toàn cầu.</1>",
+    "subtitle": "{{brand}} trao cho một nhà phân tích AI một máy tính riêng. Nó đọc hồ sơ, tính toán bằng mã và giao cho bạn nghiên cứu cùng kế hoạch giao dịch có thể hành động, trên mọi sàn giao dịch lớn.",
+    "pillars": {
+      "research": {
+        "title": "Nghiên cứu chuyên sâu",
+        "body": "Hồ sơ, biên bản và dữ liệu thị trường trực tiếp, được đọc và trích dẫn."
+      },
+      "analysis": {
+        "title": "Phân tích bằng mã",
+        "body": "Mọi con số được tính trong một sandbox bạn có thể mở ra và kiểm tra."
+      },
+      "trading": {
+        "title": "Từ ý tưởng đến lệnh",
+        "body": "Kế hoạch giao dịch có nêu rõ rủi ro, được gửi đến nhà môi giới khi bạn đồng ý."
+      }
+    },
+    "stats": {
+      "open": "Sàn đang mở",
+      "inSession": "Vốn hóa trong phiên",
+      "ofTotal": "trong tổng {{value}}T đô la",
+      "next": "Mở tiếp theo"
+    },
+    "board": {
+      "title": "30 sàn giao dịch chứng khoán lớn nhất thế giới",
+      "caption": "Xếp hạng trực tiếp: sàn đang trong phiên trước, sau đó theo vốn hóa thị trường.",
+      "utcLabel": "Giờ phối hợp quốc tế",
+      "exchange": "Sàn giao dịch",
+      "localTime": "Giờ địa phương",
+      "status": "Trạng thái",
+      "cap": "Vốn hóa",
+      "groupOpen": "Đang trong phiên · {{n}}",
+      "groupBreak": "Nghỉ trưa · {{n}}",
+      "groupClosed": "Đóng cửa · {{n}}",
+      "open": "Mở",
+      "break": "Nghỉ trưa",
+      "closed": "Đóng cửa",
+      "closesIn": "đóng sau {{span}}",
+      "resumesIn": "mở lại sau {{span}}",
+      "opensIn": "mở sau {{span}}",
+      "noSession": "không có phiên nào được lên lịch",
+      "capValue": "${{value}}T",
+      "footnote": "Phiên giao dịch chính thức, giờ nghỉ trưa và ngày nghỉ của sàn; không hiển thị giao dịch trước và sau giờ mở cửa. Vốn hóa là số liệu gần đúng, tính bằng đô la Mỹ, từ thống kê của World Federation of Exchanges và các ước tính công khai.",
+      "showAll": "Hiển thị tất cả {{n}} sàn",
+      "showTop": "Chỉ hiển thị {{n}} sàn hàng đầu"
+    },
+    "span": {
+      "days": "{{d}}d {{h}}h",
+      "hours": "{{h}}h {{m}}m",
+      "minutes": "{{m}}m"
+    }
+  }
+}

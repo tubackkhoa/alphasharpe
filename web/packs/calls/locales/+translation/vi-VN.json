@@ -1,0 +1,22 @@
+{
+  "sidebar": {
+    "calls": "Cuộc gọi"
+  },
+  "callsRefusals": {
+    "link": {
+      "no_link": "Dán liên kết tham gia cuộc họp kèm thông tin chi tiết.",
+      "unknown_platform": "Liên kết đó không phải là liên kết cuộc họp Zoom, Google Meet, Microsoft Teams hoặc Webex.",
+      "zoom_registration": "Đó là trang đăng ký Zoom. Hãy đăng ký trước, rồi dán liên kết tham gia bạn nhận được.",
+      "zoom_events": "Đó là sảnh Zoom Events, bot không thể tham gia.",
+      "teams_live": "Đó là sự kiện trực tiếp Teams, bot không thể tham gia.",
+      "calendar_link": "Đó là một mục trong lịch. Hãy mở nó và dán liên kết cuộc họp bên trong.",
+      "short_link": "Đó là liên kết rút gọn. Hãy dán địa chỉ cuộc họp đầy đủ.",
+      "webcast": "Đó là trình phát webcast. Các webcast báo cáo lợi nhuận đã có trong Lịch cuộc gọi."
+    },
+    "noEarningsSource": "Dữ liệu báo cáo lợi nhuận chưa được thiết lập trên máy chủ này.",
+    "noModel": "Không có bản tóm tắt: tài khoản của bạn chưa được thiết lập model nào.",
+    "noTranscript": "Chưa có bản ghi cho cuộc gọi đó.",
+    "inThePast": "Thời gian bắt đầu của cuộc gọi này đã qua.",
+    "notCancellable": "Chỉ có thể hủy cuộc gọi chưa bắt đầu."
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "dashboard": {
+    "overview": {
+      "title": "Trang chủ thị trường của bạn",
+      "body": "Danh sách theo dõi, danh mục đầu tư, tin tức và biểu đồ trực tiếp ở cùng một nơi, cập nhật trước khi bạn hỏi bất cứ điều gì."
+    },
+    "customize": {
+      "title": "Cá nhân hóa",
+      "body": "Nhấp vào bút chì để thêm, xóa, đổi kích thước và sắp xếp lại các widget."
+    },
+    "attach": {
+      "title": "Đính bất kỳ widget nào vào cuộc trò chuyện",
+      "body": "Thấy điều gì đáng đào sâu? Nhấp vào kẹp giấy trên một hàng để đính nó vào cuộc trò chuyện, và agent sẽ thấy chính xác thứ bạn đang xem."
+    }
+  },
+  "market": {
+    "ask": {
+      "title": "Bình luận về những gì bạn thấy",
+      "body": "Bật Comment trong thanh công cụ của biểu đồ, rồi kéo qua các nến, nhấp vào một điểm hoặc nhấp vào hình mà agent đã vẽ. Bình luận của bạn được gắn ghim đánh số và chờ trong cuộc trò chuyện cho đến khi bạn gửi, để agent đọc đúng thứ bạn đã đánh dấu."
+    },
+    "draw": {
+      "title": "Agent trả lời ngay trên biểu đồ",
+      "body": "Nó trả lời dưới bình luận của bạn và thường vẽ cả câu trả lời: một lớp ghi nhãn từng sự kiện đằng sau biến động tại đúng nến nó xảy ra. Nhấp vào ghim để đọc câu trả lời bên cạnh thứ bạn đã đánh dấu. Lớp này lưu cùng không gian làm việc, nên tab biểu đồ của nó cũng hiển thị."
+    }
+  },
+  "thread": {
+    "chart": {
+      "title": "Biểu đồ mở bên cạnh cuộc trò chuyện",
+      "body": "Mở biểu đồ trực tiếp trong bảng tệp, hoặc nhấp vào biểu đồ agent đã tạo. Bật Comment và kéo qua các nến để hỏi về chúng: agent trả lời dưới bình luận của bạn và đánh dấu các sự kiện đằng sau biến động ngay trên biểu đồ."
+    }
+  }
+}

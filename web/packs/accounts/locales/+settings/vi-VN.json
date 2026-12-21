@@ -1,0 +1,58 @@
+{
+  "section": {
+    "accountPlan": "Gói",
+    "organization": "Tổ chức"
+  },
+  "definition": {
+    "accountPlan": "Gói mà tài khoản của bạn đang dùng, do người vận hành máy chủ này thiết lập",
+    "organization": "Tổ chức bạn thuộc về và lời mời tham gia tổ chức đó"
+  },
+  "organization": {
+    "loading": "Đang tải…",
+    "none": "Bạn chưa thuộc tổ chức nào. Quản lý của một tổ chức có thể mời bạn bằng liên kết hoặc mã QR.",
+    "roleManager": "Quản lý",
+    "roleMember": "Thành viên",
+    "teams": "Nhóm của bạn",
+    "invite": "Mời mọi người",
+    "joining": "Đang tham gia tổ chức…",
+    "joined": "Bạn đã tham gia {{org}}.",
+    "joinedTeam": "Bạn đã tham gia {{org}} và nhóm {{team}} của tổ chức này.",
+    "alreadyIn": "Bạn đã ở trong {{org}} rồi.",
+    "refused": {
+      "notFound": "Liên kết lời mời này không hợp lệ. Hãy yêu cầu liên kết mới.",
+      "revoked": "Lời mời này đã bị thu hồi. Hãy yêu cầu lời mời mới.",
+      "expired": "Lời mời này đã hết hạn. Hãy yêu cầu lời mời mới.",
+      "usedUp": "Lời mời này đã được sử dụng. Hãy yêu cầu lời mời mới.",
+      "otherOrg": "Bạn đã ở trong một tổ chức khác ({{org}}). Hãy rời tổ chức đó trước khi tham gia tổ chức khác.",
+      "notReady": "Tài khoản của bạn vẫn đang được thiết lập. Hãy mở lại liên kết lời mời sau giây lát.",
+      "unknown": "Không thể dùng lời mời này. Hãy thử lại liên kết."
+    },
+    "dialog": {
+      "title": "Mời mọi người tham gia {{org}}",
+      "description": "Hiển thị mã QR hoặc gửi liên kết. Ai mở liên kết và đăng nhập sẽ tham gia tổ chức.",
+      "qrLabel": "Mã QR của liên kết lời mời",
+      "link": "Liên kết lời mời",
+      "copy": "Sao chép",
+      "copied": "Đã sao chép liên kết",
+      "copyFailed": "Không thể sao chép liên kết",
+      "expires": "Hết hạn {{when}}",
+      "singleUse": "Dùng một lần",
+      "usedOf": "Đã dùng {{used}}/{{max}}",
+      "another": "Lời mời mới",
+      "expiresIn": "Hết hạn sau",
+      "days_one": "{{count}} ngày",
+      "days_other": "{{count}} ngày",
+      "uses": "Số người có thể dùng",
+      "people_one": "{{count}} người",
+      "people_other": "{{count}} người",
+      "team": "Đồng thời tham gia nhóm",
+      "noTeam": "Không có nhóm",
+      "role": "Vai trò",
+      "create": "Tạo lời mời",
+      "createFailed": "Không thể tạo lời mời",
+      "open": "Lời mời đang mở",
+      "noneOpen": "Không có lời mời nào đang mở.",
+      "revoke": "Thu hồi"
+    }
+  }
+}

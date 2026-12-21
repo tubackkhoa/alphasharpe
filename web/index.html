@@ -128,15 +128,17 @@
             return;
           }
           if (!root || root.firstChild) return;
-          var zh = (navigator.language || '').indexOf('zh') === 0;
+          var lang = navigator.language || '';
+          var zh = lang.indexOf('zh') === 0;
+          var vi = lang.indexOf('vi') === 0;
           root.innerHTML =
             '<div role="alert" style="display:flex;flex-direction:column;align-items:center;' +
             'justify-content:center;gap:12px;height:100vh;height:100dvh;padding:0 24px;' +
             'text-align:center;font:14px/1.5 system-ui,sans-serif;color:#8a8a8a">' +
-            '<p>' + (zh ? '应用未能加载。' : 'The app failed to load.') + '</p>' +
+            '<p>' + (zh ? '应用未能加载。' : vi ? 'Không tải được ứng dụng.' : 'The app failed to load.') + '</p>' +
             '<button type="button" style="font:inherit;padding:8px 16px;min-height:44px;' +
             'border-radius:8px;border:1px solid currentColor;background:transparent;' +
-            'color:inherit;cursor:pointer">' + (zh ? '重试' : 'Try again') + '</button></div>';
+            'color:inherit;cursor:pointer">' + (zh ? '重试' : vi ? 'Thử lại' : 'Try again') + '</button></div>';
           var btn = root.getElementsByTagName('button')[0];
           if (btn) {
             btn.onclick = function () {

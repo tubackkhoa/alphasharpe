@@ -60,7 +60,7 @@ export function useVoiceInput({ message, setMessage, isLoading }: {
       recognition.continuous = true;
       recognition.interimResults = true;
       // Derived purely from current UI locale
-      recognition.lang = i18n.language.startsWith('zh') ? 'zh-CN' : 'en-US';
+      recognition.lang = i18n.language.startsWith('zh') ? 'zh-CN' : i18n.language.startsWith('vi') ? 'vi-VN' : 'en-US';
 
       // Capture message BEFORE starting recognition
       // Not its start: a quote's token begins with blank room for its icon.

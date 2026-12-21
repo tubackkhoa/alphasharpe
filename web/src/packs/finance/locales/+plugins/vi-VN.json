@@ -1,0 +1,20 @@
+{
+  "brokerages": {
+    "manageTradingPermission": "Thay đổi trong Cài đặt",
+    "manageTradingPermissionLabel": "Quản lý quyền giao dịch"
+  },
+  "detail": {
+    "orderApprovalLive": "Hỏi trước mỗi lệnh thật",
+    "orderApprovalLiveDesc": "Quyền giao dịch của bạn cho phép lệnh thật được gửi đi mà không cần bạn phê duyệt. Bật tùy chọn này để luôn hỏi với công ty môi giới này.",
+    "orderApprovalPaper": "Hỏi trước mỗi lệnh mô phỏng",
+    "orderApprovalPaperDesc": "Lệnh mô phỏng không tốn gì, nên chúng chạy liền mạch. Bật tùy chọn này để vẫn xác nhận từng lệnh.",
+    "orderApprovalStaged": "Hỏi trước khi xếp lệnh tại nhà môi giới",
+    "orderApprovalStagedDesc": "Quyền giao dịch của bạn cho phép chỉ thị xếp lệnh được gửi đi mà không cần bạn phê duyệt. Bật tùy chọn này để luôn hỏi với công ty môi giới này.",
+    "orderApprovalLiveLockedDesc": "Luôn bật theo quyền giao dịch của bạn. Để lệnh thật được gửi đi mà không cần bạn phê duyệt, hãy <setting>thay đổi quyền giao dịch</setting>.",
+    "orderApprovalStagedLockedDesc": "Luôn bật theo quyền giao dịch của bạn. Để chỉ thị xếp lệnh được gửi đi mà không cần bạn phê duyệt, hãy <setting>thay đổi quyền giao dịch</setting>.",
+    "orderModeLive": "thật",
+    "orderModePaper": "mô phỏng",
+    "orderModeStaged": "xếp lệnh",
+    "orderModeTitle": "Loại lệnh mà công cụ này tác động"
+  }
+}

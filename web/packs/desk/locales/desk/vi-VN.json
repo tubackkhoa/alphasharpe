@@ -1,0 +1,311 @@
+{
+  "title": "Desk",
+  "lead": "Mọi kế hoạch giao dịch bạn yêu cầu đều xuất hiện ở đây, đặt đối chiếu với giá trực tiếp cho đến khi cửa sổ của kế hoạch đóng lại. Kế hoạch mới hơn trên cùng thị trường sẽ thay thế kế hoạch cũ. Desk theo dõi giá, không theo dõi lệnh khớp của bạn.",
+  "loading": "Đang tải kế hoạch của bạn",
+  "tabs": {
+    "label": "Kế hoạch",
+    "open": "Mở",
+    "closed": "Đã qua",
+    "forecasts": "Dự báo",
+    "calendar": "Lịch",
+    "banks": "Ngân hàng trung ương"
+  },
+  "empty": {
+    "title": "Chưa có kế hoạch nào trên Desk",
+    "body": "Yêu cầu kế hoạch giao dịch trên bất kỳ thị trường nào. Bạn nhận được điểm vào, điểm dừng và mục tiêu, và kế hoạch xuất hiện ở đây để theo dõi theo giá.",
+    "closed": "Các kế hoạch bạn đã đóng sẽ hiện ở đây."
+  },
+  "starters": {
+    "gold": "Cho tôi ý tưởng giao dịch vàng tuần này, kèm điểm vào, điểm dừng và mục tiêu",
+    "stock": "Chiến lược swing-trade trên NVDA cho hai tuần tới",
+    "fx": "Các mức EURUSD để giao dịch tuần này, xung quanh các đợt công bố dữ liệu lớn"
+  },
+  "plan": {
+    "meta": "{{venue}} · đến {{date}}",
+    "expired": "Đã đóng cửa sổ",
+    "via": "qua {{symbol}}",
+    "priceLoading": "Đang lấy giá trực tiếp…",
+    "noFeed": "Không có giá trực tiếp cho {{venue}} ở đây, nên các mức được hiển thị mà không kèm giá.",
+    "rulesAndCalendar_one": "Quy tắc và lịch ({{count}})",
+    "rulesAndCalendar_other": "Quy tắc và lịch ({{count}})",
+    "rules": "Quy tắc",
+    "calendar": "Lịch"
+  },
+  "side": {
+    "long": "Mua",
+    "short": "Bán"
+  },
+  "setup": {
+    "counterTrend": "ngược xu hướng, khối lượng nhỏ hơn",
+    "killIf": "hủy nếu {{what}}"
+  },
+  "levels": {
+    "entry": "Điểm vào",
+    "stop": "Điểm dừng",
+    "targets": "Mục tiêu",
+    "target": "Mục tiêu {{n}}",
+    "reward": "Lợi nhuận"
+  },
+  "rail": {
+    "label": "Điểm dừng, vùng vào, mục tiêu và giá trực tiếp trên một dòng"
+  },
+  "state": {
+    "noPrice": "Không có giá trực tiếp",
+    "inZone": "Trong vùng vào",
+    "pastStop": "Vượt quá điểm dừng",
+    "target": "Đạt mục tiêu {{n}}",
+    "expired": "Đã đóng cửa sổ",
+    "aboveEntry": "{{away}} trên điểm vào",
+    "belowEntry": "{{away}} dưới điểm vào",
+    "trigger": "Đang chờ tín hiệu",
+    "running": "Đã qua điểm vào, hướng tới mục tiêu {{n}}"
+  },
+  "actions": {
+    "openChat": "Mở cuộc trò chuyện",
+    "update": "Cập nhật kế hoạch",
+    "updatePrompt": "Kiểm tra kế hoạch {{instrument}} đang mở của tôi so với giá hôm nay: những gì đã khớp, cần làm gì bây giờ, và các chiến lược cho phần còn lại của cửa sổ. Sau đó đưa kế hoạch đã cập nhật lên Desk của tôi.",
+    "close": "Đóng kế hoạch",
+    "reopen": "Mở lại",
+    "delete": "Xóa"
+  },
+  "inline": {
+    "openDesk": "Trên Desk của bạn"
+  },
+  "errors": {
+    "load": "Không thể tải kế hoạch của bạn. Hãy thử lại sau giây lát.",
+    "chatUnavailable": "Không thể mở cuộc trò chuyện. Hãy thử lại sau giây lát."
+  },
+  "forecasts": {
+    "lead": "Khi bạn hỏi về xác suất của một sự kiện định kỳ, chẳng hạn như công bố lạm phát, báo cáo lợi nhuận hoặc quyết định lãi suất, dự báo được lưu ở đây và được chấm điểm khi có kết quả. Sau mỗi lần, {{brand}} ghi nhớ điều gì đã dẫn đến kết quả, kiểm tra lại với bằng chứng mới vào lần tới, và không bao giờ mang câu trả lời cũ sang lần sau.",
+    "loading": "Đang tải dự báo của bạn",
+    "record": {
+      "label": "Thành tích",
+      "resolved": "Đã chấm điểm",
+      "resolvedSub_one": "{{count}} đang chờ kết quả",
+      "resolvedSub_other": "{{count}} đang chờ kết quả",
+      "hits": "Dự đoán đúng hàng đầu",
+      "hitsSub": "{{hits}} trên {{n}}",
+      "brier": "Điểm Brier",
+      "brierSub": "{{even}} cho một dự đoán ngẫu nhiên; càng thấp càng tốt",
+      "brierHelp": "Chênh lệch bình phương trung bình giữa xác suất đưa ra và điều đã xảy ra: 0 là hoàn hảo.",
+      "memory": "Sự kiện đã ghi nhớ",
+      "memorySub_one": "trên {{count}} chuỗi",
+      "memorySub_other": "trên {{count}} chuỗi",
+      "none": "—"
+    },
+    "open": "Đang chờ kết quả",
+    "resolved": "Đã chấm điểm",
+    "memory": "Những gì được ghi nhớ",
+    "resolves": "kết quả vào {{date}}",
+    "due": "kết quả dự kiến {{date}}",
+    "outcome": "Kết quả: {{outcome}}",
+    "actual": "({{actual}})",
+    "hit": "Dự đoán đúng hàng đầu",
+    "miss": "Dự báo hàng đầu sai",
+    "score": "Brier {{score}} so với {{even}} ngẫu nhiên",
+    "checks_one": "{{count}} liên kết đã ghi nhớ được kiểm tra lại",
+    "checks_other": "{{count}} liên kết đã ghi nhớ được kiểm tra lại",
+    "status": {
+      "preserved": "Vẫn đúng",
+      "reversed": "Đảo chiều",
+      "contradicted": "Không còn đúng",
+      "unverified": "Chưa có bằng chứng"
+    },
+    "support": {
+      "direct": "Quy mô được đo trực tiếp",
+      "derived": "Quy mô dựng từ các thành phần",
+      "direction_only": "Chỉ có chiều, chưa rõ quy mô",
+      "insufficient": "Bằng chứng mỏng"
+    },
+    "map": {
+      "meta": "{{event}} · {{date}}",
+      "count_one": "{{count}} sự kiện đã ghi nhớ",
+      "count_other": "{{count}} sự kiện đã ghi nhớ",
+      "factors": "Điều quan trọng",
+      "links": "Cách nó liên kết",
+      "raises": "làm tăng",
+      "lowers": "làm giảm",
+      "target": "kết quả",
+      "holds": "Đúng khi",
+      "fails": "Sai khi",
+      "lesson": "Bài học",
+      "reopen": "Cần kiểm tra lần sau",
+      "forget": "Quên sự kiện này"
+    },
+    "actions": {
+      "openChat": "Mở cuộc trò chuyện",
+      "resolve": "Chấm điểm ngay",
+      "resolvePrompt": "Kết quả cho dự báo \"{{question}}\" của tôi có lẽ đã có. Hãy tra cứu, chấm điểm dự báo và lưu lại những gì sự kiện này dạy cho lần sau.",
+      "again": "Dự báo lần tiếp theo",
+      "againPrompt": "Dự báo {{series}} tiếp theo, dựa trên bài học từ những lần trước và đối chiếu với bằng chứng hiện tại. Cho tôi xác suất.",
+      "delete": "Xóa"
+    },
+    "empty": {
+      "title": "Chưa có dự báo nào",
+      "body": "Hãy hỏi xác suất cho một sự kiện đã lên lịch. Bạn nhận được xác suất cho từng kết quả, và sau khi có kết quả {{brand}} tự chấm điểm và ghi nhớ điều gì đã chi phối."
+    },
+    "starters": {
+      "cpi": "Xác suất chỉ số CPI Mỹ tới cao hơn dự báo đồng thuận là bao nhiêu?",
+      "earnings": "Xác suất NVDA vượt hướng dẫn doanh thu quý tới, và cách phân bổ vị thế cho nó",
+      "fed": "Fed sẽ làm gì tại cuộc họp tới? Cho tôi xác suất và kế hoạch vàng xoay quanh sự kiện này"
+    },
+    "errors": {
+      "load": "Không thể tải dự báo của bạn. Hãy thử lại sau giây lát."
+    }
+  },
+  "calendar": {
+    "lead": "Các quyết định của ngân hàng trung ương và dữ liệu công bố có ảnh hưởng đến thị trường: Fed, Bank of England, ECB và Bank of Japan, cùng CPI, PCE, payrolls và ADP. Thời gian theo múi giờ của bạn; số liệu thực tế xuất hiện ngay sau mỗi lần công bố.",
+    "loading": "Đang tải lịch",
+    "filter": "Loại sự kiện hiển thị",
+    "today": "Hôm nay",
+    "tomorrow": "Ngày mai",
+    "previous": "Trước",
+    "estimate": "Dự báo",
+    "actual": "Thực tế",
+    "category": {
+      "fomc": "Fed",
+      "boe": "BoE",
+      "ecb": "ECB",
+      "boj": "BoJ",
+      "cpi": "CPI",
+      "pce": "PCE",
+      "nfp": "Payrolls",
+      "adp": "ADP"
+    },
+    "empty": {
+      "title": "Không có sự kiện nào trong khoảng này",
+      "body": "Không tìm thấy gì từ một tuần trước đến hai tuần tới. Nếu vẫn trống, máy chủ chưa thiết lập nguồn dữ liệu kinh tế.",
+      "filtered": "Không có loại sự kiện nào được chọn nằm trong khoảng này."
+    },
+    "errors": {
+      "load": "Không thể tải lịch. Hãy thử lại sau giây lát."
+    },
+    "timeTbc": "Thời gian chưa xác định",
+    "scheduled": "Lịch chính thức",
+    "scheduleOnly": "Ngày tháng lấy từ lịch của chính các ngân hàng trung ương và cơ quan thống kê. Dự báo và số liệu thực tế sẽ xuất hiện khi kết nối nguồn dữ liệu thị trường."
+  },
+  "banks": {
+    "lead": "Theo dõi các quan chức ngân hàng trung ương và agent ghi lại những gì họ nói: bài phát biểu, thông báo và bài đăng của các ngân hàng trên X. Các thành viên có quyền bỏ phiếu năm nay được đánh dấu.",
+    "loading": "Đang tải ngân hàng trung ương…",
+    "errors": {
+      "load": "Không thể tải ngân hàng trung ương. Hãy thử lại sau giây lát.",
+      "follow": "Không thể thay đổi theo dõi đó. Hãy thử lại."
+    },
+    "follow": "Theo dõi",
+    "following": "Đang theo dõi",
+    "followBank": "Theo dõi toàn bộ {{bank}}",
+    "followOfficial": "Theo dõi {{name}}",
+    "vote": {
+      "yes": "Bỏ phiếu {{year}}",
+      "alternate": "Xen kẽ {{year}}",
+      "rotating": "Bỏ phiếu luân phiên"
+    },
+    "committee": {
+      "fed": "Ủy ban Thị trường Mở Liên bang",
+      "boe": "Ủy ban Chính sách Tiền tệ",
+      "ecb": "Hội đồng Điều hành: Ban Điều hành và năm ngân hàng trung ương lớn nhất",
+      "boj": "Hội đồng Chính sách"
+    },
+    "kind": {
+      "speech": "Bài phát biểu",
+      "announcement": "Thông báo",
+      "post": "Bài đăng X"
+    },
+    "feed": {
+      "title": "Những gì họ nói",
+      "filter": "Lọc theo ngân hàng",
+      "all": "Tất cả",
+      "empty": {
+        "title": "Chưa ghi lại gì",
+        "body": "Theo dõi các quan chức bên dưới, rồi yêu cầu agent kiểm tra họ. Mỗi bài phát biểu chỉ được ghi một lần, nên kiểm tra lại chỉ thêm những gì mới.",
+        "followed": "Yêu cầu agent kiểm tra các quan chức bạn theo dõi. Mỗi bài phát biểu chỉ được ghi một lần, nên kiểm tra lại chỉ thêm những gì mới.",
+        "filtered": "Chưa ghi lại gì cho ngân hàng này."
+      }
+    },
+    "check": "Kiểm tra quan chức ngay",
+    "checkPrompt": "Kiểm tra những gì các quan chức ngân hàng trung ương tôi theo dõi đã nói gần đây và ghi lại vào Desk của tôi.",
+    "officials": "Quan chức",
+    "roster": "Danh sách được tổng hợp {{date}} từ trang riêng của từng ngân hàng:"
+  },
+  "monitors": {
+    "title": "Trình theo dõi",
+    "lead": "Chạy kiểm tra theo lịch: những gì các quan chức bạn theo dõi đã nói, hoặc bản tóm tắt lịch. Mỗi lần chạy chỉ báo những gì mới, trong cuộc trò chuyện riêng của nó, và ở bất kỳ nơi nào bạn gửi tới.",
+    "loading": "Đang tải trình theo dõi",
+    "empty": "Chưa có trình theo dõi nào. Hãy thêm một cái để kiểm tra quan chức hoặc lịch theo định kỳ.",
+    "new": "Màn hình theo dõi mới",
+    "edit": "Sửa màn hình theo dõi",
+    "editOne": "Sửa",
+    "kind": "Cần kiểm tra gì",
+    "kinds": {
+      "officials": {
+        "name": "Theo dõi ngân hàng trung ương",
+        "body": "Những gì các quan chức bạn theo dõi đã nói kể từ lần chạy trước, được ghi vào Desk."
+      },
+      "calendar": {
+        "name": "Bản tóm tắt lịch",
+        "body": "Các đợt công bố kể từ lần chạy trước và những gì sắp diễn ra trong tuần tới."
+      }
+    },
+    "watch": "Theo dõi",
+    "watchAllFollowed": "Chọn ngân hàng hoặc quan chức để thu hẹp phạm vi; nếu không chọn gì, hệ thống kiểm tra tất cả những người bạn theo dõi.",
+    "followFirst": "Bạn chưa theo dõi ai. Hãy theo dõi các quan chức hoặc cả một ngân hàng bên dưới, và màn hình theo dõi sẽ kiểm tra họ.",
+    "watchAllEvents": "Chọn loại sự kiện để thu hẹp phạm vi; nếu không chọn gì, hệ thống bao gồm tất cả.",
+    "cadence": "Tần suất",
+    "cadences": {
+      "hourly_weekdays": "Mỗi giờ vào ngày thường",
+      "every_4h": "Mỗi bốn giờ",
+      "daily": "Hàng ngày",
+      "weekdays": "Ngày thường",
+      "weekly": "Hàng tuần",
+      "custom": "Tùy chỉnh (cron)"
+    },
+    "schedule": {
+      "hourly_weekdays": "Mỗi giờ vào ngày thường",
+      "every_4h": "Mỗi bốn giờ",
+      "daily": "Hàng ngày lúc {{time}}",
+      "weekdays": "Các ngày trong tuần lúc {{time}}",
+      "weekly": "Mỗi {{day}} lúc {{time}}"
+    },
+    "day": "Ngày",
+    "time": "Giờ",
+    "cron": "Biểu thức cron",
+    "problems": {
+      "empty": "Nhập biểu thức cron: phút, giờ, ngày trong tháng, tháng, ngày trong tuần.",
+      "unreadable": "Nhập phút và giờ dưới dạng số, khoảng, danh sách hoặc bước, trong năm trường.",
+      "tooOften": "Màn hình theo dõi chạy tối đa mỗi 15 phút một lần."
+    },
+    "zone": "Múi giờ",
+    "workspace": "Chạy trong",
+    "home": "Home (Chief of Staff)",
+    "otherWorkspace": "Không gian làm việc khác",
+    "delivery": "Gửi kết quả đến",
+    "deliveryNote": "Kết quả luôn được đưa vào cuộc trò chuyện của màn hình theo dõi và thành thông báo; ứng dụng trò chuyện được liên kết cũng có thể nhận được.",
+    "create": "Tạo màn hình theo dõi",
+    "save": "Lưu thay đổi",
+    "saving": "Đang lưu…",
+    "cancel": "Hủy",
+    "created": "Đã tạo màn hình theo dõi",
+    "saved": "Đã lưu màn hình theo dõi",
+    "started": "Màn hình theo dõi đã bắt đầu; kết quả sẽ xuất hiện trong cuộc trò chuyện của nó",
+    "runNow": "Chạy ngay",
+    "pause": "Tạm dừng",
+    "resume": "Tiếp tục",
+    "delete": "Xóa",
+    "openThread": "Mở cuộc trò chuyện",
+    "next": "tiếp theo {{when}}",
+    "state": {
+      "active": "Đang hoạt động",
+      "paused": "Tạm dừng",
+      "disabled": "Đã dừng",
+      "completed": "Xong",
+      "executing": "Đang chạy"
+    },
+    "result": {
+      "none": "Chưa chạy.",
+      "completed": "Lần chạy cuối {{when}}. ",
+      "failed": "Lần chạy cuối thất bại {{when}}. ",
+      "skipped": "Lần chạy cuối bị bỏ qua {{when}}. ",
+      "running": "Đang chạy. "
+    }
+  }
+}

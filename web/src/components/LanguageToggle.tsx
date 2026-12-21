@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 const LANGUAGES: Record<Locale, { name: string; short: string; lang: string }> = {
   'en-US': { name: 'English', short: 'English', lang: 'en' },
   'zh-CN': { name: '简体中文', short: '中文', lang: 'zh-CN' },
+  'vi-VN': { name: 'Tiếng Việt', short: 'Tiếng Việt', lang: 'vi' },
 };
 
 /**

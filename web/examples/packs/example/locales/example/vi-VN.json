@@ -1,0 +1,15 @@
+{
+  "title": "Danh sách đọc",
+  "description": "Các trang cần đọc sau, mới nhất trước. Thêm một trang tại đây hoặc nhờ agent.",
+  "empty": "Danh sách đọc của bạn đang trống. Hãy nhờ agent thêm một trang vào đó.",
+  "loadFailed": "Không thể tải danh sách đọc.",
+  "addLabel": "Địa chỉ trang",
+  "addPlaceholder": "https://…",
+  "add": "Thêm",
+  "adding": "Đang thêm…",
+  "added": "Đã thêm {{date}}",
+  "remove": "Xóa",
+  "removeLabel": "Xóa {{title}} khỏi danh sách đọc",
+  "removing": "Đang xóa…",
+  "removeFailed": "Không thể xóa trang đó. Hãy thử lại."
+}
