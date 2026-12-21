@@ -19,7 +19,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel
 
-from src.packs.admin import auth, plans, server_settings, store
+from src.packs.admin import auth, orgs, plans, server_settings, store
 
 logger = logging.getLogger(__name__)
 
@@ -178,6 +178,181 @@ async def set_plan(user_id: str, body: PlanChoice, request: Request) -> Response
         "admin: %s put on %s from %s", user_id, body.plan, auth.client_of(request)
     )
     return JSONResponse({"ok": True, **result}, headers=_JSON_HEADERS)
+
+
+# -- organizations: forwarded to the account service ---------------------------
+
+
+def _uuid(value: str, noun: str) -> str:
+    try:
+        return str(uuid.UUID(value))
+    except ValueError:
+        raise HTTPException(status_code=404, detail=f"No such {noun}") from None
+
+
+async def _org_change(method: str, path: str, body: dict | None = None) -> Response:
+    try:
+        result = await orgs.change(method, path, body)
+    except orgs.OrgRefused as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.detail) from None
+    except orgs.OrgsUnavailable as exc:
+        raise HTTPException(
+            status_code=502, detail=f"Account service unavailable ({exc})"
+        ) from None
+    return JSONResponse({"ok": True, **result}, headers=_JSON_HEADERS)
+
+
+def _by() -> str:
+    return f"admin:{auth.require_enabled()[0]}"
+
+
+class OrgName(BaseModel):
+    name: str
+
+
+class OrgSeat(BaseModel):
+    user_id: str
+    role: str = "member"
+
+
+@router.get("/api/orgs", dependencies=[Depends(auth.require_admin)])
+async def orgs_overview() -> Response:
+    return JSONResponse(await orgs.overview(), headers=_JSON_HEADERS)
+
+
+@router.post(
+    "/api/orgs", dependencies=[Depends(auth.require_admin), Depends(_json_only)]
+)
+async def create_org(body: OrgName, request: Request) -> Response:
+    response = await _org_change("POST", "", {"name": body.name, "by": _by()})
+    logger.info(
+        "admin: organization %r made from %s", body.name, auth.client_of(request)
+    )
+    return response
+
+
+@router.post(
+    "/api/orgs/{org_id}/delete",
+    dependencies=[Depends(auth.require_admin), Depends(_json_only)],
+)
+async def delete_org(org_id: str, request: Request) -> Response:
+    org_id = _uuid(org_id, "organization")
+    response = await _org_change("DELETE", f"/{org_id}?by={orgs.seg(_by())}")
+    logger.info(
+        "admin: organization %s deleted from %s", org_id, auth.client_of(request)
+    )
+    return response
+
+
+@router.post(
+    "/api/orgs/{org_id}/members",
+    dependencies=[Depends(auth.require_admin), Depends(_json_only)],
+)
+async def put_org_member(org_id: str, body: OrgSeat, request: Request) -> Response:
+    org_id, user_id = _uuid(org_id, "organization"), _user_id(body.user_id)
+    response = await _org_change(
+        "PUT", f"/{org_id}/members/{user_id}", {"role": body.role, "by": _by()}
+    )
+    logger.info(
+        "admin: %s put in organization %s as %s from %s",
+        user_id,
+        org_id,
+        body.role,
+        auth.client_of(request),
+    )
+    return response
+
+
+@router.post(
+    "/api/orgs/{org_id}/members/{user_id}/remove",
+    dependencies=[Depends(auth.require_admin), Depends(_json_only)],
+)
+async def remove_org_member(org_id: str, user_id: str, request: Request) -> Response:
+    org_id, user_id = _uuid(org_id, "organization"), _user_id(user_id)
+    response = await _org_change(
+        "DELETE", f"/{org_id}/members/{user_id}?by={orgs.seg(_by())}"
+    )
+    logger.info(
+        "admin: %s removed from organization %s from %s",
+        user_id,
+        org_id,
+        auth.client_of(request),
+    )
+    return response
+
+
+@router.post(
+    "/api/orgs/{org_id}/teams",
+    dependencies=[Depends(auth.require_admin), Depends(_json_only)],
+)
+async def create_team(org_id: str, body: OrgName, request: Request) -> Response:
+    org_id = _uuid(org_id, "organization")
+    response = await _org_change(
+        "POST", f"/{org_id}/teams", {"name": body.name, "by": _by()}
+    )
+    logger.info(
+        "admin: team %r made in %s from %s", body.name, org_id, auth.client_of(request)
+    )
+    return response
+
+
+@router.post(
+    "/api/orgs/{org_id}/teams/{team_id}/delete",
+    dependencies=[Depends(auth.require_admin), Depends(_json_only)],
+)
+async def delete_team(org_id: str, team_id: str, request: Request) -> Response:
+    org_id, team_id = _uuid(org_id, "organization"), _uuid(team_id, "team")
+    response = await _org_change(
+        "DELETE", f"/{org_id}/teams/{team_id}?by={orgs.seg(_by())}"
+    )
+    logger.info("admin: team %s deleted from %s", team_id, auth.client_of(request))
+    return response
+
+
+@router.post(
+    "/api/orgs/{org_id}/teams/{team_id}/members",
+    dependencies=[Depends(auth.require_admin), Depends(_json_only)],
+)
+async def put_team_member(
+    org_id: str, team_id: str, body: OrgSeat, request: Request
+) -> Response:
+    org_id, team_id = _uuid(org_id, "organization"), _uuid(team_id, "team")
+    user_id = _user_id(body.user_id)
+    response = await _org_change(
+        "PUT",
+        f"/{org_id}/teams/{team_id}/members/{user_id}",
+        {"role": body.role, "by": _by()},
+    )
+    logger.info(
+        "admin: %s put in team %s as %s from %s",
+        user_id,
+        team_id,
+        body.role,
+        auth.client_of(request),
+    )
+    return response
+
+
+@router.post(
+    "/api/orgs/{org_id}/teams/{team_id}/members/{user_id}/remove",
+    dependencies=[Depends(auth.require_admin), Depends(_json_only)],
+)
+async def remove_team_member(
+    org_id: str, team_id: str, user_id: str, request: Request
+) -> Response:
+    org_id, team_id = _uuid(org_id, "organization"), _uuid(team_id, "team")
+    user_id = _user_id(user_id)
+    response = await _org_change(
+        "DELETE",
+        f"/{org_id}/teams/{team_id}/members/{user_id}?by={orgs.seg(_by())}",
+    )
+    logger.info(
+        "admin: %s removed from team %s from %s",
+        user_id,
+        team_id,
+        auth.client_of(request),
+    )
+    return response
 
 
 @router.get("/api/server", dependencies=[Depends(auth.require_admin)])

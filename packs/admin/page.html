@@ -125,6 +125,23 @@
   .server-row select, .server-row input { width: 100%; }
   .server-row .ghost { padding: 9px 14px; }
   @media (max-width: 900px) { .server-row { grid-template-columns: 1fr; } }
+  .org { border-top: 1px solid var(--line); padding: 14px 0 6px; }
+  .org:first-of-type { border-top: 0; }
+  .org h3 { font-size: 14px; margin: 0; display: flex; align-items: center; gap: 10px; }
+  .org h3 .spacer { flex: 1; }
+  .org h4 { font-size: 12px; font-weight: 500; color: var(--muted); margin: 12px 0 6px; text-transform: uppercase; letter-spacing: .05em; }
+  .org table { background: var(--ink); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .org td, .org th { padding: 7px 10px; }
+  .inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+  .inline input[type=text] { width: 280px; max-width: 100%; padding: 7px 10px; }
+  .inline select, .org select { padding: 5px 8px; font-size: 12.5px; border-radius: 8px; }
+  .inline .ghost, .org .ghost { padding: 5px 10px; font-size: 12px; }
+  .team { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-top: 8px; background: var(--ink); }
+  .team .head { display: flex; align-items: center; gap: 10px; }
+  .team .head .spacer { flex: 1; }
+  .team ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+  .team li { display: flex; align-items: center; gap: 8px; }
+  .team li .who-s { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   @media (max-width: 900px) {
     header.top, main { padding-left: 14px; padding-right: 14px; }
     .hide-sm { display: none; }
@@ -177,6 +194,19 @@
         <button class="ghost" id="bg-save" type="button">Save</button>
       </div>
     </section>
+    <section class="card" id="orgs-card" hidden>
+      <div class="head"><h2>Organizations</h2><span class="faint" id="orgs-note"></span></div>
+      <p class="muted">Members of one organization can share workspaces and conversations with each other. A person is in
+        one organization at most. Admins of a team manage the shared workspaces open to that team. A change applies from
+        the person's next request; someone removed loses the organization's shared workspaces at once. Automations
+        cannot run in a shared workspace, and the agent sends no chat-app messages from one.</p>
+      <datalist id="org-people"></datalist>
+      <div class="inline">
+        <input type="text" id="org-name" placeholder="New organization name" maxlength="120" aria-label="New organization name">
+        <button class="ghost" id="org-create" type="button">Create organization</button>
+      </div>
+      <div id="orgs"></div>
+    </section>
     <div class="stats" id="stats"></div>
     <div class="toolbar">
       <input type="search" id="q" placeholder="Search name, email or id" aria-label="Search users">
@@ -204,7 +234,7 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const DAY = 864e5;
-  const state = { data: null, server: null, plans: null, q: "", filter: "all", sort: "seen", dir: -1, open: new Set(), timer: null };
+  const state = { data: null, server: null, plans: null, orgs: null, q: "", filter: "all", sort: "seen", dir: -1, open: new Set(), timer: null };
 
   // Each copy gets its own gradient id: a url(#id) inside a hidden copy paints nothing.
   document.querySelectorAll("[data-logo]").forEach((el, i) => {
@@ -465,11 +495,113 @@
   }
 
   async function load() {
-    const [data] = await Promise.all([call("/admin/api/users"), loadPlans()]);
+    const [data] = await Promise.all([call("/admin/api/users"), loadPlans(), loadOrgs()]);
     state.data = data;
-    showApp(); render();
+    showApp(); render(); renderOrgs();
     if (!state.server) loadServer().catch((e) => toast(e.message, true));
   }
+
+  // --- Organizations ---
+  async function loadOrgs() {
+    try { state.orgs = await call("/admin/api/orgs"); } catch (e) { state.orgs = null; }
+  }
+  const personLabel = (p) => p.email || p.name || p.user_id;
+  const count = (n, one, many) => n + " " + (n === 1 ? one : many);
+  async function orgAct(path, body, done) {
+    try { await call("/admin/api/orgs" + path, { method: "POST", body: body || {} }); toast(done); }
+    catch (e) { toast(e.message, true); }
+    await loadOrgs(); renderOrgs();
+  }
+  const roleSelect = (value, label, onchange) => {
+    const sel = el("select", { "aria-label": label },
+      el("option", { value: "member", selected: value === "member" }, "Member"),
+      el("option", { value: "admin", selected: value === "admin" }, "Admin"));
+    if (onchange) sel.addEventListener("change", () => onchange(sel.value, () => (sel.value = value)));
+    return sel;
+  };
+  // The person a typed email or id names, among those who have opened the app.
+  function findPerson(text) {
+    const t = text.trim().toLowerCase();
+    return (state.data.users || []).find((u) => u.in_app && (u.id === t || (u.email || "").toLowerCase() === t));
+  }
+  function renderOrgs() {
+    const card = $("orgs-card");
+    if (!state.orgs || !state.orgs.available) { card.hidden = true; return; }
+    card.hidden = false;
+    const list = state.orgs.orgs || [];
+    const inOrg = new Set(list.flatMap((o) => o.members.map((m) => m.user_id)));
+    $("org-people").replaceChildren(...(state.data.users || []).filter((u) => u.in_app && u.email && !inOrg.has(u.id))
+      .map((u) => el("option", { value: u.email }, u.name || "")));
+    $("orgs-note").textContent = count(list.length, "organization", "organizations") + " · " + count(inOrg.size, "member", "members");
+    $("orgs").replaceChildren(...(list.length ? list.map(orgBlock) : [el("div", { class: "empty", text: "No organizations yet." })]));
+  }
+  function orgBlock(o) {
+    const base = "/" + encodeURIComponent(o.id);
+    const teamsOf = (uid) => o.teams.filter((t) => t.members.some((m) => m.user_id === uid)).map((t) => t.name);
+    const del = el("button", { class: "ghost danger", type: "button", disabled: o.members.length > 0,
+      title: o.members.length ? "Remove its members first" : "Delete the organization and its teams",
+      onclick: () => confirm("Delete " + o.name + "?") && orgAct(base + "/delete", {}, "Deleted " + o.name) }, "Delete");
+    const members = el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Person"), el("th", {}, "Role"), el("th", { class: "hide-sm" }, "Teams"), el("th", {}, ""))),
+      el("tbody", {}, o.members.length ? o.members.map((m) => el("tr", {},
+        el("td", { title: m.user_id }, personLabel(m), m.name && m.email ? el("span", { class: "chip", text: m.name }) : null),
+        el("td", {}, roleSelect(m.role, "Role in " + o.name, (role, undo) => {
+          if (!confirm("Make " + personLabel(m) + " " + (role === "admin" ? "an admin" : "a member") + " of " + o.name + "?")) return undo();
+          orgAct(base + "/members", { user_id: m.user_id, role }, personLabel(m) + " is now " + role);
+        })),
+        el("td", { class: "hide-sm muted", text: teamsOf(m.user_id).join(", ") || "—" }),
+        el("td", { class: "r" }, el("button", { class: "ghost danger", type: "button",
+          onclick: () => confirm("Remove " + personLabel(m) + " from " + o.name + "?\n\nThey lose its shared workspaces and conversations at once.")
+            && orgAct(base + "/members/" + encodeURIComponent(m.user_id) + "/remove", {}, "Removed " + personLabel(m)) }, "Remove"))))
+        : [el("tr", {}, el("td", { colspan: 4, class: "muted", text: "No members yet." }))]));
+    const who = el("input", { type: "text", list: "org-people", placeholder: "Email of someone who has opened the app", "aria-label": "Person to add" });
+    const role = roleSelect("member", "Role");
+    const add = el("button", { class: "ghost", type: "button", onclick: () => {
+      const u = findPerson(who.value);
+      if (!u) { toast("No one who has opened the app has that email.", true); return; }
+      orgAct(base + "/members", { user_id: u.id, role: role.value }, "Added " + (u.email || u.id) + " to " + o.name);
+    } }, "Add member");
+    const teamName = el("input", { type: "text", placeholder: "New team name", maxlength: "120", "aria-label": "New team name" });
+    const newTeam = el("button", { class: "ghost", type: "button", onclick: () => {
+      if (!teamName.value.trim()) return;
+      orgAct(base + "/teams", { name: teamName.value.trim() }, "Team " + teamName.value.trim() + " created");
+    } }, "Create team");
+    return el("div", { class: "org" },
+      el("h3", {}, o.name, el("span", { class: "faint", text: count(o.members.length, "member", "members") + " · " + count(o.teams.length, "team", "teams") }), el("span", { class: "spacer" }), del),
+      el("h4", { text: "Members" }), members,
+      el("div", { class: "inline" }, who, role, add),
+      el("h4", { text: "Teams" }),
+      ...o.teams.map((t) => teamBlock(o, t)),
+      el("div", { class: "inline" }, teamName, newTeam));
+  }
+  function teamBlock(o, t) {
+    const base = "/" + encodeURIComponent(o.id) + "/teams/" + encodeURIComponent(t.id);
+    const nameOf = (uid) => { const m = o.members.find((x) => x.user_id === uid); return m ? personLabel(m) : uid; };
+    const outside = o.members.filter((m) => !t.members.some((x) => x.user_id === m.user_id));
+    const pick = el("select", { "aria-label": "Member to add to " + t.name },
+      el("option", { value: "" }, outside.length ? "Add a member…" : "Everyone is in it"),
+      outside.map((m) => el("option", { value: m.user_id }, personLabel(m))));
+    pick.disabled = !outside.length;
+    const role = roleSelect("member", "Role in " + t.name);
+    const add = el("button", { class: "ghost", type: "button", disabled: !outside.length, onclick: () => {
+      if (!pick.value) return;
+      orgAct(base + "/members", { user_id: pick.value, role: role.value }, "Added " + nameOf(pick.value) + " to " + t.name);
+    } }, "Add");
+    return el("div", { class: "team" },
+      el("div", { class: "head" }, el("strong", { text: t.name }), el("span", { class: "faint", text: count(t.members.length, "person", "people") }), el("span", { class: "spacer" }),
+        el("button", { class: "ghost danger", type: "button",
+          onclick: () => confirm("Delete the team " + t.name + "?") && orgAct(base + "/delete", {}, "Deleted " + t.name) }, "Delete team")),
+      el("ul", {}, t.members.map((m) => el("li", {},
+        el("span", { class: "who-s", text: nameOf(m.user_id) }),
+        roleSelect(m.role, "Role in " + t.name, (r) => orgAct(base + "/members", { user_id: m.user_id, role: r }, nameOf(m.user_id) + " is now team " + r)),
+        el("button", { class: "ghost danger", type: "button",
+          onclick: () => orgAct(base + "/members/" + encodeURIComponent(m.user_id) + "/remove", {}, "Removed " + nameOf(m.user_id) + " from " + t.name) }, "Remove")))),
+      el("div", { class: "inline" }, pick, role, add));
+  }
+  $("org-create").addEventListener("click", () => {
+    const name = $("org-name").value.trim();
+    if (!name) return;
+    orgAct("", { name }, "Created " + name).then(() => ($("org-name").value = ""));
+  });
 
   // --- Background model ---
   const KEY_STATE = { set: ["online", "Key set"], missing: ["blocked", "No key"], external: ["idle", "Set outside .env"] };
@@ -552,7 +684,7 @@
     } catch (err) { $("login-error").textContent = err.message; }
     finally { btn.disabled = false; }
   });
-  $("logout").addEventListener("click", async () => { await call("/admin/logout", { method: "POST", body: {} }).catch(() => {}); state.data = null; state.server = null; showLogin(); });
+  $("logout").addEventListener("click", async () => { await call("/admin/logout", { method: "POST", body: {} }).catch(() => {}); state.data = null; state.server = null; state.orgs = null; showLogin(); });
   $("refresh").addEventListener("click", () => load().then(() => toast("Refreshed")).catch((e) => toast(e.message, true)));
   $("q").addEventListener("input", (e) => { state.q = e.target.value; render(); });
   $("filters").addEventListener("click", (e) => {

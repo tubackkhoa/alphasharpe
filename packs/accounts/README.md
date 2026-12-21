@@ -7,14 +7,16 @@ on it. The server already asks an account service for each user's plan at
 answers there, on the server's own address.
 
 - **Server** (`packs/accounts/`): the routes the server calls under
-  `PLATFORM_SERVICE_URL`, the plan definitions (`plans.json`), and the table
-  `account_plans` (its own migration chain).
+  `PLATFORM_SERVICE_URL`, the plan definitions (`plans.json`), the table
+  `account_plans`, and organizations with their members and teams
+  (`orgs.py`, `org_routes.py`; its own migration chain).
 - **Web** (`web/packs/accounts/`): a **Plan** section in Settings → Account
   showing base's `PlanPanel` (the user's plan, no upgrade or payment link).
   Base's own Plan section shows only beside a hosted account console.
 - **Operator**: the admin dashboard (`/admin`, the `admin` pack) shows a
-  **Plan** column with a picker on each user, behind its own sign-in. It reads
-  and changes plans through this pack's operator routes below.
+  **Plan** column with a picker on each user, and an **Organizations** card,
+  behind its own sign-in. It reads and changes plans and organizations through
+  this pack's operator routes below.
 
 ## Plans
 
@@ -72,12 +74,12 @@ that waits on one of them never waits on itself.
 
 | Route | Called by | Answers |
 |---|---|---|
-| `POST /api/auth/validate` (service token, `X-User-Id`) | `platform_client.call_validate`, `membership` | `{valid, user_id, plan, access_tier, plan_display_name, scopes}`, plus `quota` only where the plan refuses `check_quota`. No organization blocks |
+| `POST /api/auth/validate` (service token, `X-User-Id`) | `platform_client.call_validate`, `membership` | `{valid, user_id, plan, access_tier, plan_display_name, scopes}`, plus `quota` only where the plan refuses `check_quota`, plus the organization blocks (below) where `X-Account-Contract` is sent |
 | `POST /api/auth/validate` (`X-Api-Key`, no service token) | `auth/pats.py` | `{valid: false}`: no personal access tokens are issued |
 | `POST /api/auth/billing/leases/acquire` | `credit_gate_port` | granted, ceiling `1e12` credits, 3600 s: nothing is metered |
 | `POST /api/auth/billing/leases/release` | `credit_gate_port` | 200 |
 | `GET /api/auth/billing/leases/capability` | boot check | enabled, TTL 3600 s, multiplier bounds 0.1–100 |
-| `GET /api/auth/teams/{id}/roster` | `shared_workspaces/teams.py` | 404: no teams |
+| `GET /api/auth/teams/{id}/roster?org_id=` | `shared_workspaces/teams.py` | `{team: {id, name, organization_id}, members: [{user_id, name, email, role, active}]}`; 404 for a team `org_id` does not have |
 | `POST /api/auth/connectors/credential` | `org_connectors.py` | 404: no organization connectors |
 | `POST /api/auth/data-tokens/computer` | `data_tokens.py` | 404: no data tokens (asked only with `LANGALPHA_DATA_URL` set) |
 | `POST /api/auth/data-tokens/computer/revoke` | `data_tokens.py` | 200: nothing to revoke |
@@ -85,10 +87,99 @@ that waits on one of them never waits on itself.
 | `POST /api/auth/reports`, `.../{id}/replies`, `.../{id}/withdraw` | `services/reports.py` | accepted; written to the server log as `accounts: report …` |
 | `GET /api/auth/plans` | the admin dashboard | `{default, plans: [...], assignments: {user_id: {plan, updated_by, updated_at}}}` |
 | `PUT /api/auth/plans/users/{user_id}` `{plan, by}` | the admin dashboard | records the plan, then posts the server's `POST /api/v1/users/me/membership-changed` for the user, so their next request reads it; `{user_id, plan, notified}` |
+| `GET /api/auth/orgs` | the admin dashboard | `{orgs: [{id, name, created_by, created_at, members: [{user_id, email, name, role, added_by, added_at}], teams: [{id, name, created_by, created_at, members: [{user_id, role}]}]}]}` |
+| `POST /api/auth/orgs` `{name, by}` | the admin dashboard | 201, the organization; 409 for a name taken (case ignored) |
+| `DELETE /api/auth/orgs/{org_id}?by=` | the admin dashboard | deletes an organization with no members, and its teams; 409 while it has members |
+| `PUT /api/auth/orgs/{org_id}/members/{user_id}` `{role, by}` | the admin dashboard | adds the user as `admin` or `member` (default), or sets their role; `{…, outcome: added\|changed\|same, notified}`; 404 for no such user, 409 for someone in another organization |
+| `DELETE /api/auth/orgs/{org_id}/members/{user_id}?by=` | the admin dashboard | takes the user out of the organization and its teams |
+| `POST /api/auth/orgs/{org_id}/teams` `{name, by}` | the admin dashboard | 201, the team; 409 for a name the organization has |
+| `DELETE /api/auth/orgs/{org_id}/teams/{team_id}?by=` | the admin dashboard | deletes the team; 409 while a live shared workspace is open to it |
+| `PUT /api/auth/orgs/{org_id}/teams/{team_id}/members/{user_id}` `{role, by}` | the admin dashboard | puts a member of the organization in the team as `admin` or `member`, or sets their role; 409 for someone not in the organization |
+| `DELETE /api/auth/orgs/{org_id}/teams/{team_id}/members/{user_id}?by=` | the admin dashboard | takes the user out of the team |
+
+Every organization change that moves someone's organization, role or teams
+posts `membership-changed` for each person it moves (a deleted team: its
+people), as a plan change does, and answers `notified`. On that notice the
+server also stops what someone taken out runs in the organization's shared
+workspaces.
 
 The notice goes to the server's own listener (`SERVER_LOOPBACK_URL`, else the
 address `server.py` started on). If it fails, the change is saved and shows
 within the five-minute cache (`notified: false`).
+
+## Organizations and teams
+
+An operator groups users into organizations, with teams inside them, so their
+members can work together: share a workspace and share a conversation with it
+(the server's shared workspaces, `src/server/services/shared_workspaces/`).
+
+- A user is in **one organization at most**, as `admin` or `member`. A user the
+  app has no row for (never opened the app) cannot be added.
+- A **team** belongs to one organization; its people are members of that
+  organization, each `admin` or `member` of the team. Leaving the organization
+  leaves its teams. A team's admins manage the shared workspaces open to it.
+- An organization is deleted only once it has no members; a team only while
+  no live shared workspace is open to it.
+- The organization `role` is kept here (for SPEC-010's invitations: who may
+  invite) and sent to no one: the server reads no organization role.
+
+Tables (migration `0002`): `account_orgs` (`org_id`, `name`), keyed by user
+`account_org_members` (`user_id`, `org_id`, `role`), `account_teams`
+(`team_id`, `org_id`, `name`) and `account_team_members` (`team_id`,
+`org_id`, `user_id`, `role`), whose `(org_id, user_id)` references the
+organization membership so a team member is always in the team's
+organization. Ids are UUIDs.
+
+### What `validate` sends
+
+Only where the server declares the account contract (`X-Account-Contract`,
+sent once the deployment turns `teams` on with an account service), and only
+what that version reads (`src/server/services/account_contract.py`). For a
+member:
+
+```json
+{"org": {"id": "…", "name": "Acme", "suspended": false},
+ "groups": [],
+ "features": {"teams": true, "shared_workspaces": true},
+ "teams": [{"id": "…", "name": "Semis", "role": "admin"}]}
+```
+
+`shared_workspaces` from contract 3, `teams` from contract 4. No `policy` layer
+is sent, so the deployment's policy alone applies and every member may create
+a shared workspace; no `connectors`; `groups` is empty (the server reads
+none). Collaboration is not limited by plan. A user in no organization gets
+none of these blocks, so they see no collaboration features.
+
+### For another part of this pack
+
+`orgs.py` is the store; the server never reads its tables.
+
+- `await orgs.account_of(user_id)`: the user's `OrgAccount` (`org_id`,
+  `org_name`, `role`, `teams`), or None.
+- `await orgs.put_member(conn, org_id, user_id, role, by=…)` and
+  `orgs.put_team_member(conn, org_id, team_id, user_id, role, by=…)` write in
+  the transaction `conn` has open (an invitation redeemed under its own lock)
+  and raise `orgs.OrgRefused` (`status`, `message`); `set_member` and
+  `set_team_member` open their own. None of them tells the server: send
+  `notify.membership_changed(user_id)` after the commit.
+
+### Turning shared workspaces on
+
+On top of the steps below, the deployment's config overlay turns the two
+features on (both are off in every deployment by default):
+
+```yaml
+features:
+  teams:
+    enabled: true
+  shared_workspaces:
+    enabled: true
+```
+
+A shared workspace runs on a cloud computer of its own, on the deployment's
+default `sandbox.provider` (`docker`, `daytona` or `e2b`, or `local` where the
+build offers it; never an SSH machine). Two limits of the shared workspace stand: an automation cannot
+target one, and the agent's chat-app messaging tools are refused in one.
 
 ## Enable
 
@@ -96,7 +187,8 @@ within the five-minute cache (`notified: false`).
    example `config.production.yaml` or `config.dev.yaml`), with `packs` among
    `pack_roots`. Add `admin` too for the operator's page.
 2. Migrate: `python -m src.packs.migrate upgrade` (or `upgrade accounts`),
-   which creates `account_plans`.
+   which creates `account_plans` and the organization tables. Rollback of the
+   organizations alone: `python -m src.packs.migrate downgrade accounts 0001`.
 3. In the server's environment (`.env`), with `HOST_MODE=platform` and
    `INTERNAL_SERVICE_TOKEN` set:
 
@@ -145,5 +237,6 @@ Free (tier 0):
 ## Not here
 
 Payment, credits and metering by plan; limits on skills, connectors and
-subagents (SPEC-007); connectors by plan (SPEC-008); organizations, teams and
-invitations (SPEC-009, SPEC-010), for which `validate` sends no organization.
+subagents (SPEC-007); connectors by plan (SPEC-008); invitations (SPEC-010);
+an organization's suspension, policy layer, groups and connectors; renaming an
+organization or a team.
