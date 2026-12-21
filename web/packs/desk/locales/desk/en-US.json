@@ -226,5 +226,86 @@
     "checkPrompt": "Check what the central bank officials I follow have said lately and record it to my Desk.",
     "officials": "Officials",
     "roster": "Roster compiled {{date}} from each bank's own pages:"
+  },
+  "monitors": {
+    "title": "Monitors",
+    "lead": "Run a check on a schedule: what your officials said, or a digest of the calendar. Each run reports only what is new, in its own thread, and wherever you send it.",
+    "loading": "Loading monitors",
+    "empty": "No monitors yet. Add one to check your officials or the calendar on a schedule.",
+    "new": "New monitor",
+    "edit": "Edit monitor",
+    "editOne": "Edit",
+    "kind": "What to check",
+    "kinds": {
+      "officials": {
+        "name": "Central bank watch",
+        "body": "What the officials you follow said since the last run, recorded to the Desk."
+      },
+      "calendar": {
+        "name": "Calendar digest",
+        "body": "Releases since the last run and what is coming up in the next week."
+      }
+    },
+    "watch": "Watch",
+    "watchAllFollowed": "Pick banks or officials to narrow it; with none picked, it checks everyone you follow.",
+    "followFirst": "You follow nobody yet. Follow officials or a whole bank below, and the monitor checks them.",
+    "watchAllEvents": "Pick event types to narrow it; with none picked, it covers them all.",
+    "cadence": "How often",
+    "cadences": {
+      "hourly_weekdays": "Every hour on weekdays",
+      "every_4h": "Every four hours",
+      "daily": "Daily",
+      "weekdays": "Weekdays",
+      "weekly": "Weekly",
+      "custom": "Custom (cron)"
+    },
+    "schedule": {
+      "hourly_weekdays": "Every hour on weekdays",
+      "every_4h": "Every four hours",
+      "daily": "Daily at {{time}}",
+      "weekdays": "Weekdays at {{time}}",
+      "weekly": "Every {{day}} at {{time}}"
+    },
+    "day": "Day",
+    "time": "Time",
+    "cron": "Cron expression",
+    "problems": {
+      "empty": "Write a cron expression: minute, hour, day of month, month, day of week.",
+      "unreadable": "Write the minute and hour as numbers, ranges, lists or steps, in five fields.",
+      "tooOften": "A monitor runs at most every 15 minutes."
+    },
+    "zone": "Time zone",
+    "workspace": "Runs in",
+    "home": "Home (Chief of Staff)",
+    "otherWorkspace": "Another workspace",
+    "delivery": "Send results to",
+    "deliveryNote": "Results always land in the monitor's thread and as a notification; a linked chat app can receive them too.",
+    "create": "Create monitor",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "created": "Monitor created",
+    "saved": "Monitor saved",
+    "started": "Monitor started; its result will appear in its thread",
+    "runNow": "Run now",
+    "pause": "Pause",
+    "resume": "Resume",
+    "delete": "Delete",
+    "openThread": "Open thread",
+    "next": "next {{when}}",
+    "state": {
+      "active": "Active",
+      "paused": "Paused",
+      "disabled": "Stopped",
+      "completed": "Done",
+      "executing": "Running"
+    },
+    "result": {
+      "none": "Not run yet.",
+      "completed": "Last run {{when}}. ",
+      "failed": "Last run failed {{when}}. ",
+      "skipped": "Last run skipped {{when}}. ",
+      "running": "Running now. "
+    }
   }
 }

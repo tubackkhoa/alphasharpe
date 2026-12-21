@@ -76,6 +76,31 @@ records what they said there.
   voters marked, a follow toggle per official and per bank, and the recorded
   items newest first, narrowed by bank. `desk.officials_changed` refreshes it.
 
+## Monitors
+
+A monitor runs the central bank watch, or a digest of the economic calendar,
+on a schedule the user picks, and is set up in the Monitors section of the
+Central banks tab. It is web only: a monitor is an ordinary cron automation
+(`web/packs/desk/monitors.ts` turns the form's choices into its cron and
+instruction and reads them back), tagged `desk_monitor` in its `metadata`, so
+the base's scheduler runs it, delivers it and lists it on the Automations page
+too. The pack adds no table, route or trigger.
+
+- **Officials**: the instruction loads the `central-bank-watch` skill, which
+  records what it finds, and reports only what this run recorded. Banks or
+  followed officials picked on the form narrow the run; none picked means
+  everyone followed.
+- **Calendar**: the instruction reads `get_economic_calendar` for the picked
+  event types (all eight when none is picked) and reports what changed since
+  the last digest, which it reads in the monitor's own thread
+  (`thread_strategy: continue`).
+- **Schedule**: every hour on weekdays, every four hours, daily, weekdays or
+  weekly at a time, or a custom cron, in an IANA zone. Nothing more often than
+  every 15 minutes (`shortestGap`).
+- **Where it runs**: Home by default, or one of the user's own workspaces; an
+  automation cannot run in a shared one. Results land in the monitor's thread
+  and as a notification, and in any chat the user links and picks.
+
 ## Turn it on
 
 ```yaml
