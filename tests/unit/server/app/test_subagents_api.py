@@ -59,7 +59,11 @@ async def test_get_lists_the_roster_then_customs_then_orphans(client):
     assert [v["name"] for v in body["subagents"]] == ["research", "data-prep", "alpha", "ghost"]
     ghost = body["subagents"][-1]
     assert (ghost["kind"], ghost["base"], [p["code"] for p in ghost["problems"]]) == ("base", None, ["base_removed"])
-    assert body["limits"] == {"max_custom": 20, "description_max": 400, "instructions_max_bytes": 16384}
+    # No plan here: the server's own cap, and no cap on runs at once.
+    assert body["limits"] == {
+        "max_custom": 20, "description_max": 400, "instructions_max_bytes": 16384,
+        "max_running": None, "plan": None,
+    }
     assert body["brokerages"] == {"connected": True}
     assert body["skills"] == ["dcf", "sec-filings"]
     assert all(len(v["version"]) == 64 for v in body["subagents"])

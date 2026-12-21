@@ -50,7 +50,11 @@ supported yet; a number is refused when the file loads.
 
 What tells the plans apart today is the tier alone: anything that reads
 `access_tier` against a minimum (`SEARCH_PROVIDER_MIN_TIER`, a feature's
-`min_tier`, a model's `tier` in the manifest). SPEC-007 adds limits by tier.
+`min_tier`, a model's `tier` in the manifest), and the limits `plan_limits` in
+`config.yaml` sets by tier: how many skills, connectors and subagents of their
+own a user may add, and how many subagents may run at once
+(`src/server/services/plan_limits.py`; placeholder numbers until the product
+sets them). The server's own caps stay the ceiling, and apply with no plan.
 
 ### Reading a user's plan
 
@@ -144,6 +148,6 @@ Free (tier 0):
 
 ## Not here
 
-Payment, credits and metering by plan; limits on skills, connectors and
-subagents (SPEC-007); connectors by plan (SPEC-008); organizations, teams and
+Payment, credits and metering by plan; the limits by plan, which live in
+`config.yaml` (above); connectors by plan (SPEC-008); organizations, teams and
 invitations (SPEC-009, SPEC-010), for which `validate` sends no organization.

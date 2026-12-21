@@ -56,6 +56,7 @@ describe('problemFromError', () => {
       { kind: 'uploadTooLarge', size: null, max: 2097152 },
     ],
     [{ code: 'skill_count_cap', max: 200 }, { kind: 'countCap', max: 200 }],
+    [{ code: 'skill_count_cap', max: 5, plan: 'Free' }, { kind: 'countCap', max: 5, plan: 'Free' }],
     [{ code: 'skill_storage_cap', max: 33554432 }, { kind: 'storageCap', max: 33554432 }],
     [{ code: 'unsafe_path', path: 'run;rm.sh' }, { kind: 'unsafePath', path: 'run;rm.sh' }],
     [{ code: 'not_regular', path: 'link' }, { kind: 'notRegular', path: 'link' }],
@@ -99,6 +100,12 @@ describe('describeProblem', () => {
     expect(text).toMatch(/2(\.0)? MB/);
   });
 
+  it('names the plan whose limit a count refusal is', () => {
+    expect(describeProblem({ kind: 'countCap', max: 5, plan: 'Free' }, t, 'en-US')).toBe(
+      'Your Free plan holds up to 5 skills. Delete one you no longer use, then upload again.',
+    );
+  });
+
   it('shows an unknown refusal verbatim', () => {
     expect(describeProblem({ kind: 'server', text: 'raw words' }, t, 'en-US')).toBe('raw words');
   });
@@ -112,6 +119,7 @@ describe('describeProblem', () => {
       { kind: 'noFrontmatter' },
       { kind: 'fileAndDirectory', path: 'demo/x' },
       { kind: 'busy' },
+      { kind: 'countCap', max: 5, plan: 'Free' },
     ] as const;
     for (const lng of ['en-US', 'zh-CN']) {
       const fixed = i18n.getFixedT(lng);

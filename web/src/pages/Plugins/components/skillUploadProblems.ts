@@ -35,7 +35,7 @@ export type UploadProblem =
   | { kind: 'reserved'; name: string }
   | { kind: 'triggerTaken'; name: string }
   | { kind: 'commandOf'; name: string; other: string }
-  | { kind: 'countCap'; max: number }
+  | { kind: 'countCap'; max: number; plan?: string }
   | { kind: 'storageCap'; max: number }
   | { kind: 'unsafePath'; path: string }
   | { kind: 'notRegular'; path: string }
@@ -78,7 +78,7 @@ const CODED: Record<string, (p: Params) => UploadProblem> = {
   trigger_reserved: (p) => ({ kind: 'reserved', name: String(p.trigger) }),
   trigger_taken: (p) => ({ kind: 'triggerTaken', name: String(p.trigger) }),
   trigger_is_command: (p) => ({ kind: 'commandOf', name: String(p.trigger), other: String(p.skill) }),
-  skill_count_cap: (p) => ({ kind: 'countCap', max: Number(p.max) }),
+  skill_count_cap: (p) => ({ kind: 'countCap', max: Number(p.max), ...(p.plan ? { plan: String(p.plan) } : {}) }),
   skill_storage_cap: (p) => ({ kind: 'storageCap', max: Number(p.max) }),
 };
 
@@ -162,7 +162,9 @@ export function describeProblem(problem: UploadProblem, t: TFunction, locale: st
     case 'commandOf':
       return t('plugins:skillUpload.problem.commandOf', { name: problem.name, other: problem.other });
     case 'countCap':
-      return t('plugins:skillUpload.problem.countCap', { max: problem.max });
+      return problem.plan
+        ? t('plugins:skillUpload.problem.countCapPlan', { max: problem.max, plan: problem.plan })
+        : t('plugins:skillUpload.problem.countCap', { max: problem.max });
     case 'storageCap':
       return t('plugins:skillUpload.problem.storageCap', { max: bytes(problem.max) });
     case 'unsafePath':

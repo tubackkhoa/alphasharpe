@@ -110,6 +110,15 @@ class ClaudeCodeCapError(SubagentRunError):
         return self.own_turn and self.cap == 1
 
 
+class SubagentRunCapError(SubagentRunError):
+    """The account already has as many subagent runs in progress as its plan
+    lets it run at once."""
+
+    def __init__(self, cap: int):
+        self.cap = cap
+        super().__init__(f"the account already runs {cap} subagents")
+
+
 class TaskRunNotFoundError(SubagentRunError):
     """No run row for the given task_run_id."""
 
@@ -153,6 +162,7 @@ async def start_task_run(
     spending_run_id: Optional[str] = None,
     model_override: Optional[str] = None,
     effort_override: Optional[str] = None,
+    account_cap: Optional[tuple[str, int]] = None,
     conn=None,
 ) -> Dict[str, Any]:
     """The task-run START transaction: task upsert + in_progress run row +
@@ -166,7 +176,11 @@ async def start_task_run(
     ``cli_cap``, its computer and how many CLIs it runs at once, is refused
     with ``ClaudeCodeCapError`` when the computer's turns and runs on Claude
     Code already reach that many. Admissions on one computer count one at a
-    time; a turn's own admission does not wait on them.
+    time; a turn's own admission does not wait on them. With ``account_cap``,
+    the account the row will name (``run_account``) and how many subagent
+    runs its plan lets be in progress at once, it is refused with
+    ``SubagentRunCapError`` once that many are (``_LIVE_RUNS_OF``), counted
+    one admission at a time per account.
 
     Raises TaskRunSlotBusyError / DuplicateLaunchError /
     PredecessorClaimedError — each backed by a DB constraint, so two workers
@@ -218,6 +232,8 @@ async def start_task_run(
 
                 if cli_cap is not None:
                     await _require_cli_room(conn, *cli_cap, thread_id)
+                if account_cap is not None:
+                    await _require_account_room(conn, *account_cap)
 
                 if parent_run_id:
                     # It runs where the turn that started it does.
@@ -370,6 +386,57 @@ async def _require_cli_room(conn, computer_id: str, cap: int, thread_id: str) ->
         await cur.execute("SELECT pg_advisory_xact_lock(hashtext('claude_code_cli:' || %s))", (computer_id,))
         if await _live_clis(cur, computer_id) >= cap:
             raise ClaudeCodeCapError(cap, own_turn=await _turn_counted(cur, thread_id, computer_id))
+
+
+# What a plan's cap on runs counts: the account's subagent runs in progress,
+# not a workflow's (its driver, ``subagent_type`` 'workflow', or a child of
+# it, which no turn launched), which the workflow's own caps bound. Driven by
+# the partial index on rows in progress.
+_LIVE_RUNS_OF = """
+    SELECT COUNT(*) AS live FROM subagent_runs s
+    JOIN subagent_tasks t ON t.thread_id = s.thread_id AND t.task_id = s.task_id
+    WHERE s.status = 'in_progress' AND s.user_id = %s
+      AND s.parent_run_id IS NOT NULL AND t.subagent_type <> 'workflow'
+"""
+
+
+async def _require_account_room(conn, user_id: str, cap: int) -> None:
+    """Refuse a run once the account has ``cap`` runs in progress. The lock
+    holds the account's next admission until this one's row commits, taken
+    after the computer's (``_require_cli_room``), always in that order."""
+    async with conn.cursor(row_factory=dict_row) as cur:
+        await cur.execute(
+            "SELECT pg_advisory_xact_lock(hashtext('subagent_runs_account:' || %s))",
+            (user_id,),
+        )
+        await cur.execute(_LIVE_RUNS_OF, (user_id,))
+        if (await cur.fetchone())["live"] >= cap:
+            raise SubagentRunCapError(cap)
+
+
+async def run_account(thread_id: str, spending_run_id: Optional[str]) -> Optional[str]:
+    """The account a run started now would name (``start_task_run``): the
+    sender of ``spending_run_id``, else the thread's workspace owner."""
+    try:
+        spending_run = str(uuid.UUID(str(spending_run_id))) if spending_run_id else None
+    except ValueError:
+        spending_run = None
+    async with pool.get_db_connection() as conn:
+        async with conn.cursor(row_factory=dict_row) as cur:
+            await cur.execute(
+                """
+                SELECT COALESCE(
+                    (SELECT r.user_id FROM conversation_responses r
+                     WHERE r.conversation_response_id = %s::uuid),
+                    (SELECT w.user_id FROM conversation_threads t
+                     JOIN workspaces w ON w.workspace_id = t.workspace_id
+                     WHERE t.conversation_thread_id = %s)
+                ) AS user_id
+                """,
+                (spending_run, thread_id),
+            )
+            row = await cur.fetchone()
+    return str(row["user_id"]) if row and row["user_id"] else None
 
 
 async def _turn_counted(cur, thread_id: str, computer_id: str) -> bool:

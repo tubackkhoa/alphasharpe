@@ -20,6 +20,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
+from src.server.contracts.plan_limits import CountLimit
 from src.server.database.mcp_servers import (
     MAX_CATALOG_SERVERS_PER_USER,
     delete_catalog_server,
@@ -43,7 +44,7 @@ from src.server.database.plugin_subagents import (
     list_user_plugin_subagent_names,
 )
 from src.server.database.pool import get_db_connection
-from src.server.services import activity
+from src.server.services import activity, plan_limits
 from src.server.services.activity import Action
 from src.server.database.user_skills import delete_user_skill, list_user_skills
 from src.server.database.user_vault_secrets import get_user_secret_names
@@ -194,6 +195,7 @@ def _creatable(
     by_name: Mapping[str, Any],
     held: Iterable[str],
     supplied: Mapping[str, str],
+    limit: CountLimit | None = None,
 ) -> list[Prospect]:
     """The servers the install would create, refused whole past the cap.
 
@@ -203,13 +205,13 @@ def _creatable(
     prospects = creatable_servers(
         plans, existing_names=set(by_name), secret_names=set(held) | set(supplied)
     )
-    room = MAX_CATALOG_SERVERS_PER_USER - len(by_name)
+    limit = limit or CountLimit(MAX_CATALOG_SERVERS_PER_USER)
+    room = limit.max - len(by_name)
     if len(prospects) > room:
-        raise ValueError(
+        raise ValueError(limit.says(
             f"this plugin adds {len(prospects)} servers and your account has "
-            f"room for {max(room, 0)} more (the limit is "
-            f"{MAX_CATALOG_SERVERS_PER_USER})"
-        )
+            f"room for {max(room, 0)} more (the limit is {limit.max})"
+        ))
     return prospects
 
 
@@ -261,7 +263,10 @@ async def _plan_install(
         document_dropped=package.mcp_document_invalid,
     )
     await withhold_own_connectors(user_id, plans)
-    prospects = _creatable(plans, by_name, grants.held, supplied)
+    prospects = _creatable(
+        plans, by_name, grants.held, supplied,
+        (await plan_limits.limits_for(user_id)).connectors,
+    )
     refuse_vault_overflow(
         grants.held, [*supplied, *(n for p in prospects for n in p.literals)]
     )

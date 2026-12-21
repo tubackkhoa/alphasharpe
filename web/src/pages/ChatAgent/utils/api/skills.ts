@@ -69,6 +69,10 @@ export interface SkillLimits {
   max_file_bytes: number;
   max_unpacked_bytes: number;
   max_skill_md_bytes: number;
+  /** How many skills the user may hold: their plan's limit, else the server's cap. */
+  max_skills?: number;
+  /** The plan that sets `max_skills`; null where the server's cap applies. */
+  plan?: string | null;
 }
 
 export async function getSkillLimits(): Promise<SkillLimits> {

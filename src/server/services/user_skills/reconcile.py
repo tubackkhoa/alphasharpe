@@ -59,7 +59,7 @@ from src.server.database.user_skills import (
     update_user_skill_content_cas,
     workspace_skill_sync_lock,
 )
-from src.server.services import skill_archive_storage
+from src.server.services import plan_limits, skill_archive_storage
 from src.server.services.features import get_skill_command_overrides
 from src.server.services.user_skills.commands import free_seed
 from src.server.services.user_skills.limits import (
@@ -1021,6 +1021,7 @@ async def _create_linked_row(
             archive_blob=blob,
             archive_bytes=len(validated.canonical_zip),
             file_count=validated.file_count,
+            count_limit=(await plan_limits.limits_for(ctx.user_id)).skills,
         )
     except ValueError as e:
         # Caps, or a name that collides with a sibling row's slash alias --

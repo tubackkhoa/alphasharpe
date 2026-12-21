@@ -744,6 +744,20 @@ class CliApprovalsConfig(BaseModel):
         return self
 
 
+class PlanLimitsConfig(BaseModel):
+    """One plan's limits (``plan_limits`` in config.yaml, keyed by access tier).
+
+    The server's own caps stay the ceiling: a number above one is served as
+    that cap (``src/server/services/plan_limits.py``)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    skills: int = Field(ge=0, description="Skills of the user's own")
+    connectors: int = Field(ge=0, description="Connectors (MCP servers) the user adds")
+    custom_subagents: int = Field(ge=0, description="Subagents of the user's own")
+    running_subagents: int = Field(ge=1, description="Subagent runs in progress at once")
+
+
 class InfrastructureConfig(BaseModel):
     """Root model for infrastructure configuration (config.yaml)."""
 
@@ -776,6 +790,9 @@ class InfrastructureConfig(BaseModel):
     market_watch: MarketWatchConfig = Field(default_factory=MarketWatchConfig)
     claude_code: ClaudeCodeConfig = Field(default_factory=ClaudeCodeConfig)
     cli_approvals: CliApprovalsConfig = Field(default_factory=CliApprovalsConfig)
+    # Limits by the plan's access tier; read only where an account service
+    # gives plans. A tier left out keeps the server's own caps.
+    plan_limits: Dict[int, PlanLimitsConfig] = Field(default_factory=dict)
 
     # User-facing product features (deployment overrides of the code catalog
     # in src/config/features.py). Distinct from the infra toggles above, which

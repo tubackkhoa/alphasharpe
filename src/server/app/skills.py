@@ -60,7 +60,7 @@ from src.server.models.skill import (
     SkillSaveResult,
     SkillsResponse,
 )
-from src.server.services import skill_archive_storage
+from src.server.services import plan_limits, skill_archive_storage
 from src.server.services.mcp_audience import withheld_skills
 from src.server.services.features import (
     get_disabled_builtin_skills,
@@ -422,8 +422,9 @@ async def get_skills(
 
 
 @router.get("/limits", response_model=SkillLimitsResponse)
-async def get_skill_limits() -> SkillLimitsResponse:
-    """What one skill upload may hold on this server.
+async def get_skill_limits(user_id: OptionalUserId) -> SkillLimitsResponse:
+    """What one skill upload may hold on this server, and how many skills
+    the user may hold (their plan's limit).
 
     Two size ceilings, because they weigh different bytes: the wire cap the
     zip as sent, the stored cap the skill as kept, re-zipped once hidden
@@ -432,6 +433,7 @@ async def get_skill_limits() -> SkillLimitsResponse:
     deployment configuration: without object storage an archive is kept in
     its database row, where the smaller inline cap applies.
     """
+    count = (await plan_limits.limits_for(user_id)).skills
     return SkillLimitsResponse(
         max_upload_bytes=MAX_SKILL_ARCHIVE_BYTES,
         max_stored_bytes=(
@@ -443,6 +445,8 @@ async def get_skill_limits() -> SkillLimitsResponse:
         max_file_bytes=MAX_SKILL_SINGLE_FILE_BYTES,
         max_unpacked_bytes=MAX_SKILL_UNCOMPRESSED_BYTES,
         max_skill_md_bytes=MAX_SKILL_MD_BYTES,
+        max_skills=count.max,
+        plan=count.plan,
     )
 
 

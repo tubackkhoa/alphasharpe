@@ -773,6 +773,7 @@ class EffectiveServerList(BaseModel):
 
     servers: list[EffectiveServer]
     sandbox_running: bool
+    # The user's limit on connectors: their plan's, else the server's cap.
     max_servers: int
     config_version: int
     # The version the running session has actually applied (loaded into the live
@@ -784,6 +785,8 @@ class EffectiveServerList(BaseModel):
     # polling — and show "Starting workspace…" — through the stopped→running
     # gap instead of resting on a stale "stopped".
     sandbox_warming: bool = False
+    # The plan that sets ``max_servers``; None where the server's cap applies.
+    plan: Optional[str] = None
 
 
 class CatalogServer(BaseModel):
@@ -891,7 +894,10 @@ class CatalogServerList(BaseModel):
     """GET /api/v1/mcp/servers payload."""
 
     servers: list[CatalogServer]
+    # The user's limit on connectors: their plan's, else the server's cap.
     max_servers: int
+    # The plan that sets ``max_servers``; None where the server's cap applies.
+    plan: Optional[str] = None
 
 
 class BuiltinServer(BaseModel):

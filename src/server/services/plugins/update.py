@@ -55,6 +55,7 @@ from src.server.database.user_vault_secrets import (
 )
 from src.server.models.mcp_server import coerce_mcp_name
 from src.server.models.plugin import ComponentResult, Diagnostic, InstallReport
+from src.server.services import plan_limits
 from src.server.services.mcp_catalog import apply_catalog_edit
 from src.server.services.mcp_dial import dial_moved
 from src.server.services.mcp_import import saved_server
@@ -302,6 +303,7 @@ def _due_servers(
     supplied: Mapping[str, str],
     *,
     held: set[str],
+    max_servers: int = MAX_CATALOG_SERVERS_PER_USER,
 ) -> list[Due]:
     """Every server the update writes differently or leaves reading a value
     the request supplies, each built as it will be saved.
@@ -386,7 +388,7 @@ def _due_servers(
         fresh,
         existing_names={r["name"] for r in rows} - deleted,
         secret_names=used,
-        room=MAX_CATALOG_SERVERS_PER_USER - (len(rows) - len(deleted)),
+        room=max_servers - (len(rows) - len(deleted)),
     ):
         standing.append(
             Due(
@@ -426,7 +428,10 @@ async def _check_update(
     """
     held = set(grants.held)
     rows = await list_catalog_servers(user_id)
-    due = _due_servers(rows, plugin_id, package, supplied, held=held)
+    max_servers = (await plan_limits.limits_for(user_id)).connectors.max
+    due = _due_servers(
+        rows, plugin_id, package, supplied, held=held, max_servers=max_servers
+    )
     withheld = _withheld(rows, plugin_id, package, supplied, grants)
     if not due and not withheld:
         return CheckedServers()
@@ -969,6 +974,7 @@ async def update_plugin_package(
                 _due_servers(
                     await list_catalog_servers(user_id), plugin_id, package,
                     supplied, held=set(now.held),
+                    max_servers=(await plan_limits.limits_for(user_id)).connectors.max,
                 ),
                 checked,
             )

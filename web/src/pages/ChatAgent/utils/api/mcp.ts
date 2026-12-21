@@ -461,7 +461,10 @@ export interface McpDiscoveryResult {
 /** Response shape of GET /api/v1/mcp/servers (the user catalog list). */
 export interface CatalogServerList {
   servers: CatalogServer[];
+  /** The user's limit on connectors: their plan's, else the server's cap. */
   max_servers: number;
+  /** The plan that sets `max_servers`; absent where the server's cap applies. */
+  plan?: string | null;
 }
 
 // --- Per-workspace MCP ---
@@ -723,6 +726,7 @@ export async function getMcpCatalog(): Promise<CatalogServerList> {
   return {
     servers: (data.servers ?? []).map(readCatalogBindings),
     max_servers: data.max_servers ?? 20,
+    plan: data.plan ?? null,
   };
 }
 

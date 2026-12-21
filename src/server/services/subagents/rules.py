@@ -24,6 +24,8 @@ from harness.agent.subagents.merge import BROKERAGE_ACCESS
 from harness.agent.subagents.tool_sets import tool_word_sets
 from harness.core.paths import SUBAGENT_NAME
 
+from src.server.contracts.plan_limits import CountLimit
+
 from .frontmatter import UNSAVABLE
 
 if TYPE_CHECKING:
@@ -181,14 +183,20 @@ def normalize_value(key: str, value: Any) -> Any:
 
 
 def validate_new_name(
-    name: str, *, base_names: Iterable[str], custom_count: int
+    name: str,
+    *,
+    base_names: Iterable[str],
+    custom_count: int,
+    limit: CountLimit | None = None,
 ) -> list[FieldError]:
     """Why ``name`` can't be a new custom subagent, if it can't.
 
     A built-in of a pack this deployment does not run is refused as any
     built-in is: running the pack later would put the user's subagent under
-    the same name as its own.
+    the same name as its own. ``limit`` is the user's plan's on subagents of
+    their own (None for ``MAX_CUSTOM``); only a new one is held to it.
     """
+    limit = limit or CountLimit(MAX_CUSTOM)
     errors: list[FieldError] = []
     if not NAME_RE.fullmatch(name):
         errors.append(FieldError(
@@ -199,10 +207,18 @@ def validate_new_name(
         errors.append(FieldError("name", f"{name} is reserved for the agent itself."))
     elif name in set(base_names) or name in absent_subagents():
         errors.append(FieldError("name", f"{name} is a built-in subagent. Pick another name."))
-    if custom_count >= MAX_CUSTOM:
+    if custom_count >= limit.max:
+        # More than the limit where a plan lowered it below what they have.
+        excess = custom_count - limit.max + 1
+        held = (
+            f"You already have {limit.max} subagents of your own"
+            if excess == 1
+            else f"You have {custom_count} subagents of your own, more than the limit of {limit.max}"
+        )
         errors.append(FieldError(
             "name",
-            f"You already have {MAX_CUSTOM} subagents of your own. Delete one to add another.",
+            limit.says(held)
+            + (". Delete one to add another." if excess == 1 else f". Delete {excess} to add another."),
         ))
     return errors
 

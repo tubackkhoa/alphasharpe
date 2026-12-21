@@ -20,6 +20,9 @@ from typing import Any, Literal, NamedTuple
 
 from harness.agent.subagents.merge import BaseSubagent
 
+from src.server.contracts.plan_limits import CountLimit
+from src.server.services import plan_limits
+
 from .context import SubagentContext, load_context, roster
 from .rules import (
     EDITABLE_KEYS,
@@ -198,6 +201,8 @@ class PreparedSave:
     patch: dict[str, Any]
     # A copy's starting row (``start_from``).
     seed: tuple[dict[str, Any], str, list[str]] | None = None
+    # A new one's limit on subagents of the user's own, read with the check.
+    limit: CountLimit | None = None
 
 
 async def prepare_save(
@@ -241,11 +246,14 @@ async def prepare_save(
 
     errors: list[FieldError] = []
     seed: tuple[dict[str, Any], str, list[str]] | None = None
+    limit: CountLimit | None = None
     if creating:
+        limit = (await plan_limits.limits_for(ctx.user_id)).custom_subagents
         errors += validate_new_name(
             name,
             base_names=found.bases,
             custom_count=sum(1 for v in views.values() if v["kind"] == "custom"),
+            limit=limit,
         )
         if start_from is not None:
             source = views.get(start_from)
@@ -285,7 +293,7 @@ async def prepare_save(
         ]
     if errors:
         raise SubagentInvalid(errors)
-    return PreparedSave(ctx.user_id, name, version, kind, patch, seed)
+    return PreparedSave(ctx.user_id, name, version, kind, patch, seed, limit)
 
 
 async def apply_save(
@@ -314,6 +322,7 @@ async def apply_save(
             name,
             base_names=found.bases,
             custom_count=sum(1 for r in found.rows.values() if r.get("kind") == "custom"),
+            limit=prepared.limit,
         )
         if errors:
             raise SubagentInvalid(errors)

@@ -563,6 +563,7 @@
     "empty": "Nothing added yet.",
     "addOne": "Add a connector",
     "capUsed": "{{used}} of {{max}} used",
+    "capUsedPlan": "{{used}} of {{max}} used on your {{plan}} plan",
     "lineSignIn": "Sign in to use it",
     "lineNotChecked": "Not checked yet",
     "lineChecking": "Checking…",
@@ -1009,6 +1010,7 @@
       "triggerTaken": "/{{name}} is already the command of another skill. Rename yours in SKILL.md.",
       "commandOf": "/{{name}} is already the command of {{other}}. Rename yours in SKILL.md, or give {{other}} another command.",
       "countCap": "You have {{max}} skills, the most an account can hold. Delete one you no longer use, then upload again.",
+      "countCapPlan": "Your {{plan}} plan holds up to {{max}} skills. Delete one you no longer use, then upload again.",
       "storageCap": "Your skills already fill the {{max}} an account can hold. Delete one you no longer use, then upload again.",
       "unsafePath": "{{path}} has a character skill file names cannot use (such as a quote, $ or ;) or starts with a hyphen. Rename it and try again.",
       "notRegular": "{{path}} is a link or a special file. Put the real file in its place and try again.",
@@ -1246,6 +1248,7 @@
     "create": "Create",
     "availableNextTurn": "Available from the next turn.",
     "copyStartsOff": "Starts switched off, like {{name}}. Switch it on after creating.",
-    "atLimit": "You have {{count}} subagents of your own, the most there can be. Remove one to add another."
+    "atLimit": "You have {{count}} subagents of your own, the most there can be. Remove one to add another.",
+    "atLimitPlan": "Your {{plan}} plan allows {{count}} subagents of your own. Remove one to add another."
   }
 }

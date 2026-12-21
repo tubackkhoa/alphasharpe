@@ -72,6 +72,11 @@ class SkillLimitsResponse(BaseModel):
     max_file_bytes: int
     max_unpacked_bytes: int
     max_skill_md_bytes: int
+    # How many skills the user may hold: their plan's limit, else the
+    # server's own cap (also for a caller with no account).
+    max_skills: int
+    # The plan that sets ``max_skills``; None where the server's cap applies.
+    plan: Optional[str] = None
 
 
 class SkillMoveInput(BaseModel):

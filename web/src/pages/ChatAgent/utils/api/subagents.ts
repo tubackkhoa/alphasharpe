@@ -127,7 +127,16 @@ export interface SubagentsResponse {
   /** The names valid for preferred_skills. */
   skills: string[];
   brokerages: { connected: boolean };
-  limits: { max_custom: number; description_max: number; instructions_max_bytes: number };
+  limits: {
+    /** Subagents of the user's own: their plan's limit, else the server's cap. */
+    max_custom: number;
+    description_max: number;
+    instructions_max_bytes: number;
+    /** Subagents that may run at once by the user's plan; null for no cap. */
+    max_running?: number | null;
+    /** The plan that sets these; null where the server's caps apply. */
+    plan?: string | null;
+  };
 }
 
 /**

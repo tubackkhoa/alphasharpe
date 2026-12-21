@@ -19,11 +19,13 @@ from typing import Any, Dict, Optional
 from harness.agent.middleware.background_subagent.registry import TaskRunRejected
 from harness.config.agent import RunModel
 
+from src.server.contracts.plan_limits import CountLimit
 from src.server.contracts.run_times import epoch_ms
 from harness.agent.wire import REPORT_BACK_STATUSES
 from src.server.contracts.status import TaskStopOutcome
 from src.server.database import replay_facts as facts_db
 from src.server.database.runs import subagent_runs as sr_db
+from src.server.services import plan_limits
 
 logger = logging.getLogger(__name__)
 
@@ -80,6 +82,16 @@ async def record_lane_images(
         _refresh_launching_turn(thread_id, response_id)
 
 
+def _account_cap_refusal(limit: CountLimit) -> str:
+    """Why a Task is refused at the account's limit on runs at once, as the
+    refusal reads after "could not start <task>"."""
+    runs = "1 subagent" if limit.max == 1 else f"{limit.max} subagents"
+    return (
+        limit.says(f"you can run {runs} at once")
+        + ", and that many are running now. Wait for one of them to finish, then launch this one again"
+    )
+
+
 class SubagentRunCoordinator:
     """Admission-authoritative task-run coordination for one thread."""
 
@@ -121,7 +133,9 @@ class SubagentRunCoordinator:
         sign in on there is used up for ``claude_code_model``, the model its
         CLI runs (``subagent_plan_refusal``). ``spending_run_id`` is the turn
         that launched it, whose sender the row names
-        (``subagent_runs.start_task_run``).
+        (``subagent_runs.start_task_run``). Any run a turn launched or resumes
+        is refused once that account has as many in progress as its plan
+        lets it run at once (``_account_cap``).
 
         Called under the task's namespace guard, BEFORE the writer spawns.
         Any constraint conflict raises TaskRunRejected — the spawn/resume
@@ -160,6 +174,9 @@ class SubagentRunCoordinator:
             ):
                 raise TaskRunRejected(refusal, whole=True)
 
+        account_cap = await self._account_cap(
+            subagent_type, parent_run_id, spending_run_id
+        )
         try:
             run_row = await sr_db.start_task_run(
                 task_run_id=task_run_id,
@@ -180,7 +197,12 @@ class SubagentRunCoordinator:
                 spending_run_id=spending_run_id,
                 model_override=model_override,
                 effort_override=effort_override,
+                account_cap=(account_cap[0], account_cap[1].max) if account_cap else None,
             )
+        except sr_db.SubagentRunCapError as e:
+            raise TaskRunRejected(
+                _account_cap_refusal(account_cap[1]), busy=True
+            ) from e
         except sr_db.ClaudeCodeCapError as e:
             from src.server.services.claude_code.hosted import cli_cap_refusal
 
@@ -268,6 +290,24 @@ class SubagentRunCoordinator:
             parent_run_id=parent_run_id,
         )
         return str(run_row["task_run_id"])
+
+    async def _account_cap(
+        self,
+        subagent_type: str,
+        parent_run_id: Optional[str],
+        spending_run_id: Optional[str],
+    ) -> Optional[tuple[str, CountLimit]]:
+        """The account the run would count against and its plan's limit on
+        runs at once; None where no plan sets one, or for a workflow's run
+        (its driver, or a child no turn launched), which the workflow's own
+        caps bound."""
+        if subagent_type == "workflow" or not parent_run_id or not plan_limits.plans_limit():
+            return None
+        account = await sr_db.run_account(self.thread_id, spending_run_id)
+        if account is None:
+            return None
+        limit = (await plan_limits.limits_for(account)).running_subagents
+        return (account, limit) if limit is not None else None
 
     @staticmethod
     def _cli_cap(computer: Optional[Dict[str, Any]]) -> Optional[tuple[str, int]]:

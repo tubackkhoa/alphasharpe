@@ -17,7 +17,6 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from src.server.database.mcp_servers import (
-    MAX_CATALOG_SERVERS_PER_USER,
     list_catalog_servers,
 )
 from src.server.database.plugins import claim_plugin_secrets, plugin_fan_out_lock
@@ -27,6 +26,7 @@ from src.server.models.plugin import (
     Diagnostic,
     InstallReport,
 )
+from src.server.services import plan_limits
 from src.server.services.mcp_validation import McpCheckFailed
 from src.server.services.plugins.checks import (
     CheckedServers,
@@ -145,7 +145,7 @@ async def _check_upgrades(
         wanted,
         existing_names={r["name"] for r in rows},
         secret_names=set(await get_user_secret_names(user_id)),
-        room=MAX_CATALOG_SERVERS_PER_USER - len(rows),
+        room=(await plan_limits.limits_for(user_id)).connectors.max - len(rows),
     )
     if not prospects:
         return CheckedServers(), {}

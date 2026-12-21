@@ -34,6 +34,7 @@ from psycopg.errors import LockNotAvailable
 from psycopg.rows import dict_row
 from psycopg.types.json import Json
 
+from src.server.contracts.plan_limits import CountLimit
 from src.server.database import pool
 from src.server.database.pool import get_db_connection
 from src.server.database.session_lock import await_settled
@@ -523,23 +524,33 @@ async def _free_command(
 
 
 async def _check_skill_caps(
-    cur, user_id: str, name: str, workspace_id: str | None, archive_bytes: int
+    cur,
+    user_id: str,
+    name: str,
+    workspace_id: str | None,
+    archive_bytes: int,
+    count_limit: CountLimit | None = None,
 ) -> None:
     """Per-user count/bytes caps; the exact row being replaced is excluded so
-    overwriting an existing skill is always allowed. Caller holds the per-user
-    advisory lock."""
+    overwriting an existing skill is always allowed, and the count is checked
+    only for a new row, so a user above a lowered limit (``count_limit``, the
+    plan's; None for ``MAX_SKILLS_PER_USER``) still replaces what they have.
+    Caller holds the per-user advisory lock."""
+    limit = count_limit or CountLimit(MAX_SKILLS_PER_USER)
     await cur.execute(
-        "SELECT COUNT(*) AS cnt, "
-        "COALESCE(SUM(archive_bytes), 0) AS total_bytes "
-        "FROM user_skills WHERE user_id = %s AND NOT "
-        "(name = %s AND workspace_id IS NOT DISTINCT FROM %s) "
-        f"AND {_LIVE_SCOPE}",
-        (user_id, name, workspace_id),
+        "SELECT COUNT(*) FILTER (WHERE NOT s.replaced) AS cnt, "
+        "COALESCE(SUM(archive_bytes) FILTER (WHERE NOT s.replaced), 0) AS total_bytes, "
+        "COALESCE(bool_or(s.replaced), FALSE) AS replacing "
+        "FROM (SELECT archive_bytes, "
+        "(name = %s AND workspace_id IS NOT DISTINCT FROM %s) AS replaced "
+        "FROM user_skills WHERE user_id = %s "
+        f"AND {_LIVE_SCOPE}) s",
+        (name, workspace_id, user_id),
     )
     stats = await cur.fetchone()
-    if stats["cnt"] >= MAX_SKILLS_PER_USER:
+    if not stats["replacing"] and stats["cnt"] >= limit.max:
         raise SkillCapReached(
-            f"Maximum of {MAX_SKILLS_PER_USER} skills per user reached",
+            limit.says(f"Maximum of {limit.max} skills per user reached"),
             limit="count",
         )
     if stats["total_bytes"] + archive_bytes > MAX_SKILL_TOTAL_BYTES_PER_USER:
@@ -573,9 +584,13 @@ async def upsert_user_skill(
     overwrite: bool = True,
     owned_by_plugin: str | None = None,
     org_library_item_id: str | None = None,
+    count_limit: CountLimit | None = None,
     conn=None,
 ) -> tuple[dict[str, Any], str | None]:
     """Insert or replace a skill by scope and name.
+
+    ``count_limit`` is the user's plan's limit on skills
+    (``services.plan_limits``); None for ``MAX_SKILLS_PER_USER``.
 
     ``org_library_item_id`` names the library item an install copies; any
     other write leaves it None, so a re-upload of one's own over an
@@ -626,7 +641,9 @@ async def upsert_user_skill(
                 if workspace_id is not None:
                     await _lock_skill_sync_xact(cur, workspace_id)
                 await lock_user_writes(cur, user_id)
-                await _check_skill_caps(cur, user_id, name, workspace_id, archive_bytes)
+                await _check_skill_caps(
+                    cur, user_id, name, workspace_id, archive_bytes, count_limit
+                )
 
                 await _check_trigger_clash(cur, user_id, name, workspace_id)
                 # The router's ensure_free_of_platform ran before the object
@@ -1064,11 +1081,13 @@ async def create_user_skill(
     archive_bytes: int,
     file_count: int,
     command: str | None = None,
+    count_limit: CountLimit | None = None,
 ) -> dict[str, Any] | None:
     """Create-only insert for auto-import: never replaces an existing row.
 
     Returns None when the name is already taken in the scope (the reconciler
-    re-decides via the arbiter); raises ValueError on caps. Takes only the
+    re-decides via the arbiter); raises ValueError on caps (``count_limit``
+    as in :func:`upsert_user_skill`). Takes only the
     per-user cap lock — the caller (the reconciler) already holds the
     workspace's session-level SKILL_SYNC lock, which is what serializes this
     against content mutations.
@@ -1077,7 +1096,9 @@ async def create_user_skill(
         async with conn.transaction():
             async with conn.cursor(row_factory=dict_row) as cur:
                 await lock_user_writes(cur, user_id)
-                await _check_skill_caps(cur, user_id, name, workspace_id, archive_bytes)
+                await _check_skill_caps(
+                    cur, user_id, name, workspace_id, archive_bytes, count_limit
+                )
                 await _check_trigger_clash(cur, user_id, name, workspace_id)
                 command = await _free_command(
                     cur, user_id, name, workspace_id, command

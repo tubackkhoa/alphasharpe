@@ -37,7 +37,6 @@ from fastapi import APIRouter, Body, HTTPException, Request
 
 from src.server.database.mcp_oauth import SERVABLE, get_connection
 from src.server.database.mcp_servers import (
-    MAX_CATALOG_SERVERS_PER_USER,
     create_catalog_server,
     delete_catalog_server,
     get_catalog_server,
@@ -60,7 +59,7 @@ from src.server.models.mcp_server import (
     catalog_row_to_response,
     parse_mcp_servers_payload,
 )
-from src.server.services import activity
+from src.server.services import activity, plan_limits
 from src.server.services.activity import Action
 from src.server.services.mcp_catalog import apply_catalog_enabled, detach_warning
 from src.server.services.mcp_catalog_view import (
@@ -108,9 +107,11 @@ async def list_servers(
             server.disabled_workspace_ids = sorted(
                 tombstoned.get(server.name, [])
             )
+    limit = (await plan_limits.limits_for(user_id)).connectors
     return CatalogServerList(
         servers=servers,
-        max_servers=MAX_CATALOG_SERVERS_PER_USER,
+        max_servers=limit.max,
+        plan=limit.plan,
     )
 
 
@@ -321,6 +322,7 @@ async def import_servers(
     await refuse_user_connector_import(user_id, parsed)
 
     landed_enabled: set[str] = set()
+    limit = (await plan_limits.limits_for(user_id)).connectors
 
     async def persist(
         conn, server: McpServerInput, entry: ParsedMcpServer
@@ -328,7 +330,8 @@ async def import_servers(
         # No ON CONFLICT arm here — a raced duplicate raises ValueError, so a
         # successful call always means "created".
         row = await create_catalog_server(
-            user_id, server.name, conn=conn, **server.to_catalog_fields()
+            user_id, server.name, conn=conn, server_limit=limit,
+            **server.to_catalog_fields(),
         )
         if row.get("enabled"):
             landed_enabled.add(server.name)
@@ -342,6 +345,7 @@ async def import_servers(
             persist=persist,
             exists_message="already exists in your Plugins",
             check=partial(check_servers, user_id),
+            limit=limit,
         ),
     )
 

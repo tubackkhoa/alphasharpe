@@ -42,6 +42,7 @@ from harness.core.mcp_sanitize import (
     looks_like_placeholder,
     looks_like_secret,
 )
+from src.server.contracts.plan_limits import CountLimit
 from src.server.database.mcp_servers import MAX_CATALOG_SERVERS_PER_USER
 from src.server.database.pool import get_db_connection
 from src.server.database.user_vault_secrets import (
@@ -62,6 +63,11 @@ if TYPE_CHECKING:
     from src.server.models.mcp_server import McpServerInput, ParsedMcpServer
 
 CAP_MESSAGE = f"Plugins server cap ({MAX_CATALOG_SERVERS_PER_USER}) reached"
+
+
+def cap_message(limit: CountLimit) -> str:
+    """An entry's error past the account's room, ``limit`` the user's plan's."""
+    return limit.says(f"Plugins server cap ({limit.max}) reached")
 
 
 def vault_secret_name(server_name: str, key: str, used: set[str]) -> str:
@@ -131,9 +137,12 @@ async def catalog_import_scope(
     persist: ServerWriter,
     exists_message: str,
     check: ImportCheck | None,
+    limit: CountLimit,
 ) -> ImportScope:
     """The scope of an import into ``user_id``'s catalog, whichever door it
-    came through: one account cap, one vault, one set of reserved names."""
+    came through: one account cap (``limit``, the user's plan's, which the
+    door's ``persist`` holds its inserts to as well), one vault, one set of
+    reserved names."""
 
     async def create_secret(conn: Any, secret: PlannedSecret) -> None:
         await create_user_secret(
@@ -143,8 +152,8 @@ async def catalog_import_scope(
     return ImportScope(
         reserved_names=reserved_catalog_names(),
         existing_names=existing_names,
-        cap=MAX_CATALOG_SERVERS_PER_USER,
-        cap_message=CAP_MESSAGE,
+        cap=limit.max,
+        cap_message=cap_message(limit),
         exists_message=exists_message,
         existing_secret_names=set(await get_user_secret_names(user_id)),
         create_secret=create_secret,

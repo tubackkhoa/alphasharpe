@@ -277,7 +277,10 @@ async def test_an_install_past_the_server_cap_is_refused_before_any_check():
     package = plugin_package({**VENDOR, **OTHER})
     with ExitStack() as stack:
         mocks = _install_env(stack)
-        stack.enter_context(patch(L + "MAX_CATALOG_SERVERS_PER_USER", 1))
+        # The server's own cap, which applies with no plan.
+        stack.enter_context(
+            patch("src.server.database.mcp_servers.MAX_CATALOG_SERVERS_PER_USER", 1)
+        )
         with pytest.raises(ValueError, match="adds 2 servers"):
             await _install(package)
     mocks["check_servers"].assert_not_awaited()

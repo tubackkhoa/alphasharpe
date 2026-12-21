@@ -276,6 +276,7 @@ class AgentBuilder:
         claude_code: bool = False,
         langalpha_doc_enabled: bool = False,
         part_build: PromptBuild | None = None,
+        max_concurrent_task_units: int | None = None,
     ) -> str:
         """Build the static system prompt (excludes time/profile for cacheability).
 
@@ -299,7 +300,9 @@ class AgentBuilder:
         only a user in an organization has.
         ``part_build`` is what the installed parts read to set their
         variables (``part_prompt_vars``), passed beside the agent's own; None
-        renders none of theirs.
+        renders none of theirs. ``max_concurrent_task_units`` is how many
+        subagents the user may run at once, which the caller reads; None for
+        ``DEFAULT_MAX_CONCURRENT_TASK_UNITS``.
         """
         own = dict(
             **guidance_template_vars(guidance),
@@ -308,7 +311,9 @@ class AgentBuilder:
                 root=self.config.filesystem.working_directory,
                 legacy_layout=legacy_layout,
             ),
-            max_concurrent_task_units=DEFAULT_MAX_CONCURRENT_TASK_UNITS,
+            max_concurrent_task_units=(
+                max_concurrent_task_units or DEFAULT_MAX_CONCURRENT_TASK_UNITS
+            ),
             ask_user_enabled=True,
             include_examples=True,
             include_anti_patterns=True,
@@ -382,6 +387,7 @@ class AgentBuilder:
         thread_history: HistoryFiles | None = None,
         transcript_borrowed: tuple[BorrowedFiles, ...] = (),
         member_context: MemberContext | None = None,
+        max_concurrent_task_units: int | None = None,
     ) -> Any:
         """Create a deepagent with PTC pattern capabilities.
 
@@ -455,6 +461,10 @@ class AgentBuilder:
                 the main agent alone is given their answer preferences and
                 memory index on their messages (``MemberContextMiddleware``).
                 None for every other build.
+            max_concurrent_task_units: How many subagents the user may run
+                at once, which the prompt tells the main agent it may launch
+                together; the caller reads it (the server, from the user's
+                plan). None for ``DEFAULT_MAX_CONCURRENT_TASK_UNITS``.
             part_inputs: What the server made for this turn for each
                 installed part, by part name, handed to that part as it is.
                 Injected rather than made by the part from the turn's ids, so
@@ -1199,6 +1209,7 @@ class AgentBuilder:
             claude_code=claude_code,
             langalpha_doc_enabled=langalpha_doc,
             part_build=part_build_prompt,
+            max_concurrent_task_units=max_concurrent_task_units,
         )
         # Read once: the baseline freezes this value per epoch, and the
         # prompt is sent with the frozen one (FrozenPromptMiddleware).

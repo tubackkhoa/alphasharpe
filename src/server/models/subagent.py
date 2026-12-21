@@ -100,9 +100,14 @@ class BrokerageSummary(BaseModel):
 
 
 class SubagentLimits(BaseModel):
+    # Subagents of the user's own: their plan's limit, else the server's cap.
     max_custom: int
     description_max: int
     instructions_max_bytes: int
+    # Subagents that may run at once, by the user's plan; None for no cap.
+    max_running: int | None = None
+    # The plan that sets these; None where the server's caps apply.
+    plan: str | None = None
 
 
 class SubagentsResponse(BaseModel):
