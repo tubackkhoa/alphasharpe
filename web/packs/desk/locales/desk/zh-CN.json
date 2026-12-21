@@ -7,7 +7,8 @@
     "open": "进行中",
     "closed": "已结束",
     "forecasts": "预测",
-    "calendar": "日历"
+    "calendar": "日历",
+    "banks": "央行"
   },
   "empty": {
     "title": "交易台上还没有计划",
@@ -182,5 +183,48 @@
     "timeTbc": "时间待定",
     "scheduled": "官方日程",
     "scheduleOnly": "日期来自各央行和统计机构自己的日程。连接市场数据源后会显示预期值和实际值。"
+  },
+  "banks": {
+    "lead": "关注央行官员，智能体会记录他们的讲话、公告以及央行在 X 上的发文。今年的投票委员已标注。",
+    "loading": "正在加载央行…",
+    "errors": {
+      "load": "无法加载央行信息，请稍后再试。",
+      "follow": "无法更改关注，请重试。"
+    },
+    "follow": "关注",
+    "following": "已关注",
+    "followBank": "关注 {{bank}} 全体",
+    "followOfficial": "关注 {{name}}",
+    "vote": {
+      "yes": "{{year}} 年投票",
+      "alternate": "{{year}} 年候补",
+      "rotating": "轮值投票"
+    },
+    "committee": {
+      "fed": "联邦公开市场委员会",
+      "boe": "货币政策委员会",
+      "ecb": "管理委员会：执行委员会与五大成员国央行",
+      "boj": "政策委员会"
+    },
+    "kind": {
+      "speech": "讲话",
+      "announcement": "公告",
+      "post": "X 发文"
+    },
+    "feed": {
+      "title": "他们说了什么",
+      "filter": "按央行筛选",
+      "all": "全部",
+      "empty": {
+        "title": "尚无记录",
+        "body": "先在下方关注官员，再让智能体检查。每篇讲话只记录一次，再次检查只会添加新的内容。",
+        "followed": "让智能体检查你关注的官员。每篇讲话只记录一次，再次检查只会添加新的内容。",
+        "filtered": "该央行尚无记录。"
+      }
+    },
+    "check": "立即检查我关注的官员",
+    "checkPrompt": "检查我关注的央行官员最近说了什么，并记录到我的 Desk。",
+    "officials": "官员",
+    "roster": "名单于 {{date}} 根据各央行官网整理："
   }
 }

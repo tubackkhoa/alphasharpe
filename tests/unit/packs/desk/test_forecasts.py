@@ -179,7 +179,7 @@ def test_the_skill_reads_the_same_in_the_registry_and_its_file():
     from src.packs.desk.agent import _skills
     from src.packs.desk.forecast_tools import NAMES
 
-    (placed,) = _skills()
+    placed = next(p for p in _skills() if p.skill.name == "event-forecast")
     text = (
         Path(__file__).parents[4]
         / "packs/desk/plugins/desk_forecasting/skills/event-forecast/SKILL.md"

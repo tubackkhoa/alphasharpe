@@ -207,3 +207,70 @@ export async function listEconomicEvents(from: string, to: string): Promise<Econ
   });
   return (data as { data?: EconomicEvent[] })?.data ?? [];
 }
+
+/** How an official stands at this year's meetings; `rotating`: one of the ECB's largest five, four of whom vote each month. */
+export type OfficialVote = 'yes' | 'alternate' | 'no' | 'rotating';
+export type OfficialItemKind = 'speech' | 'announcement' | 'post';
+
+export interface CentralBank {
+  key: string;
+  name: string;
+  short: string;
+  /** The bank's own X account, without the @. */
+  x: string;
+  speeches: string;
+  /** The bank's page the roster was compiled from. */
+  roster: string;
+  followed: boolean;
+}
+
+export interface CentralBankOfficial {
+  key: string;
+  name: string;
+  bank: string;
+  role: string;
+  /** Null when the roster does not cover this year. */
+  vote: OfficialVote | null;
+  speeches: string | null;
+  site: string | null;
+  profile: string | null;
+  /** Followed by name; a followed bank covers its officials. */
+  followed: boolean;
+}
+
+export interface OfficialRoster {
+  compiled: string;
+  year: number;
+  banks: CentralBank[];
+  officials: CentralBankOfficial[];
+}
+
+export interface OfficialItem {
+  item_id: string;
+  bank: string;
+  /** Null for the bank's own announcement or post. */
+  official_key: string | null;
+  kind: OfficialItemKind;
+  title: string;
+  url: string;
+  published_at: string;
+  summary: string | null;
+  found_at: string;
+}
+
+export async function listOfficials(): Promise<OfficialRoster> {
+  const { data } = await api.get(`${BASE}/officials`);
+  return data as OfficialRoster;
+}
+
+/** Follow or unfollow an official, or a whole bank, by key. */
+export async function setFollow(key: string, follow: boolean): Promise<void> {
+  const url = `${BASE}/officials/follows/${encodeURIComponent(key)}`;
+  if (follow) await api.put(url);
+  else await api.delete(url);
+}
+
+export async function listOfficialItems(): Promise<OfficialItem[]> {
+  const { data } = await api.get(`${BASE}/officials/items`);
+  return (data as { items: OfficialItem[] }).items;
+}

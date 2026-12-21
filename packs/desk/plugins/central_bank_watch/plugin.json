@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "central-bank-watch",
+  "version": "1.0.0",
+  "description": "Following Fed, Bank of England, ECB and Bank of Japan officials: the voting members marked, and their speeches, announcements and X posts recorded to the Desk without repeats.",
+  "license": "Apache-2.0",
+  "keywords": [
+    "central-banks",
+    "fomc",
+    "macro",
+    "speeches",
+    "monitoring"
+  ],
+  "extensions": {
+    "ai.langalpha": {
+      "skills": {
+        "central-bank-watch": {
+          "needs_own_data": true
+        }
+      }
+    }
+  }
+}

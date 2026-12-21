@@ -8,14 +8,19 @@ import { useNow } from '@/hooks/useNow';
 import type { PlanStatus } from './api';
 import { useAskInChat } from './components/askInChat';
 import { CalendarTab } from './components/CalendarTab';
+import { CentralBanksTab } from './components/CentralBanksTab';
 import { ForecastsTab } from './components/ForecastsTab';
 import { PlanCard } from './components/PlanCard';
 import { useDeskPlans } from './hooks';
 
 const STARTERS = ['gold', 'stock', 'fx'] as const;
-const TABS = ['open', 'closed', 'forecasts', 'calendar'] as const;
-type Tab = Extract<PlanStatus, 'open' | 'closed'> | 'forecasts' | 'calendar';
-const LEAD: Partial<Record<Tab, string>> = { forecasts: 'desk:forecasts.lead', calendar: 'desk:calendar.lead' };
+const TABS = ['open', 'closed', 'forecasts', 'calendar', 'banks'] as const;
+type Tab = Extract<PlanStatus, 'open' | 'closed'> | 'forecasts' | 'calendar' | 'banks';
+const LEAD: Partial<Record<Tab, string>> = {
+  forecasts: 'desk:forecasts.lead',
+  calendar: 'desk:calendar.lead',
+  banks: 'desk:banks.lead',
+};
 
 /** The reader's calendar day, `YYYY-MM-DD`, for "has this plan run out". */
 function localDay(now: number): string {
@@ -32,7 +37,7 @@ function localDay(now: number): string {
 export default function DeskPage() {
   const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>('open');
-  // The forecasts and calendar tabs read their own rows; the plans stay on the open list.
+  // The forecasts, calendar and banks tabs read their own rows; the plans stay on the open list.
   const plans = useDeskPlans(tab === 'closed' ? 'closed' : 'open');
   const today = localDay(useNow(60_000));
   const ask = useAskInChat();
@@ -86,6 +91,8 @@ export default function DeskPage() {
           <ForecastsTab today={today} />
         ) : tab === 'calendar' ? (
           <CalendarTab today={today} />
+        ) : tab === 'banks' ? (
+          <CentralBanksTab />
         ) : plans.isPending ? (
           <div role="status" className="flex items-center gap-2 text-sm">
             <Loader size={14} label={t('desk:loading')} />

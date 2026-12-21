@@ -21,6 +21,9 @@ const shell: ShellPart = {
     // A forecast was recorded or resolved by the agent, or a row deleted elsewhere.
     'desk.forecasts_changed': (_event, { queryClient }) =>
       queryClient.invalidateQueries({ queryKey: deskKeys.forecasts() }),
+    // The agent recorded what an official said, or a follow changed elsewhere.
+    'desk.officials_changed': (_event, { queryClient }) =>
+      queryClient.invalidateQueries({ queryKey: deskKeys.officials() }),
   },
 };
 

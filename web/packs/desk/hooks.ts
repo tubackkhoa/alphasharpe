@@ -6,7 +6,10 @@ import {
   fetchPrices,
   listEconomicEvents,
   listForecasts,
+  listOfficialItems,
+  listOfficials,
   listPlans,
+  setFollow,
   setPlanStatus,
   type DeskPrice,
   type PlanStatus,
@@ -81,5 +84,23 @@ export function useDeleteMap() {
   return useMutation({
     mutationFn: (mapId: string) => deleteMap(mapId),
     onSettled: () => queryClient.invalidateQueries({ queryKey: deskKeys.forecasts() }),
+  });
+}
+
+/** The central bank roster, marked with what the user follows. */
+export function useOfficials() {
+  return useQuery({ queryKey: deskKeys.officials(), queryFn: listOfficials, staleTime: 60_000 });
+}
+
+/** What the agent recorded for the followed officials, newest first. */
+export function useOfficialItems() {
+  return useQuery({ queryKey: deskKeys.officialItems(), queryFn: listOfficialItems, staleTime: 30_000 });
+}
+
+export function useSetFollow() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ key, follow }: { key: string; follow: boolean }) => setFollow(key, follow),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: deskKeys.officials() }),
   });
 }

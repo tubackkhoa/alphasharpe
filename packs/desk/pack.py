@@ -16,6 +16,13 @@ PACK = Pack(
     name="desk",
     agent=AGENT,
     server=ServerPart(
-        http=_http, tables=("desk_plans", "desk_forecasts", "desk_reasoning_maps")
+        http=_http,
+        tables=(
+            "desk_plans",
+            "desk_forecasts",
+            "desk_reasoning_maps",
+            "desk_official_follows",
+            "desk_official_items",
+        ),
     ),
 )
