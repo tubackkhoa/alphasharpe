@@ -1,0 +1,81 @@
+{
+  "tradingPermission": {
+    "desc": "Cách agent xử lý lệnh tại các công ty môi giới đã kết nối của bạn. Lệnh mô phỏng không bị ảnh hưởng. Những gì bạn nói với agent trong cuộc trò chuyện có thể thu hẹp phạm vi này, nhưng chỉ cài đặt này mới cho phép lệnh bỏ qua phê duyệt của bạn.",
+    "noTrading": "Không giao dịch",
+    "noTradingDesc": "Agent không tự khởi tạo giao dịch. Nếu bạn yêu cầu một lệnh cụ thể, nó vẫn chờ bạn phê duyệt.",
+    "approveEach": "Phê duyệt từng lệnh",
+    "approveEachDesc": "Mọi lệnh thật và chỉ thị xếp lệnh đều chờ bạn phê duyệt trước khi được gửi.",
+    "planFirst": "Giao dịch không cần phê duyệt, lập kế hoạch trước",
+    "planFirstDesc": "Agent thống nhất kế hoạch với bạn, rồi có thể đặt lệnh trong kế hoạch đó mà không cần chờ bạn phê duyệt từng lệnh. Hữu ích khi nó làm việc lúc bạn vắng mặt.",
+    "autonomous": "Toàn quyền tự chủ",
+    "autonomousDesc": "Agent giao dịch theo phán đoán của riêng nó hướng tới điều bạn đã yêu cầu. Nó có thể đặt những lệnh bạn không biết hoặc chưa phê duyệt.",
+    "defaultTag": "Mặc định",
+    "agreedOn": "Đã đồng ý vào {{date}}",
+    "saveFailed": "Không thể thay đổi quyền giao dịch của bạn",
+    "loadFailed": "Không thể tải quyền giao dịch của bạn.",
+    "agreement": {
+      "title": "Cho phép lệnh được gửi đi mà không cần bạn phê duyệt?",
+      "planFirst": "Lệnh thật và chỉ thị xếp lệnh tại các công ty môi giới đã kết nối sẽ không còn chờ bạn phê duyệt. Agent được yêu cầu thống nhất kế hoạch với bạn trước khi giao dịch, nhưng không có gì bắt buộc điều đó.",
+      "autonomous": "Agent có thể giao dịch theo phán đoán của riêng nó hướng tới điều bạn đã yêu cầu, cho đến khi bạn nói khác. Nó có thể đặt những lệnh bạn không biết hoặc chưa phê duyệt.",
+      "common": "Lệnh là thật và có thể thua lỗ. Agent có thể đọc sai dữ liệu, hiểu sai chỉ thị hoặc hành động dựa trên thông tin đã lỗi thời. Bạn chịu trách nhiệm về mọi lệnh được đặt qua tài khoản của mình, kể cả những lệnh bạn không thấy trước khi chúng được gửi đi. Bạn có thể quay lại phê duyệt từng lệnh bất cứ lúc nào trong Cài đặt, và mọi lệnh đều được ghi lại trên <orders>trang Lệnh</orders>.",
+      "checkbox": "Tôi hiểu rằng các lệnh do agent đặt là trách nhiệm của tôi.",
+      "agree": "Đồng ý và bật",
+      "changed": "Thỏa thuận này đã thay đổi kể từ khi trang được tải. Hãy tải lại để đọc phiên bản hiện tại.",
+      "reload": "Tải lại"
+    },
+    "title": "Quyền giao dịch"
+  },
+  "preferencesDesc": "Bạn cũng có thể yêu cầu agent thay đổi những điều này trong bất kỳ cuộc trò chuyện nào.",
+  "riskTolerance": "Mức chấp nhận rủi ro",
+  "investmentStyle": "Phong cách đầu tư",
+  "resetPreferences": "Đặt lại tùy chọn",
+  "resetConfirmMsg": "Thao tác này sẽ xóa mức chấp nhận rủi ro, phong cách đầu tư, cài đặt agent và bố cục bảng điều khiển của bạn. Model, cài đặt model và khóa API của bạn được giữ nguyên. Bạn có thể thiết lập lại mọi thứ bất cứ lúc nào trong Cài đặt hoặc qua agent. Bạn có chắc không?",
+  "resetting": "Đang đặt lại...",
+  "completeProfile": "Thiết lập hồ sơ đầu tư của bạn",
+  "completeProfileDesc": "Vài câu hỏi để nghiên cứu của agent phù hợp với cách bạn đầu tư.",
+  "failedToResetPreferences": "Không thể đặt lại tùy chọn",
+  "section": {
+    "preferences": "Hồ sơ đầu tư",
+    "trading": "Giao dịch"
+  },
+  "definition": {
+    "preferences": "Những gì bạn đã nói với agent về cách bạn đầu tư, để nghiên cứu của nó phù hợp với bạn.",
+    "trading": "Agent được phép đi xa đến đâu với lệnh tại các công ty môi giới của bạn."
+  },
+  "investingAnswers": "Câu trả lời của bạn",
+  "resetPreferencesDesc": "Xóa câu trả lời về đầu tư và cài đặt agent của bạn. Model và khóa API của bạn được giữ nguyên.",
+  "desktop": {
+    "menubarItems": "Trong thanh menu",
+    "menubarItemsDesc": "Hiển thị cạnh biểu tượng. Kéo để sắp xếp lại.",
+    "menubarItemsDescTooltip": "Hiển thị trong chú thích của biểu tượng khay. Kéo để sắp xếp lại.",
+    "menubarItemsDescMenu": "Hiển thị ở đầu menu khay. Kéo để sắp xếp lại.",
+    "itemPortfolio": "Danh mục đầu tư",
+    "addSymbol": "Thêm mã",
+    "addPortfolio": "Thêm danh mục đầu tư",
+    "addTile": "Thêm",
+    "itemsFull": "Tối đa {{count}}",
+    "removeItem": "Xóa {{name}}",
+    "menubarShow": "Hiển thị",
+    "menubarShowDesc": "Nội dung từng mục hiển thị.",
+    "menubarShowChange": "Thay đổi",
+    "menubarShowPrice": "Giá",
+    "menubarShowBoth": "Cả hai",
+    "menubarExtended": "Giờ mở rộng",
+    "menubarExtendedDesc": "Hiển thị biến động trước giờ mở cửa hoặc sau giờ đóng cửa khi có.",
+    "panelTiles": "Ô thị trường",
+    "panelTilesDesc": "Tối đa 4: bất kỳ chỉ số, ETF, crypto hoặc cổ phiếu nào.",
+    "panelWatchlist": "Danh sách theo dõi",
+    "panelWatchlistDesc": "Danh sách nào và bao nhiêu hàng.",
+    "watchlistWhich": "Danh sách theo dõi nào",
+    "watchlistDefault": "Mặc định",
+    "watchlistDefaultNamed": "{{name}} (mặc định)",
+    "watchlistRowsLabel": "Hàng",
+    "watchlistRows_one": "{{count}} hàng",
+    "watchlistRows_other": "{{count}} hàng",
+    "section": {
+      "market": "Thị trường",
+      "portfolio": "Danh mục đầu tư",
+      "watchlist": "Danh sách theo dõi"
+    }
+  }
+}

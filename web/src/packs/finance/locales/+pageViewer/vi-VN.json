@@ -1,0 +1,10 @@
+{
+  "comments": {
+    "modeTitleChart": "Bình luận trên biểu đồ (C)",
+    "modeHintChart": "Kéo qua các nến, nhấp vào một điểm hoặc nhấp vào hình agent đã vẽ",
+    "chartRegion": "{{from}} đến {{to}}",
+    "chartPoint": "{{price}} lúc {{time}}",
+    "chartElement": "{{layer}}: {{name}}",
+    "modeHintChartTouch": "Chạm vào một điểm hoặc hình agent đã vẽ"
+  }
+}

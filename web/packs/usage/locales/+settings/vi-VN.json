@@ -1,0 +1,37 @@
+{
+  "section": {
+    "usage": "Mức sử dụng"
+  },
+  "definition": {
+    "usage": "Chi phí các lượt của bạn, theo ngày, mô hình và không gian làm việc"
+  },
+  "usagePage": {
+    "range": "Khoảng thời gian",
+    "lastDays_one": "{{count}} ngày",
+    "lastDays_other": "{{count}} ngày",
+    "allTime": "Mọi lúc",
+    "spend": "Chi tiêu",
+    "estimate": "Ước tính theo giá niêm yết của từng mô hình. Hóa đơn của nhà cung cấp là căn cứ chính thức.",
+    "loading": "Đang tải mức sử dụng…",
+    "failed": "Không thể tải mức sử dụng. Hãy thử lại sau giây lát.",
+    "empty": "Chưa có lượt nào trong khoảng này.",
+    "cost": "Chi phí ước tính",
+    "ownKeys": "{{share}} trên khóa của riêng bạn",
+    "turns": "Lượt",
+    "input": "Token đầu vào",
+    "cached": "{{share}} từ bộ nhớ đệm",
+    "output": "Token đầu ra",
+    "dailyLabel": "Chi phí mỗi ngày",
+    "peak": "Ngày cao nhất {{value}}",
+    "turnCount_one": "{{count}} lượt",
+    "turnCount_other": "{{count}} lượt",
+    "byModel": "Theo mô hình",
+    "modelLine": "{{calls}} lệnh gọi · {{input}} vào · {{output}} ra",
+    "byWorkspace": "Theo không gian làm việc",
+    "unnamed": "Không có không gian làm việc",
+    "deleted": "Đã xóa",
+    "byService": "Công cụ và dịch vụ",
+    "callCount_one": "{{value}} lệnh gọi",
+    "callCount_other": "{{value}} lệnh gọi"
+  }
+}

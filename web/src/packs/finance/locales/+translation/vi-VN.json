@@ -1,0 +1,440 @@
+{
+  "sidebar": {
+    "dashboard": "Bảng điều khiển",
+    "marketView": "Chế độ thị trường",
+    "orders": "Lệnh"
+  },
+  "onboarding": {
+    "welcome": {
+      "edit": "Chỉnh sửa hồ sơ đầu tư",
+      "skip": "Bỏ qua",
+      "cancel": "Hủy",
+      "continue": "Tiếp tục",
+      "save": "Lưu",
+      "optional": "Tùy chọn",
+      "saveFailed": "Không thể lưu hồ sơ đầu tư của bạn. Hãy thử lại.",
+      "loadFailed": "Không thể tải hồ sơ đầu tư của bạn.",
+      "chat": {
+        "greeting": "Chào {{name}}.",
+        "greetingNoName": "Xin chào.",
+        "intro": "Tôi là Chief of Staff của {{brand}}. Tôi nghiên cứu thị trường cho bạn và biến ý tưởng thành kế hoạch giao dịch với điểm vào, điểm cắt lỗ và mục tiêu.",
+        "introNext": "Trước tiên, vài câu hỏi nhanh về cách bạn giao dịch.",
+        "editIntro": "Đây là hồ sơ đầu tư của bạn. Hãy thay đổi câu trả lời nào bạn muốn, rồi lưu.",
+        "lead": {
+          "brokerage": "Nếu muốn, hãy kết nối công ty môi giới để tôi làm việc dựa trên khoản nắm giữ thực tế của bạn. Việc này không bắt buộc: có thể bỏ qua và kết nối sau.",
+          "elsewhere": "Bạn dùng những công ty môi giới nào? Sau đó chọn cách bạn muốn thêm khoản nắm giữ.",
+          "experience": "Điều nào mô tả đúng nhất về bạn? Điều này giúp tôi giải thích mọi thứ ở mức phù hợp.",
+          "risk": "Bạn thoải mái với mức rủi ro nào? Điều này định hướng cách tôi cân bằng giữa lợi nhuận tiềm năng và thua lỗ.",
+          "markets": "Bạn đầu tư vào những thị trường nào? Tôi sẽ tập trung nghiên cứu ở đó.",
+          "style": "Bạn dựa vào đâu để ra quyết định? Tôi sẽ chủ yếu dùng loại phân tích đó.",
+          "agent": "Cuối cùng, mặc định tôi nên trả lời câu hỏi của bạn thế nào? Trả lời nhanh, kèm nghiên cứu khi cần, hay nghiên cứu đầy đủ mỗi lần?"
+        },
+        "composer": {
+          "waiting": "Bạn có thể nhắn tin cho tôi sau khi thiết lập xong",
+          "start": "Thêm câu hỏi hoặc ngữ cảnh để bắt đầu (không bắt buộc)"
+        },
+        "edit": "Đổi câu trả lời",
+        "summary": {
+          "connected": "Đã kết nối {{brokerage}}",
+          "screenshots_one": "{{count}} ảnh chụp màn hình",
+          "screenshots_other": "{{count}} ảnh chụp màn hình",
+          "search": "Tôi sẽ thêm chúng bằng tìm kiếm",
+          "skipped": "Đã bỏ qua"
+        }
+      },
+      "banner": {
+        "title": "Thiết lập hồ sơ đầu tư của bạn",
+        "desc": "Trả lời vài câu hỏi để nghiên cứu của agent phù hợp với cách bạn đầu tư.",
+        "start": "Thiết lập",
+        "resume": "Tiếp tục"
+      },
+      "brokerage": {
+        "none": "Chưa thể kết nối công ty môi giới nào ở đây.",
+        "failed": "Không thể kết nối {{brokerage}}. Hãy thử lại, hoặc tiếp tục mà không kết nối.",
+        "desktopOnly": "{{brokerages}} chỉ có thể kết nối từ ứng dụng máy tính. <download>Tải ứng dụng máy tính</download>",
+        "desktopOutdated": "Hãy cập nhật ứng dụng máy tính để kết nối công ty môi giới. <download>Tải phiên bản mới nhất</download>",
+        "permissionHelper": "Cách agent xử lý lệnh tại các công ty môi giới đã kết nối. Bạn có thể thay đổi điều này sau trong Cài đặt.",
+        "elsewhereTitle": "Không thấy công ty môi giới của bạn?",
+        "elsewhereBody": "Bạn vẫn có thể thêm khoản nắm giữ từ ảnh chụp màn hình hoặc bằng tìm kiếm.",
+        "elsewhereAction": "Tiếp tục mà không kết nối"
+      },
+      "elsewhere": {
+        "brokerages": {
+          "fidelity": "Fidelity",
+          "schwab": "Charles Schwab",
+          "vanguard": "Vanguard",
+          "etrade": "E*TRADE",
+          "robinhood": "Robinhood",
+          "ibkr": "Interactive Brokers",
+          "webull": "Webull",
+          "moomoo": "moomoo",
+          "futu": "Futu",
+          "tiger": "Tiger Brokers",
+          "longbridge": "Longbridge",
+          "tastytrade": "tastytrade",
+          "other": "Khác",
+          "none": "Chưa có tài khoản"
+        },
+        "otherLabel": "Tên công ty môi giới của bạn",
+        "otherPlaceholder": "Tên công ty môi giới",
+        "connectable": "Bạn có thể kết nối {{brokerages}} để agent đọc trực tiếp danh mục nắm giữ của bạn. <connect>Kết nối thay thế</connect>",
+        "holdingsTitle": "Thêm danh mục nắm giữ",
+        "methods": {
+          "screenshot": {
+            "title": "Tải ảnh chụp màn hình lên",
+            "desc": "Chụp lại vị thế và danh sách theo dõi trong ứng dụng môi giới của bạn. Agent sẽ hỏi bạn trước khi thêm bất cứ thứ gì."
+          },
+          "search": {
+            "title": "Tìm kiếm và thêm",
+            "desc": "Tìm từng mã nắm giữ theo tên hoặc mã."
+          }
+        }
+      },
+      "experience": {
+        "types": {
+          "individual": {
+            "title": "Nhà đầu tư cá nhân",
+            "desc": "Đầu tư hoặc giao dịch bằng tiền của chính tôi."
+          },
+          "professional": {
+            "title": "Chuyên gia tài chính",
+            "desc": "Chuyên viên phân tích, nhà giao dịch, quản lý danh mục đầu tư hoặc cố vấn."
+          },
+          "student": {
+            "title": "Sinh viên",
+            "desc": "Đang học cách thị trường vận hành."
+          }
+        },
+        "yearsTitle": "Bạn đã đầu tư hoặc giao dịch được bao lâu?",
+        "years": {
+          "under_1y": "Dưới 1 năm",
+          "1_3y": "1–3 năm",
+          "3_10y": "3–10 năm",
+          "over_10y": "Trên 10 năm"
+        },
+        "instrumentsTitle": "Bạn quan tâm đến những loại hình đầu tư nào?"
+      },
+      "risk": {
+        "levels": {
+          "conservative": {
+            "title": "Thận trọng",
+            "desc": "Bảo toàn vốn trước, hướng tới lợi nhuận vừa phải."
+          },
+          "moderate": {
+            "title": "Vừa phải",
+            "desc": "Chấp nhận một số biến động để theo đuổi tăng trưởng dài hạn."
+          },
+          "growth": {
+            "title": "Tăng trưởng",
+            "desc": "Chấp nhận biến động lớn hơn để theo đuổi lợi nhuận cao hơn."
+          },
+          "aggressive": {
+            "title": "Mạnh tay",
+            "desc": "Tập trung vị thế và chấp nhận mức sụt giảm sâu."
+          }
+        },
+        "horizonTitle": "Bạn thường nắm giữ một vị thế trong bao lâu?",
+        "horizons": {
+          "intraday": "Trong ngày",
+          "days": "Vài ngày đến vài tuần",
+          "months": "Vài tháng",
+          "years": "Vài năm"
+        }
+      },
+      "instruments": {
+        "stock": "Cổ phiếu",
+        "etf": "ETF",
+        "index": "Chỉ số",
+        "option": "Tùy chọn",
+        "future": "Hợp đồng tương lai",
+        "bond": "Trái phiếu",
+        "fund": "Quỹ tương hỗ",
+        "forex": "Ngoại hối",
+        "crypto": "Tiền mã hóa",
+        "commodity": "Hàng hóa"
+      },
+      "markets": {
+        "names": {
+          "us": "Hoa Kỳ",
+          "hk": "Hồng Kông",
+          "cn": "Cổ phiếu A Trung Quốc",
+          "jp": "Nhật Bản",
+          "eu": "Châu Âu"
+        },
+        "helpTitle": "Bạn muốn được hỗ trợ điều gì?",
+        "help": {
+          "ideas": "Tìm ý tưởng đầu tư",
+          "research": "Nghiên cứu công ty",
+          "portfolio": "Theo dõi danh mục đầu tư",
+          "news": "Cập nhật thị trường",
+          "trading": "Lên kế hoạch giao dịch",
+          "learning": "Học những kiến thức cơ bản"
+        }
+      },
+      "style": {
+        "approaches": {
+          "fundamental": "Phân tích cơ bản",
+          "macro": "Xu hướng vĩ mô",
+          "quantitative": "Tín hiệu hệ thống và định lượng",
+          "technical": "Phân tích kỹ thuật",
+          "event_driven": "Báo cáo lợi nhuận và sự kiện"
+        },
+        "stylesTitle": "Phong cách đầu tư nào phù hợp với bạn?",
+        "styles": {
+          "growth": "Tăng trưởng",
+          "value": "Giá trị",
+          "income": "Cổ tức và thu nhập",
+          "trading": "Giao dịch chủ động",
+          "index": "Thụ động và chỉ số"
+        },
+        "sectorsTitle": "Bạn theo dõi những ngành nào?",
+        "sectors": {
+          "technology": "Công nghệ",
+          "semiconductors": "Bán dẫn",
+          "healthcare": "Y tế",
+          "financials": "Tài chính",
+          "energy": "Năng lượng",
+          "consumer": "Tiêu dùng",
+          "industrials": "Công nghiệp",
+          "real_estate": "Bất động sản",
+          "utilities": "Tiện ích",
+          "materials": "Nguyên vật liệu"
+        }
+      },
+      "start": {
+        "submit": "Khởi động",
+        "waiting": "Đang tải {{brokerage}}…",
+        "failed": "Không thể mở cuộc trò chuyện. Hãy thử lại."
+      },
+      "holdings": {
+        "ticker": "Mã",
+        "quantity": "Số lượng",
+        "currency": "Tiền tệ",
+        "currencyPlaceholder": "vd. BRL",
+        "remove": "Xóa {{symbol}}",
+        "failed": "Không thể thêm {{symbol}}.",
+        "search": "Tìm theo tên hoặc mã",
+        "noResults": "Không có kết quả cho “{{query}}”",
+        "toHoldings": "Thêm vào danh mục nắm giữ",
+        "toWatchlist": "Thêm vào danh sách theo dõi",
+        "holdingsTitle": "Danh mục nắm giữ",
+        "watchlistTitle": "Danh sách theo dõi",
+        "watchlistRemove": "Xóa {{symbol}} khỏi danh sách theo dõi",
+        "watchlistFailed": "Không thể thêm {{symbol}} vào danh sách theo dõi."
+      },
+      "shots": {
+        "prompt": "Thêm ảnh chụp màn hình vị thế hoặc danh sách theo dõi của bạn",
+        "hint": "Kéo thả, dán hoặc chọn tối đa {{max}} ảnh",
+        "add": "Thêm ảnh chụp màn hình",
+        "remove": "Xóa {{name}}",
+        "tooMany": "Tối đa {{max}} ảnh chụp màn hình; các ảnh còn lại đã bị bỏ qua.",
+        "notImage": "{{name}} không phải là ảnh PNG, JPEG, WebP hoặc GIF.",
+        "unreadable": "Không thể đọc {{name}}.",
+        "uploadFailed": "Không thể tải lên {{name}}. Hãy thử thêm lại."
+      },
+      "agent": {
+        "deliverableTitle": "Câu trả lời thường nên có dạng nào?",
+        "deliverable": {
+          "text": {
+            "title": "Văn bản trong chat",
+            "desc": "Câu trả lời dạng văn bản, kèm bảng khi cần."
+          },
+          "markdown": {
+            "title": "Tóm tắt kèm tệp",
+            "desc": "Toàn bộ kết quả trong tệp Markdown, kèm các điểm nổi bật trong câu trả lời."
+          },
+          "visual": {
+            "title": "Biểu đồ và báo cáo",
+            "desc": "Biểu đồ tương tác trong chat để xem nhanh, hoặc báo cáo HTML có định dạng cho nghiên cứu dài. Mất nhiều thời gian hơn và dùng nhiều credit hơn."
+          }
+        },
+        "proactivityTitle": "Khi nào tôi nên liên hệ với bạn?"
+      }
+    },
+    "kickoff": {
+      "threadTitle": "Bắt đầu"
+    },
+    "gettingStarted": {
+      "tasks": {
+        "dashboard": {
+          "title": "Khám phá bảng điều khiển",
+          "desc": "Danh sách theo dõi, danh mục đầu tư và tin tức trên một trang trực tiếp."
+        },
+        "market": {
+          "title": "Xem thị trường trực tiếp",
+          "desc": "Biểu đồ trực tuyến cho mọi mã."
+        },
+        "profile": {
+          "title": "Thiết lập hồ sơ đầu tư của bạn",
+          "desc": "Rủi ro, thị trường, phong cách và cách agent làm việc với bạn."
+        }
+      }
+    },
+    "announce": {
+      "dashCustom": {
+        "modalTitle": "Bảng điều khiển tùy chỉnh",
+        "modalBody": "Nhấp vào biểu tượng bút chì trên bảng điều khiển để sắp xếp lại, thay đổi kích thước và thêm tiện ích, sau đó đính kèm bất kỳ tiện ích nào vào chat."
+      }
+    }
+  },
+  "organization": {
+    "trading": {
+      "off": "{{who}} không cho phép giao dịch. Agent không thể đặt hoặc thay đổi lệnh trực tiếp cho tài khoản này."
+    }
+  },
+  "share": {
+    "signInForChart": "Đăng nhập để mở biểu đồ trực tiếp."
+  },
+  "chat": {
+    "chartLayerCard": {
+      "name": "Các lớp {{symbol}} {{interval}}",
+      "showMore": "Xem thêm",
+      "showLess": "Thu gọn",
+      "open": "Mở biểu đồ",
+      "openAria": "{{name}}. Mở biểu đồ với các lớp này.",
+      "openAriaPricesOnly": "{{name}}. Mở biểu đồ.",
+      "chipJumpTitle": "Chuyển biểu đồ sang {{symbol}} · {{timeframe}} để hiển thị các lớp này",
+      "chipShownTitle": "Hiển thị trên biểu đồ",
+      "chipViewCount_one": "Xem {{count}} lớp trên biểu đồ",
+      "chipViewCount_other": "Xem {{count}} lớp trên biểu đồ",
+      "chipShownCount_one": "{{count}} lớp trên biểu đồ",
+      "chipShownCount_other": "{{count}} lớp trên biểu đồ"
+    },
+    "marketWatch": {
+      "chipAction": "Mở theo dõi thị trường trực tiếp",
+      "chipTitle": "Giá trực tiếp cho các mã agent đang theo dõi",
+      "chipTitleUpdated": "Giá trực tiếp cho các mã đang theo dõi — cập nhật {{time}}",
+      "live": "Trực tiếp",
+      "panelEmpty": "Không có mã nào đang được theo dõi.",
+      "panelTitle": "Theo dõi thị trường",
+      "panelUpdated": "Đã cập nhật {{time}}",
+      "panelWaiting": "Giá trực tiếp xuất hiện ở đây trong khi agent làm việc.",
+      "pctFromClose": "{{move}} so với giá đóng cửa trước đó",
+      "pctFromPrice": "{{move}} so với {{price}}",
+      "pctFromSet": "{{move}} so với lúc được đặt",
+      "watching": "Đang theo dõi {{symbols}}"
+    },
+    "marketAlert": {
+      "crossedAbove": "{{symbol}} vượt lên trên {{level}}",
+      "crossedBelow": "{{symbol}} giảm xuống dưới {{level}}",
+      "movedFromClose": "{{symbol}} biến động {{move}} so với giá đóng cửa trước đó",
+      "movedFromSet": "{{symbol}} biến động {{move}} kể từ khi đặt mục tiêu",
+      "pricedAt": "{{price}} lúc {{time}}",
+      "at": "lúc {{time}}",
+      "expiring": "Mục tiêu {{condition}} của {{symbol}} hết hạn lúc {{time}}",
+      "expiringSoon": "Mục tiêu {{condition}} của {{symbol}} sắp hết hạn",
+      "woke": "Cảnh báo giá đã đánh thức agent: {{alert}}",
+      "wokeGeneric": "Cảnh báo giá đã đánh thức agent",
+      "generic": "Cảnh báo giá"
+    },
+    "wakeups": {
+      "away": "còn cách {{away}}",
+      "distance": "giao dịch gần nhất {{price}} · còn {{away}}",
+      "distanceReached": "giao dịch gần nhất {{price}} · đang ở mức",
+      "distanceToTarget": "kích hoạt tại {{target}} · giao dịch gần nhất {{price}} · còn {{away}}",
+      "labelOrder": "Lệnh khớp hoặc kết thúc · {{order}}",
+      "orderCancelled": "{{order}} đã hủy",
+      "orderConfirmed": "{{order}} đã được xác nhận tại sàn",
+      "orderExpired": "{{order}} đã hết hạn",
+      "orderFailed": "{{order}} thất bại",
+      "orderFilled": "{{order}} khớp tại {{price}}",
+      "orderHandedOff": "{{order}} đã rời danh sách chỉ dẫn của sàn",
+      "orderPartial": "{{order}}: đã khớp {{filled}} trên {{qty}}",
+      "orderPartialCancelled": "{{order}}: đã khớp {{filled}} trên {{qty}}, sau đó bị hủy",
+      "orderPartialExpired": "{{order}}: đã khớp {{filled}} trên {{qty}}, sau đó hết hạn",
+      "orderRejected": "{{order}} bị từ chối",
+      "wokeOrder": "Cập nhật lệnh đã đánh thức agent: {{label}}"
+    }
+  },
+  "palette": {
+    "group": {
+      "tickers": "Mã",
+      "ticker": "Mã",
+      "threadsOn": "Các cuộc trò chuyện của bạn về {{symbol}}"
+    },
+    "kind": {
+      "chart": "Biểu đồ"
+    },
+    "do": {
+      "openChart": "Mở biểu đồ",
+      "newThreadAbout": "Cuộc trò chuyện mới về {{symbol}}",
+      "copySymbol": "Sao chép mã",
+      "threadsMentioning": "Các cuộc trò chuyện nhắc đến {{symbol}}"
+    },
+    "narrowPlaceholder": "Thu hẹp các cuộc trò chuyện của bạn về {{symbol}}",
+    "preview": {
+      "today": "Hôm nay"
+    },
+    "scope": {
+      "tickersHint": "Nhập mã hoặc tên công ty.",
+      "kinds": {
+        "tickers": "Mã"
+      },
+      "placeholders": {
+        "tickers": "Tìm mã theo mã hoặc công ty"
+      }
+    },
+    "prefixes": {
+      "tickers": "mã"
+    }
+  },
+  "menubar": {
+    "market": {
+      "title": "Thị trường",
+      "open": "Thị trường mở",
+      "pre": "Trước giờ mở cửa",
+      "after": "Sau giờ đóng cửa",
+      "closed": "Thị trường đóng",
+      "unknown": "Thị trường",
+      "closesIn": "Đóng cửa sau {{time}}",
+      "opensIn": "Mở cửa sau {{time}}",
+      "endsIn": "Kết thúc sau {{time}}"
+    },
+    "duration": {
+      "hoursMinutes": "{{h}}h {{m}}m",
+      "minutes": "{{m}}m"
+    },
+    "portfolio": {
+      "title": "Danh mục đầu tư · hôm nay",
+      "showValues": "Hiện giá trị",
+      "hideValues": "Ẩn giá trị",
+      "weight": "{{pct}}%",
+      "manualNote": "Từ các khoản nắm giữ bạn đã nhập",
+      "otherCurrencies": "Không bao gồm {{list}}",
+      "empty": "Chưa có khoản nắm giữ.",
+      "add": "Thêm khoản nắm giữ trong {{brand}}"
+    },
+    "watchlist": {
+      "title": "Danh sách theo dõi",
+      "count": "{{shown}} trên {{total}}",
+      "empty": "Danh sách theo dõi của bạn trống.",
+      "add": "Thêm mã trong {{brand}}"
+    },
+    "tray": {
+      "portfolio": "Danh mục"
+    },
+    "feed": {
+      "offline": "Ngoại tuyến",
+      "overdue": "Không cập nhật",
+      "updated": "Đã cập nhật {{time}}",
+      "more": "+{{count}} khác"
+    }
+  },
+  "appBridge": {
+    "scope": {
+      "quotes": "giá thị trường",
+      "watchlists": "danh sách theo dõi",
+      "news": "tin tức",
+      "brief": "bản tin hằng ngày",
+      "earnings": "lịch báo cáo lợi nhuận",
+      "portfolio": "danh mục đầu tư"
+    }
+  },
+  "report": {
+    "thumbs": {
+      "categories": {
+        "wrongTicker": "Sai mã hoặc công ty"
+      }
+    }
+  }
+}

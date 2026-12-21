@@ -1,0 +1,127 @@
+{
+  "addSecret": "Thêm khóa",
+  "valuePlaceholder": "Dán khóa",
+  "editValuePlaceholder": "Để trống để giữ khóa này",
+  "descriptionPlaceholder": "Mô tả (tùy chọn)",
+  "edit": "Sửa",
+  "delete": "Xóa",
+  "deleting": "Đang xóa…",
+  "hideValue": "Ẩn giá trị",
+  "revealValue": "Hiện giá trị",
+  "nameInvalid": "Dùng chữ cái, chữ số và dấu gạch dưới, bắt đầu bằng chữ cái hoặc dấu gạch dưới.",
+  "recommended": "Các khóa mà trình kết nối của bạn yêu cầu",
+  "setUp": "Thiết lập",
+  "settingUp": "Đang thiết lập",
+  "docs": "Tài liệu",
+  "atCapHint": "Kho bí mật đã chứa {{max}}/{{max}}. Hãy xóa khóa bạn không còn dùng.",
+  "valueHintInvalid": "Không khớp định dạng thông thường của {{label}}.",
+  "valueHintDocs": "Hãy kiểm tra với tài liệu ở trên, hoặc vẫn lưu.",
+  "valueHintStillSave": "Bạn vẫn có thể lưu.",
+  "usage": {
+    "title": "Đang đọc khóa",
+    "lead": "Mã trong bất kỳ không gian làm việc nào đều đọc khóa theo tên."
+  },
+  "security": {
+    "title": "Bảo mật",
+    "encrypted": "Các khóa được mã hóa lúc lưu trữ bằng AES (pgcrypto) và không bao giờ được lưu dưới dạng văn bản thường.",
+    "agent": "Agent không thể đọc trực tiếp giá trị của khóa; nó chỉ có thể gọi <code>{{call}}</code> bên trong mã chạy trong sandbox.",
+    "leakScan": "Mọi thứ công cụ của Agent trả về đều được quét tìm rò rỉ, và giá trị khóa tìm thấy ở đó sẽ bị che trước khi tới model.",
+    "store": "Kiểm tra mã chặn truy cập tệp trực tiếp tới các khóa đã lưu; chỉ API <code>{{module}}</code> được phép."
+  },
+  "fields": {
+    "name": "Tên",
+    "value": "Giá trị",
+    "newValue": "Giá trị mới",
+    "description": "Mô tả"
+  },
+  "atCapSetUp": "Xóa một khóa đã lưu để thiết lập một trong số này.",
+  "savedAs": "Sẽ lưu dưới tên",
+  "nameTaken": "đã được lưu.",
+  "editInstead": "Sửa {{name}} thay vào đó",
+  "readers": {
+    "none": "Không có trình kết nối nào đọc nó",
+    "one": "Được dùng bởi <connector>{{connector}}</connector>",
+    "many_one": "Được {{count}} trình kết nối dùng",
+    "many_other": "Được {{count}} trình kết nối dùng"
+  },
+  "deleteConfirm": {
+    "many_one": "Xóa <code>{{name}}</code>? {{count}} trình kết nối sẽ ngừng hoạt động cho đến khi thêm khóa.",
+    "many_other": "Xóa <code>{{name}}</code>? {{count}} trình kết nối sẽ ngừng hoạt động cho đến khi thêm khóa.",
+    "one": "Xóa <code>{{name}}</code>? {{connector}} sẽ ngừng hoạt động cho đến khi thêm khóa.",
+    "none": "Xóa <code>{{name}}</code>? Không có trình kết nối nào đọc khóa này, nhưng mã trong không gian làm việc yêu cầu nó sẽ không nhận được gì.",
+    "unknown": "Xóa <code>{{name}}</code>? Bất cứ thành phần nào đọc nó sẽ ngừng hoạt động cho đến khi thêm khóa."
+  },
+  "reach": {
+    "workspaces": "Mã trong mọi không gian làm việc sẽ nhận giá trị mới ở tin nhắn tiếp theo.",
+    "oneConnector": "{{connector}} và mã trong mọi không gian làm việc sẽ nhận giá trị mới ở tin nhắn tiếp theo.",
+    "connectors_one": "Trình kết nối {{count}} đọc nó và mã trong mọi không gian làm việc sẽ nhận giá trị mới ở tin nhắn tiếp theo.",
+    "connectors_other": "{{count}} trình kết nối đọc nó và mã trong mọi không gian làm việc sẽ nhận giá trị mới ở tin nhắn tiếp theo."
+  },
+  "cap": {
+    "unread_one": "{{count}} khóa không được trình kết nối nào đọc.",
+    "unread_other": "{{count}} khóa không được trình kết nối nào đọc.",
+    "showUnread_one": "Hiện",
+    "showUnread_other": "Hiện"
+  },
+  "filter": {
+    "placeholder": "Lọc khóa",
+    "unread": "Không được trình kết nối đọc",
+    "empty": "Không có khóa nào khớp với \"{{query}}\".",
+    "emptyUnread": "Mọi khóa đều được một trình kết nối đọc.",
+    "clear": "Xóa bộ lọc"
+  },
+  "errors": {
+    "notSaved": "Chưa lưu: {{reason}}",
+    "notSavedRetry": "Chưa lưu. Hãy thử lại.",
+    "notDeleted": "Chưa xóa: {{reason}}",
+    "notDeletedRetry": "Chưa xóa. Hãy thử lại.",
+    "notRevealed": "Không thể hiện giá trị: {{reason}}",
+    "notRevealedRetry": "Không thể hiện giá trị. Hãy thử lại."
+  },
+  "deletedElsewhere": "Khóa này đã bị xóa ở nơi khác. Lưu sẽ thêm lại.",
+  "notStored": "Không có khóa nào tên <name>{{name}}</name> được lưu. Lưu sẽ thêm nó.",
+  "import": {
+    "button": "Nhập .env",
+    "title": "Nhập tệp .env",
+    "lead": "Chọn tệp hoặc dán nội dung. Bạn chọn khóa nào để lưu trước khi bất cứ thứ gì được ghi.",
+    "chooseFile": "Chọn tệp…",
+    "pasteLabel": "Hoặc dán nội dung",
+    "pastePlaceholder": "API_KEY=…",
+    "continue": "Tiếp tục",
+    "back": "Quay lại",
+    "previewTitle_one": "Nhập {{count}} khóa?",
+    "previewTitle_other": "Nhập {{count}} khóa?",
+    "fromFile": "Từ “{{file}}”. Giá trị không được hiển thị.",
+    "fromPaste": "Từ nội dung đã dán. Giá trị không được hiển thị.",
+    "submit_one": "Nhập {{count}} khóa",
+    "submit_other": "Nhập {{count}} khóa",
+    "replaces": "Thay thế giá trị đã lưu",
+    "new": "Mới",
+    "notImported": "Chưa nhập: {{list}}",
+    "skippedItem": "{{name}} ({{reason}})",
+    "reason": {
+      "invalidName": "tên không hợp lệ",
+      "noValue": "không có giá trị",
+      "tooLong": "giá trị quá dài",
+      "nullByte": "chứa byte null",
+      "notInFile": "không có trong tệp",
+      "unparsed": "không đọc được",
+      "reservedName": "tên dành riêng",
+      "alreadySaved": "đã được lưu"
+    },
+    "line": "dòng {{line}}",
+    "more": "{{count}} mục khác",
+    "noRoom_one": "Kho bí mật chỉ còn chỗ cho {{count}} khóa mới. Bỏ chọn một số để tiếp tục.",
+    "noRoom_other": "Kho bí mật chỉ còn chỗ cho {{count}} khóa mới. Bỏ chọn một số để tiếp tục.",
+    "noRoomAtAll": "Kho bí mật đã đầy, nên chỉ có thể thay thế các khóa đã lưu. Bỏ chọn các khóa mới để tiếp tục.",
+    "tooLarge": "Tệp này lớn hơn 256 KB, mức tối đa cho một lần nhập.",
+    "nothingFound": "Không tìm thấy khóa nào trong tệp này.",
+    "invalid": "Không thể đọc tệp này như tệp .env. Hãy kiểm tra rằng đó là văn bản và dưới 256 KB.",
+    "failed": "Chưa nhập: {{reason}}",
+    "failedRetry": "Chưa nhập. Hãy thử lại.",
+    "done_one": "Đã nhập {{count}} khóa",
+    "done_other": "Đã nhập {{count}} khóa",
+    "takenMeanwhile_one": "{{names}} vừa được lưu ở nơi khác. Nhập bây giờ sẽ thay thế nó.",
+    "takenMeanwhile_other": "{{names}} vừa được lưu ở nơi khác. Nhập bây giờ sẽ thay thế chúng."
+  }
+}

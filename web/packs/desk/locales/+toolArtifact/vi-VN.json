@@ -1,0 +1,15 @@
+{
+  "tool": {
+    "trackPlan": "Đưa kế hoạch lên Desk",
+    "recallEventMemory": "Nhớ lại bài học từ các sự kiện trước",
+    "recordForecast": "Ghi lại dự báo",
+    "recordOutcome": "Chấm điểm dự báo và lưu bài học"
+  },
+  "inProgress": {
+    "trackingPlan": "đang đưa kế hoạch {{instrument}} lên Desk...",
+    "trackingAPlan": "đang đưa kế hoạch lên Desk...",
+    "recallingEventMemory": "đang nhớ lại bài học từ các sự kiện trước...",
+    "recordingForecast": "đang ghi lại dự báo...",
+    "recordingOutcome": "đang chấm điểm dự báo..."
+  }
+}

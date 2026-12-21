@@ -5,7 +5,7 @@ import { join, relative, resolve } from 'node:path';
 import { packFolders, REPO_PACK_ROOTS } from '../../../scripts/vite-plugins/packRoots';
 import enUSMain from '../en-US.json';
 import i18n from '@/i18n';
-import { enUS, lookup, zhCN } from '@/test/catalogs';
+import { enUS, lookup, viVN, zhCN } from '@/test/catalogs';
 
 const REPO_ROOT = resolve(__dirname, '..', '..', '..');
 // Sweep the whole source tree: any statically-written locale key anywhere in
@@ -215,7 +215,7 @@ describe('locale interpolation (src-wide)', () => {
   it('every {{variable}} in a key is passed where the key is used', () => {
     const offenders: string[] = [];
     for (const site of sites) {
-      for (const [name, catalog] of [['en-US', enUS], ['zh-CN', zhCN]] as const) {
+      for (const [name, catalog] of [['en-US', enUS], ['zh-CN', zhCN], ['vi-VN', viVN]] as const) {
         const missing = new Set<string>();
         for (const text of stringVariants(catalog, site.key)) {
           VAR.lastIndex = 0;
@@ -278,6 +278,25 @@ describe('locale key parity (src-wide)', () => {
     }
   });
 
+  it('every referenced key resolves in vi-VN.json', () => {
+    const missing: string[] = [];
+    for (const key of keys) {
+      if (!resolveAnyVariant(viVN, key)) missing.push(key);
+    }
+    if (missing.length > 0) {
+      throw new Error(`Missing vi-VN keys (${missing.length}):\n${missing.map((k) => '  - ' + k).join('\n')}`);
+    }
+  });
+
+  it('vi-VN entries are non-empty strings', () => {
+    const offenders: string[] = [];
+    for (const key of keys) {
+      const value = lookup(viVN, key);
+      if (typeof value === 'string' && value.length === 0) offenders.push(key);
+    }
+    expect(offenders).toEqual([]);
+  });
+
   it('zh-CN entries are non-empty strings', () => {
     // Keys that haven't been translated yet are flagged with the
     // `__pending: <english>` prefix (string, not object) — translators can
@@ -298,7 +317,8 @@ describe('locale key parity (src-wide)', () => {
 // anything zh-CN.json cannot resolve, including keys built at runtime that
 // the sweep above cannot see. So every en-US key has to resolve in zh-CN the
 // way i18next resolves it there. zh has one plural form, `other`, so a plural
-// family is covered by its `_other` variant or by the bare key.
+// family is covered by its `_other` variant or by the bare key. vi-VN is held
+// to the same, and Vietnamese too has only `other`.
 
 function leaves(obj: unknown, prefix = ''): string[] {
   if (!obj || typeof obj !== 'object') return [prefix];
@@ -316,11 +336,14 @@ function unresolvedInZh(en: unknown, zh: unknown): string[] {
   });
 }
 
-describe('zh-CN covers the whole en-US catalog', () => {
-  it('every en-US key resolves in zh-CN', () => {
-    const missing = unresolvedInZh(enUS, zhCN);
+describe('zh-CN and vi-VN cover the whole en-US catalog', () => {
+  it.each([
+    ['zh-CN', zhCN],
+    ['vi-VN', viVN],
+  ] as const)('every en-US key resolves in %s', (name, catalog) => {
+    const missing = unresolvedInZh(enUS, catalog);
     if (missing.length > 0) {
-      throw new Error(`en-US keys zh-CN cannot resolve (${missing.length}):\n${missing.map((k) => '  - ' + k).join('\n')}`);
+      throw new Error(`en-US keys ${name} cannot resolve (${missing.length}):\n${missing.map((k) => '  - ' + k).join('\n')}`);
     }
   });
 });
@@ -342,7 +365,7 @@ function catalogFolders(): string[] {
 /** A folder as the cases name it: under src/ without that prefix, otherwise from web/. */
 const shownFolder = (dir: string) => relative(dir.startsWith(`${SRC_DIR}/`) || dir === SRC_DIR ? SRC_DIR : REPO_ROOT, dir);
 
-describe('zh-CN covers en-US in every catalog file', () => {
+describe('zh-CN and vi-VN cover en-US in every catalog file', () => {
   const folders = catalogFolders();
   const read = (file: string): unknown => JSON.parse(readFileSync(file, 'utf8'));
 
@@ -355,8 +378,10 @@ describe('zh-CN covers en-US in every catalog file', () => {
   });
 
   it.each(folders.map((dir) => [shownFolder(dir), dir]))('%s', (_, dir) => {
-    expect(existsSync(join(dir, 'zh-CN.json'))).toBe(true);
-    expect(unresolvedInZh(read(join(dir, 'en-US.json')), read(join(dir, 'zh-CN.json')))).toEqual([]);
+    for (const lng of ['zh-CN', 'vi-VN']) {
+      expect(existsSync(join(dir, `${lng}.json`)), `${lng}.json`).toBe(true);
+      expect(unresolvedInZh(read(join(dir, 'en-US.json')), read(join(dir, `${lng}.json`))), lng).toEqual([]);
+    }
   });
 });
 
@@ -369,7 +394,7 @@ describe('zh-CN covers en-US in every catalog file', () => {
 describe('Trans slots', () => {
   it('no catalog value has an empty paired tag', () => {
     const EMPTY_PAIR = /<(\w+)><\/\1>/;
-    const offenders = ([['en-US', enUS], ['zh-CN', zhCN]] as const).flatMap(([name, catalog]) =>
+    const offenders = ([['en-US', enUS], ['zh-CN', zhCN], ['vi-VN', viVN]] as const).flatMap(([name, catalog]) =>
       leaves(catalog)
         .filter((key) => EMPTY_PAIR.test(String(lookup(catalog, key))))
         .map((key) => `${name}: ${key}`),
@@ -395,5 +420,16 @@ describe('zh-CN house rules', () => {
 
   it('never translates Agent or Chief of Staff', () => {
     expect(values.filter(([, v]) => /智能体|幕僚长/.test(v)).map(([k]) => k)).toEqual([]);
+  });
+});
+
+// ── vi-VN house rules ─────────────────────────────────────
+//
+// "Chief of Staff" is a product name, left in English as zh-CN leaves it.
+describe('vi-VN house rules', () => {
+  const values = leaves(viVN).map((key) => [key, String(lookup(viVN, key))] as const);
+
+  it('never translates Chief of Staff', () => {
+    expect(values.filter(([, v]) => /Chánh văn phòng|Trưởng ban|Tham mưu trưởng/i.test(v)).map(([k]) => k)).toEqual([]);
   });
 });

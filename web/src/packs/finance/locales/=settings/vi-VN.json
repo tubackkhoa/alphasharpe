@@ -1,0 +1,8 @@
+{
+  "desktop": {
+    "menubarIconDesc": "Thị trường, danh mục đầu tư của bạn và hoạt động của agent, chỉ cách một cú nhấp.",
+    "notifyWakeup": "Đánh thức và cảnh báo giá",
+    "notifyWakeupDesc": "Khi agent tự kiểm tra lại, hoặc khi cảnh báo giá được kích hoạt.",
+    "notifyStartedDesc": "Một thông báo im lặng khi cảnh báo giá hoặc tự động hóa bắt đầu, được thay bằng kết quả của nó. Đánh thức chỉ báo cho bạn khi nó tìm thấy điều gì đó."
+  }
+}

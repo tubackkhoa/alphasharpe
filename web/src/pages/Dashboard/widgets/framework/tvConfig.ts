@@ -87,6 +87,7 @@ const TV_LOCALE_MAP: Record<string, string> = {
   'en-GB': 'en',
   'zh-CN': 'zh_CN',
   'zh-TW': 'zh_TW',
+  'vi-VN': 'vi',
   'ja-JP': 'ja',
   'ko-KR': 'ko',
   'es-ES': 'es',

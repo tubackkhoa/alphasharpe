@@ -1,5 +1,6 @@
 import enUSMain from '@/locales/en-US.json';
 import zhCNMain from '@/locales/zh-CN.json';
+import viVNMain from '@/locales/vi-VN.json';
 import packNamespaces from 'virtual:packs/locales';
 
 /*
@@ -14,17 +15,21 @@ import packNamespaces from 'virtual:packs/locales';
 
 type Catalog = Record<string, unknown>;
 
-export const resources: Record<'en-US' | 'zh-CN', Record<string, Catalog>> = {
+type Lng = 'en-US' | 'zh-CN' | 'vi-VN';
+const LNGS: readonly Lng[] = ['en-US', 'zh-CN', 'vi-VN'];
+
+export const resources: Record<Lng, Record<string, Catalog>> = {
   'en-US': { translation: enUSMain },
   'zh-CN': { translation: zhCNMain },
+  'vi-VN': { translation: viVNMain },
 };
 const namespaceFiles = import.meta.glob<Catalog>('../locales/*/*.json', { eager: true, import: 'default' });
 for (const [file, catalog] of Object.entries(namespaceFiles)) {
   const [, ns, lng] = /\/locales\/([^/]+)\/([^/]+)\.json$/.exec(file) ?? [];
-  if (lng === 'en-US' || lng === 'zh-CN') resources[lng][ns] = catalog;
+  if ((LNGS as readonly string[]).includes(lng)) resources[lng as Lng][ns] = catalog;
 }
 for (const [ns, files] of Object.entries(packNamespaces)) {
-  for (const lng of ['en-US', 'zh-CN'] as const) {
+  for (const lng of LNGS) {
     const load = files[lng];
     if (load) resources[lng][ns] = (await load()).default as Catalog;
   }
@@ -33,6 +38,7 @@ for (const [ns, files] of Object.entries(packNamespaces)) {
 const merged = ({ translation, ...namespaces }: Record<string, Catalog>): Catalog => ({ ...translation, ...namespaces });
 export const enUS = merged(resources['en-US']);
 export const zhCN = merged(resources['zh-CN']);
+export const viVN = merged(resources['vi-VN']);
 
 /** The value at a key, `ns:path` or a bare `path`, or undefined. */
 export function lookup(catalog: unknown, key: string): unknown {

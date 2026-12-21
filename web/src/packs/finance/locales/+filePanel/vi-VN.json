@@ -1,0 +1,5 @@
+{
+  "addChartToContext": "Thêm biểu đồ vào ngữ cảnh",
+  "openInMarketView": "Mở trong MarketView",
+  "chartContextHint": "Người dùng đang xem biểu đồ trực tiếp {{symbol}} (nến {{timeframe}}) trong bảng không gian làm việc."
+}

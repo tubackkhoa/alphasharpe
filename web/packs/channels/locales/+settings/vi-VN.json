@@ -1,0 +1,31 @@
+{
+  "section": {
+    "channels": "Ứng dụng trò chuyện"
+  },
+  "definition": {
+    "channels": "Trò chuyện với agent từ Telegram hoặc WhatsApp và nhận kết quả tự động hóa tại đó"
+  },
+  "channelsPage": {
+    "loading": "Đang tải ứng dụng trò chuyện…",
+    "loadFailed": "Không thể tải ứng dụng trò chuyện. Hãy thử lại sau giây lát.",
+    "none": "Máy chủ này không chạy ứng dụng trò chuyện nào.",
+    "failed": "Không thành công. Hãy thử lại sau giây lát.",
+    "linkTitle": "Tài khoản của bạn",
+    "linkDesc": "Liên kết tài khoản một lần; sau đó nhắn tin cho bot và agent sẽ trả lời tại đó.",
+    "notLinked": "Chưa liên kết. Hãy liên kết để nhắn tin cho agent từ {{app}}.",
+    "pending": "Mở liên kết và nhấn Start trong cuộc trò chuyện với {{bot}}. Liên kết dùng được một lần, trong 15 phút.",
+    "pendingWhatsapp": "Mở liên kết và gửi tin nhắn được điền sẵn đến {{number}}. Liên kết dùng được một lần, trong 15 phút.",
+    "linkedAs": "Đã liên kết với tên {{name}}",
+    "link": "Liên kết",
+    "open": "Mở {{app}}",
+    "unlink": "Hủy liên kết",
+    "ownTitle": "Bot riêng của bạn",
+    "ownDesc": "Tùy chọn: dùng bot bạn tự tạo thay cho bot của máy chủ này. Bot chỉ trả lời bạn.",
+    "ownBot": "Bot riêng",
+    "ownBotHint": "Dán token mà @BotFather đã cấp cho bạn. Token được lưu trong kho bí mật của bạn dưới tên {{secret}}; sau đó việc liên kết sẽ diễn ra qua bot của bạn.",
+    "ownBotOn": "{{bot}} phục vụ tài khoản của bạn. Hãy liên kết ở trên nếu bạn chưa làm.",
+    "tokenPlaceholder": "123456789:AA…",
+    "connectBot": "Kết nối",
+    "removeBot": "Xóa"
+  }
+}

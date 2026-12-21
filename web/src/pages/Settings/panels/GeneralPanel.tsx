@@ -23,6 +23,7 @@ import { useSaveFailureToast } from './usePreferenceWrite';
 const LOCALES = [
   { value: 'en-US', label: 'English' },
   { value: 'zh-CN', label: '简体中文' },
+  { value: 'vi-VN', label: 'Tiếng Việt' },
 ];
 
 /** General: language and timezone, where links open in the desktop app, and
