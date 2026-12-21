@@ -11,7 +11,7 @@ const shell: ShellPart = {
     {
       section: 'desk',
       paths: ['/desk'],
-      load: withCopy(() => import('../DeskPage'), ['desk']),
+      load: withCopy(() => import('../DeskPage'), ['desk', 'automation', 'settings']),
     },
   ],
   nav: [{ key: '/desk', icon: Crosshair, labelKey: 'sidebar.desk', match: 'exact-or-sub', place: 'start' }],

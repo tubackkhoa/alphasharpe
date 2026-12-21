@@ -1,4 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { queryKeys } from '@/lib/queryKeys';
+import {
+  createAutomation,
+  deleteAutomation,
+  listAutomations,
+  pauseAutomation,
+  resumeAutomation,
+  triggerAutomation,
+  updateAutomation,
+} from '@/pages/Automations/utils/api';
+import type { Automation, AutomationUpdatePayload } from '@/types/automation';
 import {
   deleteForecast,
   deleteMap,
@@ -15,6 +26,7 @@ import {
   type PlanStatus,
 } from './api';
 import { deskKeys } from './keys';
+import { isMonitor, type MonitorPayload } from './monitors';
 
 export function useDeskPlans(status: PlanStatus) {
   return useQuery({ queryKey: deskKeys.plans(status), queryFn: () => listPlans(status), staleTime: 15_000 });
@@ -104,3 +116,51 @@ export function useSetFollow() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: deskKeys.officials() }),
   });
 }
+
+// ----------------------------------------------------------------------------
+// Monitors ride the base's automations: a monitor is a cron automation whose
+// metadata carries `desk_monitor`, so it runs, delivers and shows on the
+// Automations page like any other, and the pack keeps no scheduler. Its reads
+// sit under the automations' keys, so a change made there refreshes them here.
+
+const PAGE = 100;
+
+/** The user's monitors, read through every page of their automations. */
+export function useMonitors() {
+  return useQuery({
+    queryKey: [...queryKeys.automations.lists(), 'desk-monitors'],
+    queryFn: async () => {
+      const found: Automation[] = [];
+      for (let offset = 0; ; offset += PAGE) {
+        const { data } = await listAutomations({ limit: PAGE, offset });
+        found.push(...data.automations.filter(isMonitor));
+        if (data.automations.length < PAGE || offset + PAGE >= data.total) return found;
+      }
+    },
+    staleTime: 30_000,
+  });
+}
+
+function useAutomationMutation<T>(fn: (args: T) => Promise<unknown>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.automations.all }),
+  });
+}
+
+/** Create a monitor, or with `id` save an edit of one. */
+export const useSaveMonitor = () =>
+  useAutomationMutation(async ({ id, payload }: { id?: string; payload: MonitorPayload }) => {
+    if (!id) return (await createAutomation(payload)).data;
+    // An automation keeps its kind of trigger for life, so an edit leaves it out.
+    const { trigger_type: _kind, ...rest } = payload;
+    return (await updateAutomation(id, rest as AutomationUpdatePayload)).data;
+  });
+
+export const useDeleteMonitor = () => useAutomationMutation((id: string) => deleteAutomation(id));
+export const usePauseMonitor = () =>
+  useAutomationMutation((args: { id: string; paused: boolean }) =>
+    args.paused ? pauseAutomation(args.id) : resumeAutomation(args.id),
+  );
+export const useRunMonitor = () => useAutomationMutation((id: string) => triggerAutomation(id));

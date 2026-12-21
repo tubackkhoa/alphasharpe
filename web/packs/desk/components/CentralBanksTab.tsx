@@ -8,6 +8,7 @@ import { mediumDate } from '@/lib/format';
 import type { CentralBank, CentralBankOfficial, OfficialItem, OfficialRoster } from '../api';
 import { useOfficialItems, useOfficials, useSetFollow } from '../hooks';
 import { useAskInChat } from './askInChat';
+import { MonitorsSection } from './MonitorsSection';
 
 const MUTED = { borderColor: 'var(--color-border-muted)' } as const;
 
@@ -265,6 +266,7 @@ export function CentralBanksTab() {
   return (
     <div className="flex flex-col gap-8">
       <Feed roster={roster.data} />
+      <MonitorsSection roster={roster.data} />
       <section aria-labelledby="desk-banks-officials" className="flex flex-col gap-3">
         <h2 id="desk-banks-officials" className="title-font text-base font-semibold" style={{ color: 'var(--color-text-primary)' }}>
           {t('desk:banks.officials')}
