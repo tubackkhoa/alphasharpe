@@ -6,7 +6,8 @@
     "label": "Plans",
     "open": "Open",
     "closed": "Past",
-    "forecasts": "Forecasts"
+    "forecasts": "Forecasts",
+    "calendar": "Calendar"
   },
   "empty": {
     "title": "No plans on the Desk yet",
@@ -149,6 +150,34 @@
     },
     "errors": {
       "load": "Your forecasts couldn't be loaded. Try again in a moment."
+    }
+  },
+  "calendar": {
+    "lead": "Central bank decisions and the data releases that move markets: the Fed, the Bank of England, the ECB and the Bank of Japan, and CPI, PCE, payrolls and ADP. Times are in your time zone; actuals appear soon after each release.",
+    "loading": "Loading the calendar",
+    "filter": "Event types to show",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "previous": "Previous",
+    "estimate": "Forecast",
+    "actual": "Actual",
+    "category": {
+      "fomc": "Fed",
+      "boe": "BoE",
+      "ecb": "ECB",
+      "boj": "BoJ",
+      "cpi": "CPI",
+      "pce": "PCE",
+      "nfp": "Payrolls",
+      "adp": "ADP"
+    },
+    "empty": {
+      "title": "No events in this window",
+      "body": "Nothing was found from a week ago to two weeks ahead. If this stays empty, the server has no economic data source set up.",
+      "filtered": "None of the selected event types fall in this window."
+    },
+    "errors": {
+      "load": "The calendar couldn't be loaded. Try again in a moment."
     }
   }
 }

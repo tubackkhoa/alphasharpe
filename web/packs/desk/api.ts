@@ -177,3 +177,29 @@ export async function deleteForecast(forecastId: string): Promise<void> {
 export async function deleteMap(mapId: string): Promise<void> {
   await api.delete(`${BASE}/maps/${encodeURIComponent(mapId)}`);
 }
+
+/** The central bank decisions and releases the calendar route classifies. */
+export const EVENT_CATEGORIES = ['fomc', 'boe', 'ecb', 'boj', 'cpi', 'pce', 'nfp', 'adp'] as const;
+export type EventCategory = (typeof EVENT_CATEGORIES)[number];
+
+/** One row of finance's economic calendar (`/api/v1/calendar/economic`). */
+export interface EconomicEvent {
+  /** `YYYY-MM-DD HH:MM:SS` in UTC, as FMP writes it. */
+  date: string;
+  country: string;
+  event: string;
+  currency: string;
+  previous: number | null;
+  estimate: number | null;
+  actual: number | null;
+  impact: string | null;
+  category: EventCategory | null;
+}
+
+/** The classified events between two days, both `YYYY-MM-DD`; other rows are left on the server. */
+export async function listEconomicEvents(from: string, to: string): Promise<EconomicEvent[]> {
+  const { data } = await api.get('/api/v1/calendar/economic', {
+    params: { from, to, events: EVENT_CATEGORIES.join(',') },
+  });
+  return (data as { data?: EconomicEvent[] })?.data ?? [];
+}

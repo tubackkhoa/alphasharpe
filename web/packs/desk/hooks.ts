@@ -4,6 +4,7 @@ import {
   deleteMap,
   deletePlan,
   fetchPrices,
+  listEconomicEvents,
   listForecasts,
   listPlans,
   setPlanStatus,
@@ -60,6 +61,17 @@ export function useDeleteForecast() {
   return useMutation({
     mutationFn: (forecastId: string) => deleteForecast(forecastId),
     onSettled: () => queryClient.invalidateQueries({ queryKey: deskKeys.forecasts() }),
+  });
+}
+
+/** The classified economic events between two days, refreshed while shown so an actual appears soon after its release. */
+export function useEconomicEvents(from: string, to: string) {
+  return useQuery({
+    queryKey: deskKeys.calendar(from, to),
+    queryFn: () => listEconomicEvents(from, to),
+    staleTime: 5 * 60_000,
+    refetchInterval: 10 * 60_000,
+    refetchIntervalInBackground: false,
   });
 }
 
