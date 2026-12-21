@@ -46,6 +46,8 @@
   input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(45,212,167,.15); }
   select { font: inherit; color: inherit; background: var(--ink); border: 1px solid var(--line-2); border-radius: 10px;
     padding: 9px 10px; outline: none; }
+  select.plan { padding: 4px 8px; font-size: 12.5px; border-radius: 8px; }
+  select.plan:disabled { opacity: .5; }
   .primary { width: 100%; margin-top: 20px; border: 0; border-radius: 10px; padding: 11px;
     background: var(--accent); color: #062019; font-weight: 600; }
   .primary:disabled { opacity: .6; cursor: default; }
@@ -202,7 +204,7 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const DAY = 864e5;
-  const state = { data: null, server: null, q: "", filter: "all", sort: "seen", dir: -1, open: new Set(), timer: null };
+  const state = { data: null, server: null, plans: null, q: "", filter: "all", sort: "seen", dir: -1, open: new Set(), timer: null };
 
   // Each copy gets its own gradient id: a url(#id) inside a hidden copy paints nothing.
   document.querySelectorAll("[data-logo]").forEach((el, i) => {
@@ -291,10 +293,15 @@
     { key: "status", label: "Status", sort: (u) => ["online", "active", "idle", "blocked"].indexOf(status(u)[0]) },
     { key: "actions", label: "", cls: "r" },
   ];
+  // The Plan column, shown while the deployment's account service serves plans.
+  const planOf = (u) => (state.plans.assignments[u.id] || {}).plan || state.plans.default;
+  const PLAN_COL = { key: "plan", label: "Plan", sort: (u) => (state.plans.plans.find((p) => p.id === planOf(u)) || {}).access_tier ?? -1 };
+  const hasPlans = () => !!(state.plans && state.plans.available);
+  const cols = () => (hasPlans() ? [...COLS.slice(0, 8), PLAN_COL, ...COLS.slice(8)] : COLS);
 
   function renderHead() {
     const head = $("head"); head.replaceChildren();
-    for (const c of COLS) {
+    for (const c of cols()) {
       const th = el("th", { class: c.cls, "data-sort": c.sort ? c.key : null, scope: "col" }, c.label);
       if (c.sort) {
         if (state.sort === c.key) th.append(el("span", { class: "arrow", text: state.dir > 0 ? "▲" : "▼" }));
@@ -366,7 +373,7 @@
     const item = (label, value) => el("div", {}, el("span", { text: label }), value);
     const id = el("span", { class: "copy", title: "Copy", text: u.id });
     id.addEventListener("click", (e) => { e.stopPropagation(); navigator.clipboard.writeText(u.id).then(() => toast("Copied")); });
-    return el("tr", { class: "detail" }, el("td", { colspan: COLS.length },
+    return el("tr", { class: "detail" }, el("td", { colspan: cols().length },
       el("div", { class: "detail-grid" },
         item("User id", id),
         item("Signed up", full(u.created_at) || "—"),
@@ -378,6 +385,9 @@
         item("Own model keys (BYOK)", u.byok ? "Yes" : "No"),
         item("Email confirmed", u.confirmed == null ? "—" : u.confirmed ? "Yes" : "No"),
         item("Time zone", u.timezone || "—"),
+        hasPlans() ? item("Plan set", (state.plans.assignments[u.id] || {}).updated_at
+          ? full(state.plans.assignments[u.id].updated_at) + " by " + (state.plans.assignments[u.id].updated_by || "—")
+          : "Never (default plan)") : null,
         item("Records", (u.in_auth ? "Supabase Auth" : "") + (u.in_auth && u.in_app ? " + " : "") + (u.in_app ? "app profile" : "")),
         blocked(u) ? item("Blocked until", full(u.banned_until)) : null,
       )));
@@ -404,6 +414,7 @@
       el("td", { class: "r num hide-sm", text: int(u.threads) }),
       el("td", { class: "r num", text: int(u.turns_30d) }),
       el("td", { class: "r num", title: usd(u.cost_usd) + " all time", text: usd(u.cost_30d_usd) }),
+      hasPlans() ? el("td", {}, planPicker(u)) : null,
       el("td", {}, el("span", { class: "pill " + cls, text: label })),
       el("td", { class: "r" }, actions));
     const toggle = () => { state.open.has(u.id) ? state.open.delete(u.id) : state.open.add(u.id); render(); };
@@ -418,20 +429,44 @@
     renderStats(users);
     renderHead();
     const q = state.q.trim().toLowerCase();
-    const col = COLS.find((c) => c.key === state.sort);
+    const col = cols().find((c) => c.key === state.sort) || COLS[2];
     const list = users
       .filter(FILTERS[state.filter])
       .filter((u) => !q || [u.name, u.email, u.id, ...(u.providers || [])].some((v) => v && String(v).toLowerCase().includes(q)))
       .sort((a, b) => { const x = col.sort(a), y = col.sort(b); return (x > y ? 1 : x < y ? -1 : 0) * state.dir; });
     $("count").textContent = list.length + " of " + users.length + " users";
     $("rows").replaceChildren(...(list.length ? list.flatMap(row)
-      : [el("tr", {}, el("td", { colspan: COLS.length, class: "empty", text: "No users match." }))]));
+      : [el("tr", {}, el("td", { colspan: cols().length, class: "empty", text: "No users match." }))]));
     $("auth-banner").hidden = state.data.auth_db;
     $("updated").textContent = "Updated " + new Date(state.data.generated_at).toLocaleTimeString();
   }
 
+  async function loadPlans() {
+    try { state.plans = await call("/admin/api/plans"); } catch (e) { state.plans = null; }
+  }
+
+  function planPicker(u) {
+    const current = planOf(u);
+    const select = el("select", { class: "plan", "aria-label": "Plan", disabled: !u.in_app,
+      title: u.in_app ? "Change the plan" : "Has not opened the app yet",
+      onclick: (e) => e.stopPropagation(), onkeydown: (e) => e.stopPropagation() },
+      state.plans.plans.map((p) => el("option", { value: p.id, selected: p.id === current }, p.display_name)));
+    select.addEventListener("change", async () => {
+      const plan = state.plans.plans.find((p) => p.id === select.value);
+      const who = u.email || u.name || u.id;
+      if (!confirm("Put " + who + " on the " + plan.display_name + " plan?\n\nIt applies from their next request.")) { select.value = current; return; }
+      try {
+        const r = await call("/admin/api/users/" + encodeURIComponent(u.id) + "/plan", { method: "POST", body: { plan: plan.id } });
+        toast(who + " is on " + plan.display_name + (r.notified ? "" : " (applies within 5 minutes)"));
+        await loadPlans(); render();
+      } catch (e) { select.value = current; toast(e.message, true); }
+    });
+    return select;
+  }
+
   async function load() {
-    state.data = await call("/admin/api/users");
+    const [data] = await Promise.all([call("/admin/api/users"), loadPlans()]);
+    state.data = data;
     showApp(); render();
     if (!state.server) loadServer().catch((e) => toast(e.message, true));
   }

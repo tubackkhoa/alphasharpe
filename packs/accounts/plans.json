@@ -1,0 +1,77 @@
+{
+  "default": "free",
+  "plans": [
+    {
+      "id": "free",
+      "display_name": "Free",
+      "access_tier": 0,
+      "scopes": [
+        "agent:read",
+        "agent:run",
+        "workspace:write",
+        "computer:write",
+        "data:read",
+        "drive:read",
+        "drive:write",
+        "workspace:always_on",
+        "workspace:spec:performance",
+        "workspace:spec:max",
+        "workspace:spec:xlarge",
+        "workspace:provider:daytona",
+        "workspace:provider:docker",
+        "workspace:provider:e2b",
+        "workspace:provider:local",
+        "workspace:provider:ssh"
+      ],
+      "quotas": {}
+    },
+    {
+      "id": "retail",
+      "display_name": "Retail",
+      "access_tier": 1,
+      "scopes": [
+        "agent:read",
+        "agent:run",
+        "workspace:write",
+        "computer:write",
+        "data:read",
+        "drive:read",
+        "drive:write",
+        "workspace:always_on",
+        "workspace:spec:performance",
+        "workspace:spec:max",
+        "workspace:spec:xlarge",
+        "workspace:provider:daytona",
+        "workspace:provider:docker",
+        "workspace:provider:e2b",
+        "workspace:provider:local",
+        "workspace:provider:ssh"
+      ],
+      "quotas": {}
+    },
+    {
+      "id": "enterprise",
+      "display_name": "Enterprise",
+      "access_tier": 2,
+      "scopes": [
+        "agent:read",
+        "agent:run",
+        "workspace:write",
+        "computer:write",
+        "data:read",
+        "drive:read",
+        "drive:write",
+        "workspace:always_on",
+        "workspace:spec:performance",
+        "workspace:spec:max",
+        "workspace:spec:xlarge",
+        "workspace:provider:daytona",
+        "workspace:provider:docker",
+        "workspace:provider:e2b",
+        "workspace:provider:local",
+        "workspace:provider:ssh"
+      ],
+      "quotas": {}
+    }
+  ]
+}

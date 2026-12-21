@@ -19,7 +19,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel
 
-from src.packs.admin import auth, server_settings, store
+from src.packs.admin import auth, plans, server_settings, store
 
 logger = logging.getLogger(__name__)
 
@@ -149,6 +149,37 @@ async def block(user_id: str, body: Block, request: Request) -> Response:
     return JSONResponse({"ok": True, "blocked": body.blocked}, headers=_JSON_HEADERS)
 
 
+@router.get("/api/plans", dependencies=[Depends(auth.require_admin)])
+async def plans_overview() -> Response:
+    return JSONResponse(await plans.overview(), headers=_JSON_HEADERS)
+
+
+class PlanChoice(BaseModel):
+    plan: str
+
+
+@router.post(
+    "/api/users/{user_id}/plan",
+    dependencies=[Depends(auth.require_admin), Depends(_json_only)],
+)
+async def set_plan(user_id: str, body: PlanChoice, request: Request) -> Response:
+    creds = auth.require_enabled()
+    try:
+        result = await plans.set_plan(
+            _user_id(user_id), body.plan, by=f"admin:{creds[0]}"
+        )
+    except plans.PlanRefused as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.detail) from None
+    except plans.PlansUnavailable as exc:
+        raise HTTPException(
+            status_code=502, detail=f"Account service unavailable ({exc})"
+        ) from None
+    logger.info(
+        "admin: %s put on %s from %s", user_id, body.plan, auth.client_of(request)
+    )
+    return JSONResponse({"ok": True, **result}, headers=_JSON_HEADERS)
+
+
 @router.get("/api/server", dependencies=[Depends(auth.require_admin)])
 async def server() -> Response:
     return JSONResponse(server_settings.current(), headers=_JSON_HEADERS)
@@ -169,13 +200,17 @@ class ServerModel(BaseModel):
 )
 async def save_server(body: ServerModel, request: Request) -> Response:
     try:
-        saved = await asyncio.to_thread(server_settings.save, body.background, body.key, body.briefs)
+        saved = await asyncio.to_thread(
+            server_settings.save, body.background, body.key, body.briefs
+        )
     except server_settings.SettingsError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from None
     logger.info(
         "admin: Background model %s%s%s from %s",
         saved["background"] or "(base config)",
-        "" if saved["briefs"] is None else f", market briefs {'on' if saved['briefs'] else 'off'}",
+        ""
+        if saved["briefs"] is None
+        else f", market briefs {'on' if saved['briefs'] else 'off'}",
         f", {saved['key_written']} replaced" if saved["key_written"] else "",
         auth.client_of(request),
     )

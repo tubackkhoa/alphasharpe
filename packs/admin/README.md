@@ -24,6 +24,16 @@ web build.
   An access token issued before a block stays valid until it expires
   (`GOTRUE_JWT_EXP`, one hour by default).
 
+## Plans
+
+Where the deployment's account service serves plans (the `accounts` pack, at
+`PLATFORM_SERVICE_URL`), the users table has a **Plan** column: each user's
+plan, with a picker to change it. A change is sent to the account service with
+the service token and `by: admin:<ADMIN_USERNAME>`; it records the plan and
+tells the server, so the person's next request reads it. Someone who has never
+opened the app has no profile yet and cannot be put on a plan. Without an
+account service that answers `GET /api/auth/plans`, the column is left out.
+
 ## Data
 
 - **App database:** `users`, `workspaces`, `conversation_threads`,

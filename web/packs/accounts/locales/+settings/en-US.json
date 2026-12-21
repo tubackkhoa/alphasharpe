@@ -1,0 +1,4 @@
+{
+  "section": { "accountPlan": "Plan" },
+  "definition": { "accountPlan": "The plan your account is on, set by this server's operator" }
+}
