@@ -9,7 +9,7 @@ The specs were planned against `master` at `d382269` (2026-12-21). No requiremen
 | Order | SPEC | Feature | Branch | Depends on | Status |
 |---|---|---|---|---|---|
 | 1 | [SPEC-001](../specs/SPEC-001-economic-calendar.md) | Economic calendar | `feature/001-economic-calendar` | none | Merged |
-| 2 | [SPEC-002](../specs/SPEC-002-central-bank-officials.md) | Central bank officials and their speeches | `feature/002-central-bank-officials` | none | Not started |
+| 2 | [SPEC-002](../specs/SPEC-002-central-bank-officials.md) | Central bank officials and their speeches | `feature/002-central-bank-officials` | none | Merged |
 | 3 | [SPEC-003](../specs/SPEC-003-scheduled-monitoring.md) | Scheduled monitoring | `feature/003-scheduled-monitoring` | 001, 002 | Not started |
 | 4 | [SPEC-004](../specs/SPEC-004-channel-gateway-telegram.md) | Channel gateway and Telegram | `feature/004-channel-gateway-telegram` | none | Not started |
 | 5 | [SPEC-005](../specs/SPEC-005-whatsapp.md) | WhatsApp | `feature/005-whatsapp` | 004 | Not started |
