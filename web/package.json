@@ -52,6 +52,7 @@
     "micromark-extension-math": "^3.1.0",
     "pagedjs": "^0.4.3",
     "pdfjs-dist": "6.3.289",
+    "qrcode.react": "4.2.0",
     "react": "^19.3.0",
     "react-aria-components": "^1.21.1",
     "react-dom": "^19.3.0",

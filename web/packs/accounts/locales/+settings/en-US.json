@@ -1,4 +1,58 @@
 {
-  "section": { "accountPlan": "Plan" },
-  "definition": { "accountPlan": "The plan your account is on, set by this server's operator" }
+  "section": {
+    "accountPlan": "Plan",
+    "organization": "Organization"
+  },
+  "definition": {
+    "accountPlan": "The plan your account is on, set by this server's operator",
+    "organization": "The organization you belong to, and invitations to it"
+  },
+  "organization": {
+    "loading": "Loading…",
+    "none": "You're not in an organization. A manager of one can invite you with a link or a QR code.",
+    "roleManager": "Manager",
+    "roleMember": "Member",
+    "teams": "Your teams",
+    "invite": "Invite people",
+    "joining": "Joining the organization…",
+    "joined": "You joined {{org}}.",
+    "joinedTeam": "You joined {{org}} and its team {{team}}.",
+    "alreadyIn": "You're already in {{org}}.",
+    "refused": {
+      "notFound": "This invitation link is not valid. Ask for a new one.",
+      "revoked": "This invitation was revoked. Ask for a new one.",
+      "expired": "This invitation has expired. Ask for a new one.",
+      "usedUp": "This invitation has already been used. Ask for a new one.",
+      "otherOrg": "You're already in another organization ({{org}}). Leave it before you join another.",
+      "notReady": "Your account is still being set up. Open the invitation link again in a moment.",
+      "unknown": "The invitation could not be used. Try the link again."
+    },
+    "dialog": {
+      "title": "Invite people to {{org}}",
+      "description": "Show the QR code, or send the link. Whoever opens it and signs in joins the organization.",
+      "qrLabel": "QR code of the invitation link",
+      "link": "Invitation link",
+      "copy": "Copy",
+      "copied": "Link copied",
+      "copyFailed": "Couldn't copy the link",
+      "expires": "Expires {{when}}",
+      "singleUse": "Single use",
+      "usedOf": "{{used}} of {{max}} used",
+      "another": "New invitation",
+      "expiresIn": "Expires in",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "uses": "Can be used by",
+      "people_one": "{{count}} person",
+      "people_other": "{{count}} people",
+      "team": "Also join team",
+      "noTeam": "No team",
+      "role": "Role",
+      "create": "Create invitation",
+      "createFailed": "Couldn't create the invitation",
+      "open": "Open invitations",
+      "noneOpen": "No open invitations.",
+      "revoke": "Revoke"
+    }
+  }
 }

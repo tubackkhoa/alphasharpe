@@ -102,6 +102,13 @@ export interface ShellPart {
    * imports what it refreshes (a query key) and never a page.
    */
   feedEvents?: Readonly<Record<string, FeedEventHandler>>;
+  /**
+   * Query parameters the app may be opened with (`/?<name>=<value>`), each
+   * with the in-app page that takes it. Kept through sign-in in this browser
+   * for a day; once signed in, the app's entry opens that page with the
+   * parameter added (`lib/entryParams.ts`). A name is one pack's.
+   */
+  entryParams?: Readonly<Record<string, string>>;
 }
 
 /** Every pack's gates, keyed by pack. */

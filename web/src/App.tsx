@@ -50,7 +50,8 @@ import { HostedSignInGate } from './components/HostedSignInGate';
 import { SuspendedGate } from './components/organization/SuspendedAccount';
 import { forgetHostedSignIn, hostedSignInReturn, landAfterSignIn } from './lib/hostedSignIn';
 import { markBooted, reloadIfStale, watchStaleBuild } from './lib/staleBuild';
-import { appSectionOf, openingPathFor } from './lib/appRoutes';
+import { ENTRY_PARAMS, appSectionOf, openingPathFor } from './lib/appRoutes';
+import { forgetEntryParam, keptEntryPage } from './lib/entryParams';
 import { lazyWithMotion } from './lib/lazyWithMotion';
 import { CommandPaletteProvider } from './components/CommandPalette/CommandPaletteProvider';
 import { CreateWorkspaceHost } from './components/CreateWorkspaceHost';
@@ -218,7 +219,8 @@ function CallbackRoute() {
 }
 
 /**
- * Redirects to the opening page or a ?redirect= target after login. A desktop window
+ * Redirects to the opening page or a ?redirect= target after login, or to a
+ * pack's page for a parameter the app was opened with (`lib/entryParams.ts`). A desktop window
  * that signed in on the portal comes back here without the query, so the target
  * it left with stands in. Read once: `App` clears that note once signed in.
  * With page tabs on, the page the tab in front was showing takes the
@@ -229,11 +231,18 @@ function RootRedirect() {
     inAppPath(new URLSearchParams(window.location.search).get('redirect') ?? hostedSignInReturn())
   );
   const resume = useResumeTab();
-  const opening = openingPathFor(useServerPacks());
+  const offered = useServerPacks();
+  const opening = openingPathFor(offered);
+  // A pack's page for a parameter the app was opened with, kept through sign-in.
+  const [entry] = useState(() => keptEntryPage(ENTRY_PARAMS, offered));
+  useEffect(() => {
+    if (entry && !redirectTo) forgetEntryParam();
+  }, [entry, redirectTo]);
   if (redirectTo) {
     window.location.href = redirectTo;
     return null;
   }
+  if (entry) return <Navigate to={entry} replace />;
   if (resume === undefined) return null;
   return <Navigate to={resume ?? opening} replace />;
 }

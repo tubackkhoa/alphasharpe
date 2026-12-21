@@ -1,6 +1,7 @@
 """What the accounts pack adds: the account service's routes, the table of
-plan assignments, organizations with their members and teams, and the
-audience source that offers a built-in by plan."""
+plan assignments, organizations with their members and teams, invitations
+to an organization, and the audience source that offers a built-in by
+plan."""
 
 from __future__ import annotations
 
@@ -14,10 +15,12 @@ if TYPE_CHECKING:
 
 
 def _http() -> HttpPart:
+    from src.packs.accounts.invitation_routes import operator_router
+    from src.packs.accounts.invitation_routes import router as invitation_router
     from src.packs.accounts.org_routes import router as org_router
     from src.packs.accounts.routes import router
 
-    return HttpPart(routers=(router, org_router))
+    return HttpPart(routers=(router, org_router, invitation_router, operator_router))
 
 
 def _audience_sources() -> Mapping[str, AudienceSource]:
@@ -36,6 +39,7 @@ PACK = Pack(
             "account_org_members",
             "account_teams",
             "account_team_members",
+            "account_invitations",
         ),
         audience_sources=_audience_sources,
     ),

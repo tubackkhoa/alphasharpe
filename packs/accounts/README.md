@@ -8,11 +8,14 @@ answers there, on the server's own address.
 
 - **Server** (`packs/accounts/`): the routes the server calls under
   `PLATFORM_SERVICE_URL`, the plan definitions (`plans.json`), the table
-  `account_plans`, and organizations with their members and teams
-  (`orgs.py`, `org_routes.py`; its own migration chain).
+  `account_plans`, organizations with their members and teams
+  (`orgs.py`, `org_routes.py`), and invitations to an organization
+  (`invitations.py`, `invitation_routes.py`); its own migration chain.
 - **Web** (`web/packs/accounts/`): a **Plan** section in Settings → Account
   showing base's `PlanPanel` (the user's plan, no upgrade or payment link).
-  Base's own Plan section shows only beside a hosted account console.
+  Base's own Plan section shows only beside a hosted account console. An
+  **Organization** section beside it: the user's organization, where an
+  invitation link lands, and for a manager the Invite dialog (below).
 - **Operator**: the admin dashboard (`/admin`, the `admin` pack) shows a
   **Plan** column with a picker on each user, and an **Organizations** card,
   behind its own sign-in. It reads and changes plans and organizations through
@@ -122,6 +125,9 @@ that waits on one of them never waits on itself.
 | `DELETE /api/auth/orgs/{org_id}/teams/{team_id}?by=` | the admin dashboard | deletes the team; 409 while a live shared workspace is open to it |
 | `PUT /api/auth/orgs/{org_id}/teams/{team_id}/members/{user_id}` `{role, by}` | the admin dashboard | puts a member of the organization in the team as `admin` or `member`, or sets their role; 409 for someone not in the organization |
 | `DELETE /api/auth/orgs/{org_id}/teams/{team_id}/members/{user_id}?by=` | the admin dashboard | takes the user out of the team |
+| `GET /api/auth/orgs/{org_id}/invitations` | the operator | the organization's open invitations |
+| `POST /api/auth/orgs/{org_id}/invitations` `{team_id, role, hours, max_uses, by}` | the operator | 201, `{invitation, code, link}` |
+| `DELETE /api/auth/orgs/{org_id}/invitations/{id}?by=` | the operator | revokes it |
 
 Every organization change that moves someone's organization, role or teams
 posts `membership-changed` for each person it moves (a deleted team: its
@@ -132,6 +138,58 @@ workspaces.
 The notice goes to the server's own listener (`SERVER_LOOPBACK_URL`, else the
 address `server.py` started on). If it fails, the change is saved and shows
 within the five-minute cache (`notified: false`).
+
+## Invitations
+
+A manager of an organization (a member with the `admin` role) invites people
+with a QR code: Settings → Organization → **Invite people** draws the link
+`{PUBLIC_APP_URL}/?invite=<code>` as a QR code (`qrcode.react`, loaded with
+the dialog only), with a copy button, when it expires and how many may use
+it, and the open invitations with **Revoke**. Whoever opens the link and
+signs in or signs up joins the organization, as the role it grants (member
+by default) and in its team if it names one.
+
+- **Through sign-in.** The web shell keeps the `invite` parameter in the
+  browser for a day when the app loads (`ShellPart.entryParams`,
+  `web/src/lib/entryParams.ts`), since a sign-in can leave the page (an
+  emailed link opens a new tab). The first signed-in visit to the app's entry
+  opens `/settings?tab=organization&invite=<code>`, which redeems it once and
+  says which organization (and team) the person joined, or why not.
+- **Defaults:** seven days, one use; at most 30 days and 500 uses.
+- **The code is a credential:** 12 characters of 62 (about 71 bits, as share
+  links), kept only as its SHA-256, shown once to its maker and never logged
+  (logs name the invitation's id). Redeeming locks the invitation's row, so
+  two people redeeming a single-use code at once get one membership.
+- **Refused, adding no one,** with a code the web words:
+  `accounts.invitation_not_found` (404), `..._revoked`, `..._expired`,
+  `..._used_up` (410), `..._other_org` (409, with `org_name`: a user is in one
+  organization at most), `..._not_ready` (409: a new account whose
+  `/auth/sync` has not written its user row yet; the web asks again).
+  Someone already in the organization is answered `joined: false` and the use
+  is not counted.
+- Creating, listing and revoking need a manager (`accounts.not_a_manager`,
+  403); the operator does the same for any organization through the
+  service-token routes above.
+
+Routes for the signed-in person (the app's own auth), under `/api/v1/accounts`:
+
+| Route | Answers |
+|---|---|
+| `GET /organization` | `{org: {id, name} \| null, role, teams, can_invite}`: every team of the organization for a manager, else the person's own |
+| `GET /invitations` | the open invitations of the organization the person manages |
+| `POST /invitations` `{team_id?, role?, hours?, max_uses?}` | 201, `{invitation, code, link}`; the code is not shown again |
+| `DELETE /invitations/{id}` | revokes it |
+| `POST /invitations/redeem` `{code}` | `{org, team, role, joined, notified}`; posts `membership-changed` for someone it adds |
+
+Table (migration `0003`): `account_invitations` (`invitation_id`,
+`code_hash`, `org_id`, optional `team_id`, `role`, `created_by`,
+`expires_at`, `max_uses`, `use_count`, `revoked_at`, `revoked_by`); an
+invitation goes with its organization and its team.
+
+The Setup step's access code (`web/src/api/invitations.ts`, `POST
+/api/auth/invitations/redeem`) is a different thing, a hosted account
+service's plan access code, and is left as it was: this pack serves no route
+at that path.
 
 ## Organizations and teams
 
@@ -146,7 +204,7 @@ members can work together: share a workspace and share a conversation with it
   leaves its teams. A team's admins manage the shared workspaces open to it.
 - An organization is deleted only once it has no members; a team only while
   no live shared workspace is open to it.
-- The organization `role` is kept here (for SPEC-010's invitations: who may
+- The organization `role` is kept here (for invitations: an `admin` may
   invite) and sent to no one: the server reads no organization role.
 
 Tables (migration `0002`): `account_orgs` (`org_id`, `name`), keyed by user
@@ -213,8 +271,10 @@ target one, and the agent's chat-app messaging tools are refused in one.
    example `config.production.yaml` or `config.dev.yaml`), with `packs` among
    `pack_roots`. Add `admin` too for the operator's page.
 2. Migrate: `python -m src.packs.migrate upgrade` (or `upgrade accounts`),
-   which creates `account_plans` and the organization tables. Rollback of the
-   organizations alone: `python -m src.packs.migrate downgrade accounts 0001`.
+   which creates `account_plans`, the organization tables and
+   `account_invitations`. Rollback of the invitations alone: `python -m
+   src.packs.migrate downgrade accounts 0002`; of the organizations too:
+   `... downgrade accounts 0001`.
 3. In the server's environment (`.env`), with `HOST_MODE=platform` and
    `INTERNAL_SERVICE_TOKEN` set:
 
@@ -223,9 +283,10 @@ target one, and the agent's chat-app messaging tools are refused in one.
    ```
 
    That is the server's own listener plus `/accounts`; use the port it listens
-   on. Restart.
+   on. Set `PUBLIC_APP_URL` to the address people open the app at (an
+   invitation link is built on it; unset, `SERVER_BASE_URL`). Restart.
 4. Web: add `accounts` to `VITE_PACKS` (with `packs` in `VITE_PACK_ROOTS`) and
-   rebuild, so Settings shows the plan.
+   rebuild, so Settings shows the plan and the organization.
 
 Unset `PLATFORM_SERVICE_URL` (or leave the pack out) and every plan gate is
 skipped again, as before.
@@ -263,5 +324,6 @@ Free (tier 0):
 ## Not here
 
 Payment, credits and metering by plan; the limits by plan, which live in
-`config.yaml` (above); invitations (SPEC-010); an organization's suspension,
-policy layer, groups and connectors; renaming an organization or a team.
+`config.yaml` (above); sending invitations by email or a chat app; an
+organization's suspension, policy layer, groups and connectors; renaming an
+organization or a team.

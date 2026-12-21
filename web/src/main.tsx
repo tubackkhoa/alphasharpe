@@ -17,6 +17,8 @@ import { StaleBuildBoundary } from './components/StaleBuildBoundary'
 import { captureException, initSentry, reportAbsorbedDomError } from './lib/sentry'
 import { isStaleBuildError } from './lib/staleBuild'
 import { tolerateTranslatedDom } from './lib/translatedDom'
+import { ENTRY_PARAMS } from './lib/appRoutes'
+import { keepEntryParams } from './lib/entryParams'
 
 // Initialize a global QueryClient for data fetching and caching
 const queryClient = new QueryClient({
@@ -32,6 +34,9 @@ const queryClient = new QueryClient({
 tolerateTranslatedDom(reportAbsorbedDomError)
 applyCardStyle(getCardStyle())
 trackVisualViewport()
+// Before anything renders: a signed-in entry redirects at once, and the
+// parameter a pack takes once signed in would go with the address.
+keepEntryParams(ENTRY_PARAMS)
 // This module is the entry chunk once built, so its URL names the release.
 initSentry(import.meta.url, isStaleBuildError)
 
