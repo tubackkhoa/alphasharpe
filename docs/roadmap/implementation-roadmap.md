@@ -8,7 +8,7 @@ The specs were planned against `master` at `d382269` (2026-12-21). No requiremen
 
 | Order | SPEC | Feature | Branch | Depends on | Status |
 |---|---|---|---|---|---|
-| 1 | [SPEC-001](../specs/SPEC-001-economic-calendar.md) | Economic calendar | `feature/001-economic-calendar` | none | Not started |
+| 1 | [SPEC-001](../specs/SPEC-001-economic-calendar.md) | Economic calendar | `feature/001-economic-calendar` | none | Merged |
 | 2 | [SPEC-002](../specs/SPEC-002-central-bank-officials.md) | Central bank officials and their speeches | `feature/002-central-bank-officials` | none | Not started |
 | 3 | [SPEC-003](../specs/SPEC-003-scheduled-monitoring.md) | Scheduled monitoring | `feature/003-scheduled-monitoring` | 001, 002 | Not started |
 | 4 | [SPEC-004](../specs/SPEC-004-channel-gateway-telegram.md) | Channel gateway and Telegram | `feature/004-channel-gateway-telegram` | none | Not started |
@@ -57,7 +57,19 @@ Each session receives one SPEC and works as follows.
 5. Implement only what the SPEC's Scope section lists. Reuse what the SPEC names; add no dependency or layer it does not name.
 6. If a claim turns out wrong, a dependency is missing or the design does not fit, write it down in the progress tracker's notes and stop for a decision before widening the scope. Several SPECs start with a short check for exactly this reason and name the fallback.
 7. Prove the change against the running backend and live upstreams first, then pin it with tests (the repo's own rule).
-8. Run the tests the SPEC lists, `make lint`, and for web changes `cd web && pnpm test && pnpm typecheck`. The unit suite runs twice in CI, with and without packs: `uv run pytest tests/unit/` and `LANGALPHA_TEST_PACKS= uv run pytest tests/unit/`.
+8. Test in two tiers. The whole unit suite is about 37,000 tests and takes about 5 minutes per pack mode, so it is not the inner loop.
+   - **Fast gate, while working and before merge (about 1 minute):** the tests the SPEC lists, the tests beside every changed file, and the cross-cutting guards, in both pack modes, in parallel:
+
+     ```bash
+     GUARDS="tests/unit/packs tests/unit/test_layer_boundaries.py tests/unit/test_harness_alone.py"
+     uv run pytest -q -n auto $GUARDS <the SPEC's and the changed files' tests>
+     LANGALPHA_TEST_PACKS= uv run pytest -q -n auto $GUARDS
+     ```
+
+     For a root pack add `LANGALPHA_TEST_PACK_ROOTS=packs LANGALPHA_TEST_PACKS=finance,<pack>` and its folder under `tests/unit/packs/`. For web changes run `cd web && pnpm typecheck`, `pnpm vitest run <the changed pack or page>`, `src/locales` and `src/packs/__tests__`.
+   - **Full suite, once per branch, in the background:** `uv run pytest tests/unit/ -q -n auto` when the change touches the harness, the pack contract (`src/harness/agent/parts.py`, `host.py`, `src/server/pack_api/`), turn lifecycle, or more than one area; add the no-pack run (`LANGALPHA_TEST_PACKS=`) when it also touches `src/packs/` or base code a pack imports. CI runs both modes on every push regardless.
+   - Then `make lint` (or `ruff` and `eslint` on the changed files).
+   - Two tests already fail on `master` (2026-12-21): `test_docstrings_match_tuned_lock` and `test_the_committed_catalog_is_what_the_code_says`. Don't fix them inside a SPEC; report them as pre-existing unless the diff changes what they check.
 9. Review the diff, commit to the feature branch, and report a summary with test results. Do not merge without approval.
 10. After the merge, update the progress tracker and the Status column above.
 
