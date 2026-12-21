@@ -19,7 +19,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel
 
-from src.packs.admin import auth, store
+from src.packs.admin import auth, server_settings, store
 
 logger = logging.getLogger(__name__)
 
@@ -147,3 +147,34 @@ async def block(user_id: str, body: Block, request: Request) -> Response:
         auth.client_of(request),
     )
     return JSONResponse({"ok": True, "blocked": body.blocked}, headers=_JSON_HEADERS)
+
+
+@router.get("/api/server", dependencies=[Depends(auth.require_admin)])
+async def server() -> Response:
+    return JSONResponse(server_settings.current(), headers=_JSON_HEADERS)
+
+
+class ServerModel(BaseModel):
+    #: A manifest model name; None runs the base config's Background model.
+    background: str | None = None
+    #: A new key for that model's provider; None keeps the one set.
+    key: str | None = None
+
+
+@router.post(
+    "/api/server",
+    dependencies=[Depends(auth.require_admin), Depends(_json_only)],
+)
+async def save_server(body: ServerModel, request: Request) -> Response:
+    try:
+        saved = await asyncio.to_thread(server_settings.save, body.background, body.key)
+    except server_settings.SettingsError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from None
+    logger.info(
+        "admin: Background model %s%s from %s",
+        saved["background"] or "(base config)",
+        f", {saved['key_written']} replaced" if saved["key_written"] else "",
+        auth.client_of(request),
+    )
+    restarting = server_settings.restart_soon()
+    return JSONResponse({"ok": True, "restarting": restarting}, headers=_JSON_HEADERS)

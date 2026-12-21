@@ -51,6 +51,27 @@ same figure the usage page shows.
 
 While either value is unset, every `/admin` route answers 404.
 
+## Background model
+
+The panel above the users picks the deployment's Background model (the shared
+market briefs, and titles, briefs and web reading for users who saved no model
+of their own) and stores its provider's key. A save writes the two files the
+server reads at boot, and nothing else:
+
+- `llm.background` in the `APP_ENV` overlay beside `agent_config.yaml`
+  (`agent_config.dev.yaml` here), edited in place so its comments stay; Default
+  removes the override and runs the base config's model;
+- `<PROVIDER>_API_KEY` in `.env`, written as mode 600, never sent back to the
+  page, which sees only whether it is set. A key set outside `.env` (the
+  service's own environment) shows as such and is changed there.
+
+Each file keeps its previous copy beside it as `<name>.admin-prev`. The server
+reads both only at start, so a save then runs `ADMIN_RESTART_COMMAND`, e.g.
+`ADMIN_RESTART_COMMAND=systemctl restart langalpha` in `.env`; anyone mid-turn
+is interrupted for the restart and their turn resumes. Without it the page
+says to restart by hand. Without `APP_ENV` there is no overlay to write and
+the panel is read-only.
+
 ## Security
 
 - **Sessions:** the session is an HttpOnly, `SameSite=Strict` cookie scoped to
