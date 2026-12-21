@@ -2,7 +2,9 @@
 
 They live where the server reads them at boot, and nowhere else: the model in
 the ``APP_ENV`` overlay of ``agent_config.yaml`` (``llm.background``), the key
-in ``.env``. A save writes both and runs ``ADMIN_RESTART_COMMAND``, since the
+in ``.env``, and whether the shared market briefs run (the one job that spends
+a deployment key on a schedule) in the overlay of ``config.yaml``
+(``market_insight.enabled``). A save writes both and runs ``ADMIN_RESTART_COMMAND``, since the
 server reads them only at start; without one the page says to restart by hand.
 A key is written, never read back: the page sees only whether it is set.
 """
@@ -31,7 +33,6 @@ ROOT = Path(__file__).resolve().parents[2]
 _MANIFEST = ROOT / "src" / "llms" / "manifest"
 _KEY_VALUE = re.compile(r"^[!#-&(-\[\]-~]{8,1024}$")  # printable, no space, quote or backslash
 _ENV_LINE = re.compile(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$")
-_LLM_BLOCK = re.compile(r"^llm:\s*(#.*)?$")
 
 
 class SettingsError(ValueError):
@@ -46,13 +47,18 @@ def base_config() -> Path:
     return Path(os.getenv("LANGALPHA_CONFIG_FILE") or ROOT / "agent_config.yaml")
 
 
-def overlay_config() -> Path | None:
-    """The overlay ``load_yaml_config`` layers on the base, or None without ``APP_ENV``."""
+def app_config() -> Path:
+    return Path(os.getenv("ADMIN_APP_CONFIG") or ROOT / "config.yaml")
+
+
+def _overlay_of(base: Path) -> Path | None:
+    """The overlay ``load_yaml_config`` layers on ``base``, or None without ``APP_ENV``."""
     app_env = os.getenv("APP_ENV", "").strip()
-    if not app_env:
-        return None
-    base = base_config()
-    return base.with_name(f"{base.stem}.{app_env}{base.suffix}")
+    return base.with_name(f"{base.stem}.{app_env}{base.suffix}") if app_env else None
+
+
+def overlay_config() -> Path | None:
+    return _overlay_of(base_config())
 
 
 def _read_yaml(path: Path | None) -> dict[str, Any]:
@@ -112,7 +118,15 @@ def key_state(name: str) -> str:
     return "missing"
 
 
+def _briefs_on(config: dict[str, Any]) -> bool | None:
+    section = config.get("market_insight")
+    return section.get("enabled") if isinstance(section, dict) else None
+
+
 def current() -> dict[str, Any]:
+    on = _briefs_on(_read_yaml(_overlay_of(app_config())))
+    if on is None:
+        on = _briefs_on(_read_yaml(app_config()))
     base = _llm_of(_read_yaml(base_config()))
     overlay_path = overlay_config()
     overlay = _llm_of(_read_yaml(overlay_path))
@@ -128,30 +142,38 @@ def current() -> dict[str, Any]:
         "models": models,
         "keys": {name: key_state(name) for name in keys},
         "restarts": bool(os.getenv("ADMIN_RESTART_COMMAND", "").strip()),
+        "briefs": on is not False,
     }
 
 
-def set_background(text: str, model: str | None) -> str:
-    """``text`` with ``llm.background`` set to ``model``, or removed for None.
+def set_in_block(text: str, block: str, key: str, value: str | None) -> str:
+    """``text`` with ``<block>.<key>`` set to ``value``, or removed for None.
 
-    Edited as text so the file's comments and the rest of ``llm`` stay as
+    Edited as text so the file's comments and the rest of the block stay as
     written; the caller checks the result still parses to what was meant.
     """
+    header = re.compile(rf"^{re.escape(block)}:\s*(#.*)?$")
     lines = text.splitlines()
     for i, line in enumerate(lines):
-        if line.startswith("llm:") and not _LLM_BLOCK.match(line):
-            raise SettingsError("llm in the overlay is not a block map; edit it by hand")
-        if not _LLM_BLOCK.match(line):
+        if line.startswith(f"{block}:") and not header.match(line):
+            raise SettingsError(f"{block} in the overlay is not a block map; edit it by hand")
+        if not header.match(line):
             continue
+        # Only the block's own children, at the indent its first one sets.
+        children = [x for x in lines[i + 1 :] if x.strip() and not x.lstrip().startswith("#")]
+        indent = "  "
+        if children and children[0][0] in " \t":
+            indent = children[0][: len(children[0]) - len(children[0].lstrip())]
+        entry = re.compile(rf"^{re.escape(indent)}{re.escape(key)}\s*:")
         j = i + 1
         while j < len(lines) and (not lines[j].strip() or lines[j][0] in " \t"):
-            if re.match(r"^\s+background\s*:", lines[j]):
-                if model is not None:
-                    lines[j] = f"  background: {model}"
+            if entry.match(lines[j]):
+                if value is not None:
+                    lines[j] = f"{indent}{key}: {value}"
                     return "\n".join(lines) + "\n"
                 del lines[j]
-                # An emptied block reads as ``llm: null``, which the merge
-                # would lay over the base config's whole llm map.
+                # An emptied block reads as ``<block>: null``, which the merge
+                # would lay over the base config's whole map.
                 end = i + 1
                 while end < len(lines) and (not lines[end].strip() or lines[end][0] in " \t"):
                     end += 1
@@ -159,13 +181,17 @@ def set_background(text: str, model: str | None) -> str:
                     del lines[i:end]
                 return "\n".join(lines).rstrip("\n") + "\n"
             j += 1
-        if model is not None:
-            lines.insert(i + 1, f"  background: {model}")
+        if value is not None:
+            lines.insert(i + 1, f"{indent}{key}: {value}")
         return "\n".join(lines) + "\n"
-    if model is None:
+    if value is None:
         return text
     body = text.rstrip("\n")
-    return (body + "\n\n" if body else "") + f"llm:\n  background: {model}\n"
+    return (body + "\n\n" if body else "") + f"{block}:\n  {key}: {value}\n"
+
+
+def set_background(text: str, model: str | None) -> str:
+    return set_in_block(text, "llm", "background", model)
 
 
 def set_env(text: str, name: str, value: str) -> str:
@@ -211,12 +237,16 @@ def _replace(path: Path, text: str, mode: int) -> None:
         raise
 
 
-def save(background: str | None, key: str | None) -> dict[str, Any]:
-    """Point the Background slot at ``background`` (None: the base config's)
-    and store ``key`` for its provider when one is given."""
+def save(background: str | None, key: str | None, briefs: bool | None = None) -> dict[str, Any]:
+    """Point the Background slot at ``background`` (None: the base config's),
+    store ``key`` for its provider when one is given, and turn the shared
+    market briefs on or off when ``briefs`` says."""
     overlay_path = overlay_config()
-    if overlay_path is None:
+    app_overlay = _overlay_of(app_config())
+    if overlay_path is None or app_overlay is None:
         raise SettingsError("APP_ENV is not set, so there is no overlay to write")
+    if briefs is False and (background is not None or key):
+        raise SettingsError("Off runs no Background model; choose Off alone")
     models = {m["name"]: m for m in catalog()}
     if background is not None and background not in models:
         raise SettingsError(f"Unknown model: {background}")
@@ -240,14 +270,25 @@ def save(background: str | None, key: str | None) -> dict[str, Any]:
         parsed = yaml.safe_load(after) or {}
         if not isinstance(parsed, dict) or _llm_of(parsed).get("background") != background:
             raise SettingsError("The overlay did not read back as written; edit it by hand")
+        app_before = app_overlay.read_text(encoding="utf-8") if app_overlay.is_file() else (
+            f"# Server overlay on {app_config().name} (APP_ENV). Nested maps merge.\n"
+        )
+        app_after = app_before
+        if briefs is not None:
+            # On is the base config's default, so on removes the override.
+            app_after = set_in_block(app_before, "market_insight", "enabled", None if briefs else "false")
+            read = _briefs_on(yaml.safe_load(app_after) or {})
+            if read is not (None if briefs else False):
+                raise SettingsError("The config overlay did not read back as written; edit it by hand")
         if key is not None and env_key:
             path = env_file()
             text = path.read_text(encoding="utf-8") if path.is_file() else ""
             _replace(path, set_env(text, env_key, key), 0o600)
-        if after != before:
-            mode = overlay_path.stat().st_mode & 0o777 if overlay_path.is_file() else 0o644
-            _replace(overlay_path, after, mode)
-    return {"background": background, "key_written": env_key if key else None}
+        for path, old, new in ((overlay_path, before, after), (app_overlay, app_before, app_after)):
+            if new != old:
+                mode = path.stat().st_mode & 0o777 if path.is_file() else 0o644
+                _replace(path, new, mode)
+    return {"background": background, "key_written": env_key if key else None, "briefs": briefs}
 
 
 def restart_soon() -> bool:

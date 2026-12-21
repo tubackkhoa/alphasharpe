@@ -22,6 +22,8 @@ sandbox:
     memory_limit: 1536m
 """
 
+APP_OVERLAY = "# App overlay.\npacks: [finance, admin]\n"
+
 
 @pytest.fixture
 def files(tmp_path, monkeypatch):
@@ -31,6 +33,10 @@ def files(tmp_path, monkeypatch):
     overlay.write_text(OVERLAY)
     env = tmp_path / ".env"
     env.write_text("DB_HOST=localhost\n# a comment\nOTHER_KEY=keep-me\n")
+    app = tmp_path / "config.yaml"
+    app.write_text("market_insight:\n  enabled: true\n  schedule:\n    enabled: true\n")
+    (tmp_path / "config.dev.yaml").write_text(APP_OVERLAY)
+    monkeypatch.setenv("ADMIN_APP_CONFIG", str(app))
     monkeypatch.setenv("LANGALPHA_CONFIG_FILE", str(base))
     monkeypatch.setenv("ADMIN_ENV_FILE", str(env))
     monkeypatch.setenv("APP_ENV", "dev")
@@ -172,3 +178,51 @@ def test_the_page_never_sees_a_key_value(client, files):
     body = client.get("/admin/api/server").text
     assert "sk-secret-value" not in body
     assert os.environ.get("FPT_API_KEY") is None
+
+
+def test_off_stops_the_briefs_and_drops_the_override(client, files):
+    overlay, env = files
+    app_overlay = overlay.with_name("config.dev.yaml")
+    client.post("/admin/api/server", json={"background": FPT, "key": "sk-abc123="})
+    r = client.post("/admin/api/server", json={"background": None, "briefs": False})
+    assert r.status_code == 200, r.text
+    assert overlay.read_text() == OVERLAY
+    assert yaml.safe_load(app_overlay.read_text()) == {
+        "packs": ["finance", "admin"],
+        "market_insight": {"enabled": False},
+    }
+    shown = client.get("/admin/api/server").json()
+    assert shown["briefs"] is False
+    assert shown["background"] is None
+    # The key stays for the day the model is turned back on.
+    assert "FPT_API_KEY=sk-abc123=" in env.read_text()
+
+    assert client.post("/admin/api/server", json={"background": FPT, "briefs": True}).status_code == 200
+    assert app_overlay.read_text() == APP_OVERLAY
+    assert client.get("/admin/api/server").json()["briefs"] is True
+
+
+def test_off_with_a_model_is_refused(client, files):
+    r = client.post("/admin/api/server", json={"background": FPT, "key": "sk-abc123=", "briefs": False})
+    assert r.status_code == 400
+    assert "Off" in r.json()["detail"]
+    assert files[0].read_text() == OVERLAY
+
+
+def test_the_base_config_turning_briefs_off_shows_as_off(client, files, tmp_path):
+    (tmp_path / "config.yaml").write_text("market_insight:\n  enabled: false\n")
+    assert client.get("/admin/api/server").json()["briefs"] is False
+
+
+def test_only_the_blocks_own_key_is_touched():
+    from src.packs.admin.server_settings import set_in_block
+
+    text = "market_insight:\n  schedule:\n    enabled: true\n  enabled: true\n"
+    assert set_in_block(text, "market_insight", "enabled", "false") == (
+        "market_insight:\n  schedule:\n    enabled: true\n  enabled: false\n"
+    )
+    nested_only = "market_insight:\n  schedule:\n    enabled: true\n"
+    assert set_in_block(nested_only, "market_insight", "enabled", "false") == (
+        "market_insight:\n  enabled: false\n  schedule:\n    enabled: true\n"
+    )
+    assert set_in_block(nested_only, "market_insight", "enabled", None) == nested_only

@@ -166,7 +166,8 @@
     <section class="card" id="server-card" hidden>
       <div class="head"><h2>Background model</h2><span class="faint" id="server-note"></span></div>
       <p class="muted">Runs the shared market briefs, plus titles, personal briefs and web-page reading for users
-        who picked no model of their own, on the deployment's key. Users with their own models keep their keys.</p>
+        who picked no model of their own, on the deployment's key. Users with their own models keep their keys.
+        Off stops the scheduled briefs, so nothing spends a deployment key.</p>
       <div class="server-row">
         <div><label for="bg-model">Model</label><select id="bg-model"></select></div>
         <div><label for="bg-key"><span id="bg-key-name">Key</span><span class="pill" id="bg-key-state" hidden></span></label>
@@ -438,13 +439,16 @@
   // --- Background model ---
   const KEY_STATE = { set: ["online", "Key set"], missing: ["blocked", "No key"], external: ["idle", "Set outside .env"] };
   async function loadServer() { state.server = await call("/admin/api/server"); renderServer(); }
+  const OFF = "__off__";
+  const isOff = () => $("bg-model").value === OFF;
   function chosen() { const v = $("bg-model").value; return state.server.models.find((m) => m.name === v) || null; }
   function renderKey() {
     const m = chosen(), s = state.server, input = $("bg-key"), pill = $("bg-key-state");
     input.value = "";
     if (!m) {
       $("bg-key-name").textContent = "Key"; pill.hidden = true;
-      input.disabled = true; input.placeholder = "Set where the base config's model reads it";
+      input.disabled = true;
+      input.placeholder = isOff() ? "Nothing runs on a deployment key" : "Set where the base config's model reads it";
       return;
     }
     const st = s.keys[m.env_key] || "missing", [cls, label] = KEY_STATE[st];
@@ -455,19 +459,21 @@
   }
   function renderServer() {
     const s = state.server, sel = $("bg-model");
-    sel.replaceChildren(el("option", { value: "", text: "Default from agent_config.yaml (" + (s.default_background || "main model") + ")" }));
+    sel.replaceChildren(
+      el("option", { value: OFF, text: "Off · no market briefs, nothing on a deployment key" }),
+      el("option", { value: "", text: "Default from agent_config.yaml (" + (s.default_background || "main model") + ")" }));
     const groups = new Map();
     for (const m of s.models) {
       if (!groups.has(m.provider)) groups.set(m.provider, el("optgroup", { label: m.provider }));
       groups.get(m.provider).append(el("option", { value: m.name, text: m.display_name + " · " + m.name }));
     }
     sel.append(...groups.values());
-    sel.value = s.background || "";
+    sel.value = s.briefs ? (s.background || "") : OFF;
     sel.disabled = !s.editable;
     $("bg-save").textContent = s.restarts ? "Save & restart" : "Save";
     $("bg-save").disabled = !s.editable;
     $("server-note").textContent = !s.editable ? "Read only: APP_ENV is not set, so there is no overlay to write"
-      : "Main model " + (s.main_model || "—") + " · written to " + s.overlay + " and .env";
+      : "Market briefs " + (s.briefs ? "on" : "off") + " · main model " + (s.main_model || "—") + " · written to the server overlays and .env";
     $("server-card").hidden = false;
     renderKey();
   }
@@ -476,13 +482,14 @@
     if (s.restarts && !confirm("Save and restart the server?\n\nAnyone in the middle of a turn is interrupted for about 40 seconds; their turns resume.")) return;
     const btn = $("bg-save"); btn.disabled = true;
     try {
-      const r = await call("/admin/api/server", { method: "POST", body: { background: m ? m.name : null, key: key || null } });
+      const body = isOff() ? { background: null, briefs: false } : { background: m ? m.name : null, key: key || null, briefs: true };
+      const r = await call("/admin/api/server", { method: "POST", body });
       $("bg-key").value = "";
       if (!r.restarting) { toast("Saved. Restart the server to apply it."); await loadServer(); return; }
       btn.textContent = "Restarting…";
       await new Promise((ok) => setTimeout(ok, 6000));
       for (let i = 0; i < 40; i++) {
-        try { await loadServer(); toast("Restarted with " + (m ? m.display_name : "the default model")); return; }
+        try { await loadServer(); toast(body.briefs === false ? "Restarted with the Background model off" : "Restarted with " + (m ? m.display_name : "the default model")); return; }
         catch (e) { if (e.message === "Signed out") return; await new Promise((ok) => setTimeout(ok, 3000)); }
       }
       toast("The server has not come back yet. Check it.", true);

@@ -159,6 +159,8 @@ class ServerModel(BaseModel):
     background: str | None = None
     #: A new key for that model's provider; None keeps the one set.
     key: str | None = None
+    #: Whether the shared market briefs run; None leaves them as they are.
+    briefs: bool | None = None
 
 
 @router.post(
@@ -167,12 +169,13 @@ class ServerModel(BaseModel):
 )
 async def save_server(body: ServerModel, request: Request) -> Response:
     try:
-        saved = await asyncio.to_thread(server_settings.save, body.background, body.key)
+        saved = await asyncio.to_thread(server_settings.save, body.background, body.key, body.briefs)
     except server_settings.SettingsError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from None
     logger.info(
-        "admin: Background model %s%s from %s",
+        "admin: Background model %s%s%s from %s",
         saved["background"] or "(base config)",
+        "" if saved["briefs"] is None else f", market briefs {'on' if saved['briefs'] else 'off'}",
         f", {saved['key_written']} replaced" if saved["key_written"] else "",
         auth.client_of(request),
     )

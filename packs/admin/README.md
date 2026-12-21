@@ -65,6 +65,13 @@ server reads at boot, and nothing else:
   page, which sees only whether it is set. A key set outside `.env` (the
   service's own environment) shows as such and is changed there.
 
+Off is the third choice: it writes `market_insight.enabled: false` to the
+overlay beside `config.yaml` (`config.dev.yaml`), so the scheduled shared
+briefs, the one job that spends a deployment key unasked, stop, and it drops
+the model override. Users' own models and keys are untouched, and the stored
+key stays for when it is turned back on; choosing a model again removes the
+`enabled` override.
+
 Each file keeps its previous copy beside it as `<name>.admin-prev`. The server
 reads both only at start, so a save then runs `ADMIN_RESTART_COMMAND`, e.g.
 `ADMIN_RESTART_COMMAND="systemctl restart langalpha"` in `.env`; anyone mid-turn
