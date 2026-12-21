@@ -67,7 +67,7 @@ server reads at boot, and nothing else:
 
 Each file keeps its previous copy beside it as `<name>.admin-prev`. The server
 reads both only at start, so a save then runs `ADMIN_RESTART_COMMAND`, e.g.
-`ADMIN_RESTART_COMMAND=systemctl restart langalpha` in `.env`; anyone mid-turn
+`ADMIN_RESTART_COMMAND="systemctl restart langalpha"` in `.env`; anyone mid-turn
 is interrupted for the restart and their turn resumes. Without it the page
 says to restart by hand. Without `APP_ENV` there is no overlay to write and
 the panel is read-only.
