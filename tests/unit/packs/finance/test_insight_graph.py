@@ -11,12 +11,16 @@ from harness.config.core import (
     SandboxConfig,
     SecurityConfig,
 )
-from src.packs.finance.insight_graph import background_client, insight_tools
+from src.packs.finance.insight_graph import (
+    _compacting_on_background,
+    background_client,
+    insight_tools,
+)
 
 
-def _config(background: str | None = "background-model") -> AgentConfig:
+def _config(background: str | None = "background-model", compaction: str | None = None) -> AgentConfig:
     return AgentConfig(
-        llm=LLMConfig(name="main-model", background=background),
+        llm=LLMConfig(name="main-model", background=background, compaction=compaction),
         security=SecurityConfig(),
         logging=LoggingConfig(),
         sandbox=SandboxConfig(daytona=DaytonaConfig(api_key="test-key")),
@@ -81,3 +85,23 @@ def test_no_background_model_runs_the_main_one():
         assert background_client(_config(background=None)) is built
 
     create.assert_called_once_with("main-model", cache_key="thread-1")
+
+
+def test_a_brief_compacts_on_the_background_model_it_runs():
+    """Not the main model, whose key a deployment may not hold."""
+    config = _config()
+    assert _compacting_on_background(config).llm.compaction_name == "background-model"
+    assert config.llm.compaction_name == "main-model"
+
+
+def test_a_named_compaction_model_stands():
+    config = _config(compaction="summary-model")
+    assert _compacting_on_background(config).llm.compaction_name == "summary-model"
+
+
+def test_a_resolved_client_or_no_background_model_leaves_compaction_alone():
+    resolved = _config()
+    resolved.llm_client = MagicMock()
+    assert _compacting_on_background(resolved) is resolved
+    plain = _config(background=None)
+    assert _compacting_on_background(plain) is plain

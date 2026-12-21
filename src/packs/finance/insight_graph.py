@@ -84,6 +84,20 @@ def background_client(config: AgentConfig) -> Any:
     return create_llm(config.llm.background, cache_key=config.cache_key)
 
 
+def _compacting_on_background(config: AgentConfig) -> AgentConfig:
+    """``config`` with a blank compaction model read as the Background one.
+
+    Blank means the model the turn runs, and ``compaction_name`` reads that as
+    the main model, which is right for a chat turn. A brief runs on the
+    Background model, so a deployment whose main model has no key of its own
+    (each user brings theirs) failed to build the brief at all.
+    """
+    llm = config.llm
+    if config.llm_client is not None or llm is None or not llm.background or llm.compaction:
+        return config
+    return config.model_copy(update={"llm": llm.model_copy(update={"compaction": llm.background})})
+
+
 def build_insight_graph(config: AgentConfig) -> Any:
     turn = turn_model(config, None, background_client(config), background=True)
 
@@ -97,7 +111,7 @@ def build_insight_graph(config: AgentConfig) -> Any:
             ToolErrorHandlingMiddleware(),
             ToolResultNormalizationMiddleware(),
             # A brief can fetch enough pages to fill the window.
-            CompactionMiddleware.for_agent(config),
+            CompactionMiddleware.for_agent(_compacting_on_background(config)),
             build_model_resilience_middleware(config, turn),
             AnthropicPromptCachingMiddleware(unsupported_model_behavior="ignore"),
             SystemPromptCacheMiddleware(),
