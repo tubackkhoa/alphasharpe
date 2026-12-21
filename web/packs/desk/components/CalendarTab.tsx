@@ -37,7 +37,7 @@ function EventRow({ event, at }: { event: EconomicEvent; at: number }) {
   return (
     <li className="flex flex-wrap items-center gap-x-5 gap-y-2 py-3">
       <span className="w-16 shrink-0 text-sm" style={{ ...MONO, color: 'var(--color-text-secondary)' }}>
-        {clockTime(at, locale)}
+        {event.time_tba ? t('desk:calendar.timeTbc') : clockTime(at, locale)}
       </span>
       <div className="flex min-w-0 flex-1 basis-56 items-center gap-2">
         <span
@@ -56,11 +56,17 @@ function EventRow({ event, at }: { event: EconomicEvent; at: number }) {
           {event.country}
         </span>
       </div>
-      <dl className="flex gap-4">
-        <Value label={t('desk:calendar.previous')} value={event.previous} />
-        <Value label={t('desk:calendar.estimate')} value={event.estimate} />
-        <Value label={t('desk:calendar.actual')} value={event.actual} strong />
-      </dl>
+      {event.source === 'schedule' ? (
+        <span className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>
+          {t('desk:calendar.scheduled')}
+        </span>
+      ) : (
+        <dl className="flex gap-4">
+          <Value label={t('desk:calendar.previous')} value={event.previous} />
+          <Value label={t('desk:calendar.estimate')} value={event.estimate} />
+          <Value label={t('desk:calendar.actual')} value={event.actual} strong />
+        </dl>
+      )}
     </li>
   );
 }
@@ -86,6 +92,8 @@ export function CalendarTab({ today }: { today: string }) {
     });
 
   const days = events.data ? groupByDay(events.data, shown) : [];
+  // Every row from the publishers' calendars means no data source answered.
+  const scheduleOnly = !!events.data?.length && events.data.every((e) => e.source === 'schedule');
   const dayLabel = (day: string) => {
     if (day === today) return t('desk:calendar.today');
     if (day === shiftDay(today, 1)) return t('desk:calendar.tomorrow');
@@ -116,6 +124,12 @@ export function CalendarTab({ today }: { today: string }) {
           );
         })}
       </div>
+
+      {scheduleOnly ? (
+        <p className="text-sm leading-6" style={{ color: 'var(--color-text-tertiary)' }}>
+          {t('desk:calendar.scheduleOnly')}
+        </p>
+      ) : null}
 
       {events.isPending ? (
         <div role="status" className="flex items-center gap-2 text-sm">

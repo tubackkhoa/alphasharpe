@@ -1,6 +1,6 @@
 """The economic-calendar route (src/server/app/calendar.py): each row's event
-type, the `events` and `impact` filters, the cache, and an empty answer when
-FMP is not configured."""
+type, the `events` and `impact` filters, the cache, and the published
+schedule that fills in what FMP lacks, or everything when FMP is not set up."""
 
 from unittest.mock import AsyncMock, patch
 
@@ -54,19 +54,24 @@ def _fmp(rows):
     return fmp
 
 
-def _patches(fmp, cached=None):
-    cache_get = AsyncMock(return_value=cached)
+def _sched(category, day, event, time="12:30:00", country="US"):
+    return {
+        "date": f"{day} {time}", "country": country, "event": event, "currency": "USD",
+        "previous": None, "estimate": None, "actual": None, "change": None,
+        "impact": "High", "changePercentage": None, "category": category,
+        "source": "schedule", "time_tba": False,
+    }
+
+
+async def _get(client, url, fmp, cached=None, schedule=()):
+    """One request with FMP, the cache and the published schedule stubbed."""
     cache_put = AsyncMock()
-    return (
+    with (
         patch("src.server.app.calendar.FMPClient", return_value=fmp),
-        patch("src.server.app.calendar.economic_cache.get", cache_get),
+        patch("src.server.app.calendar.economic_cache.get", AsyncMock(return_value=cached)),
         patch("src.server.app.calendar.economic_cache.put", cache_put),
-    ), cache_get, cache_put
-
-
-async def _get(client, url, fmp, cached=None):
-    (p1, p2, p3), cache_get, cache_put = _patches(fmp, cached)
-    with p1, p2, p3:
+        patch("src.server.app.calendar.scheduled", lambda f, t: [dict(r) for r in schedule]),
+    ):
         resp = await client.get(url)
     return resp, cache_put
 
@@ -131,12 +136,42 @@ async def test_a_truncated_read_is_served_but_not_cached(client):
     cache_put.assert_not_awaited()
 
 
-async def test_no_fmp_key_answers_empty(client):
+async def test_no_fmp_key_serves_the_published_schedule(client):
+    schedule = [_sched("fomc", "2026-12-09", "Fed Interest Rate Decision", "19:00:00")]
     with (
         patch("src.server.app.calendar.FMPClient", side_effect=ValueError("no key")),
         patch("src.server.app.calendar.economic_cache.get", AsyncMock(return_value=None)),
+        patch("src.server.app.calendar.scheduled", lambda f, t: [dict(r) for r in schedule]),
     ):
-        resp = await client.get("/api/v1/calendar/economic?events=cpi")
+        resp = await client.get("/api/v1/calendar/economic?events=fomc")
+
+    body = resp.json()
+    assert resp.status_code == 200
+    assert body["count"] == 1
+    assert (body["data"][0]["source"], body["data"][0]["actual"]) == ("schedule", None)
+
+
+async def test_a_failed_fmp_read_serves_the_published_schedule(client):
+    fmp = _fmp(ROWS)
+    fmp.get_economic_calendar.side_effect = RuntimeError("502 from FMP")
+    resp, cache_put = await _get(
+        client, "/api/v1/calendar/economic", fmp, schedule=[_sched("nfp", "2026-12-18", "Non Farm Payrolls")]
+    )
 
     assert resp.status_code == 200
-    assert resp.json() == {"data": [], "count": 0}
+    assert [r["category"] for r in resp.json()["data"]] == ["nfp"]
+    cache_put.assert_not_awaited()
+
+
+async def test_the_schedule_fills_only_what_fmp_lacks_that_day(client):
+    schedule = [
+        _sched("cpi", "2026-12-18", "Inflation Rate YoY"),           # FMP has CPI that day
+        _sched("fomc", "2026-12-18", "Fed Interest Rate Decision"),  # and the decision
+        _sched("pce", "2026-12-17", "PCE Price Index YoY"),          # FMP has no PCE
+    ]
+    resp, _ = await _get(client, "/api/v1/calendar/economic?events=fomc,cpi,pce", _fmp(ROWS), schedule=schedule)
+
+    rows = resp.json()["data"]
+    assert [(r["category"], r["source"]) for r in rows] == [
+        ("pce", "schedule"), ("fomc", "fmp"), ("cpi", "fmp"),
+    ]

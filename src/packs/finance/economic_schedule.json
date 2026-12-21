@@ -1,0 +1,116 @@
+{
+  "compiled": "2026-12-21",
+  "about": "Dates of the central bank decisions and data releases the economic calendar classifies, read from each publisher's own calendar on the compiled date. Used when no economic data source answers, and for any day it leaves out. A clock time is given only where the page states one; otherwise the time is left to be confirmed. Refresh at least once a year, and whenever a publisher adds the next year.",
+  "series": [
+    {
+      "category": "fomc",
+      "country": "US",
+      "currency": "USD",
+      "event": "Fed Interest Rate Decision",
+      "zone": "America/New_York",
+      "time": "14:00",
+      "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "dates": ["2026-12-09", "2027-01-27", "2027-03-17", "2027-04-28", "2027-06-09", "2027-07-28", "2027-09-15", "2027-11-17"]
+    },
+    {
+      "category": "fomc",
+      "country": "US",
+      "currency": "USD",
+      "event": "FOMC Monetary Policy Strategy Meeting",
+      "zone": "America/New_York",
+      "time": null,
+      "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "dates": ["2027-10-27"]
+    },
+    {
+      "category": "boe",
+      "country": "GB",
+      "currency": "GBP",
+      "event": "BoE Interest Rate Decision",
+      "zone": "Europe/London",
+      "time": null,
+      "source": "https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates",
+      "dates": ["2026-12-17", "2027-02-04", "2027-03-18", "2027-04-29", "2027-06-17", "2027-07-29", "2027-09-16", "2027-11-04", "2027-12-16"]
+    },
+    {
+      "category": "ecb",
+      "country": "EU",
+      "currency": "EUR",
+      "event": "ECB Interest Rate Decision",
+      "zone": "Europe/Berlin",
+      "time": null,
+      "source": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+      "dates": ["2026-12-17", "2027-02-04", "2027-03-18", "2027-04-29", "2027-06-10", "2027-07-22", "2027-09-09", "2027-10-28", "2027-12-16"]
+    },
+    {
+      "category": "boj",
+      "country": "JP",
+      "currency": "JPY",
+      "event": "BoJ Interest Rate Decision",
+      "zone": "Asia/Tokyo",
+      "time": null,
+      "source": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
+      "dates": ["2026-12-18", "2027-01-22", "2027-03-18", "2027-04-28", "2027-06-11", "2027-07-22", "2027-09-22", "2027-10-29", "2027-12-17"]
+    },
+    {
+      "category": "cpi",
+      "country": "US",
+      "currency": "USD",
+      "event": "Inflation Rate YoY",
+      "zone": "America/New_York",
+      "time": "08:30",
+      "source": "https://www.bls.gov/schedule/news_release/cpi.htm",
+      "dates": ["2026-12-10", "2027-01-13", "2027-02-11", "2027-03-10", "2027-04-13", "2027-05-12", "2027-06-10", "2027-07-14", "2027-08-11", "2027-09-14", "2027-10-14", "2027-11-10", "2027-12-10"]
+    },
+    {
+      "category": "cpi",
+      "country": "GB",
+      "currency": "GBP",
+      "event": "Inflation Rate YoY",
+      "zone": "Europe/London",
+      "time": null,
+      "source": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/latest",
+      "dates": ["2027-01-20"]
+    },
+    {
+      "category": "cpi",
+      "country": "EU",
+      "currency": "EUR",
+      "event": "Inflation Rate YoY Flash",
+      "zone": "Europe/Berlin",
+      "time": null,
+      "source": "https://www.ecb.europa.eu/press/calendars/statscal/html/index.en.html",
+      "dates": ["2027-01-06", "2027-02-02", "2027-03-02", "2027-04-01", "2027-05-03", "2027-06-01", "2027-07-01", "2027-08-03", "2027-09-01", "2027-10-01", "2027-11-04", "2027-12-01"]
+    },
+    {
+      "category": "cpi",
+      "country": "JP",
+      "currency": "JPY",
+      "event": "Inflation Rate YoY",
+      "zone": "Asia/Tokyo",
+      "time": null,
+      "source": "https://www.stat.go.jp/english/data/cpi/1582.html",
+      "dates": ["2026-12-18", "2027-01-22", "2027-02-19", "2027-03-19"]
+    },
+    {
+      "category": "pce",
+      "country": "US",
+      "currency": "USD",
+      "event": "PCE Price Index YoY",
+      "zone": "America/New_York",
+      "time": "08:30",
+      "source": "https://www.bea.gov/news/schedule",
+      "dates": ["2026-12-23", "2027-01-28", "2027-02-25", "2027-03-31", "2027-04-29", "2027-05-27", "2027-06-25", "2027-07-29", "2027-08-25", "2027-09-30", "2027-10-28", "2027-11-24", "2027-12-22"]
+    },
+    {
+      "category": "nfp",
+      "country": "US",
+      "currency": "USD",
+      "event": "Non Farm Payrolls",
+      "zone": "America/New_York",
+      "time": "08:30",
+      "source": "https://www.bls.gov/schedule/news_release/empsit.htm",
+      "dates": ["2026-12-04", "2027-01-08", "2027-02-05", "2027-03-05", "2027-04-02", "2027-05-07", "2027-06-04", "2027-07-02", "2027-08-06", "2027-09-03", "2027-10-08", "2027-11-05", "2027-12-03"]
+    }
+  ]
+}

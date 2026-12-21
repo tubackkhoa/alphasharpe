@@ -178,6 +178,9 @@
     },
     "errors": {
       "load": "The calendar couldn't be loaded. Try again in a moment."
-    }
+    },
+    "timeTbc": "Time TBC",
+    "scheduled": "Official schedule",
+    "scheduleOnly": "Dates come from the central banks' and statistics agencies' own calendars. Forecasts and actual values appear once a market data source is connected."
   }
 }

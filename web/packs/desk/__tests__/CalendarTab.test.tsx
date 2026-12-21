@@ -25,6 +25,8 @@ const event = (date: string, name: string, category: string, actual: number | nu
   actual,
   impact: 'High',
   category,
+  source: 'fmp',
+  time_tba: false,
 });
 
 // Midday UTC, so the days are the same in every test machine's zone.
@@ -80,6 +82,18 @@ describe('the Desk calendar', () => {
     await userEvent.click(screen.getByRole('button', { name: copy.calendar.category.fomc }));
     await userEvent.click(screen.getByRole('button', { name: copy.calendar.category.nfp }));
     expect(screen.getByText(copy.calendar.empty.filtered)).toBeInTheDocument();
+  });
+
+  it('labels rows from the official schedule and says values need a data source', async () => {
+    answer([
+      { ...event('2026-12-18 12:00:00', 'BoE Interest Rate Decision', 'boe'), previous: null, estimate: null, source: 'schedule', time_tba: true },
+    ]);
+    renderWithProviders(<CalendarTab today={TODAY} />);
+    expect(await screen.findByText('BoE Interest Rate Decision')).toBeInTheDocument();
+    expect(screen.getByText(copy.calendar.scheduleOnly)).toBeInTheDocument();
+    expect(screen.getByText(copy.calendar.scheduled)).toBeInTheDocument();
+    expect(screen.getByText(copy.calendar.timeTbc)).toBeInTheDocument();
+    expect(screen.queryByText(copy.calendar.actual)).not.toBeInTheDocument();
   });
 
   it('says so when the server has no events', async () => {

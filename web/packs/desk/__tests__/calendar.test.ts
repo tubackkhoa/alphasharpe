@@ -13,6 +13,8 @@ const row = (date: string, event: string, category: EventCategory | null): Econo
   actual: null,
   impact: 'High',
   category,
+  source: 'fmp',
+  time_tba: false,
 });
 
 const ALL = new Set<EventCategory>(['fomc', 'boe', 'ecb', 'boj', 'cpi', 'pce', 'nfp', 'adp']);

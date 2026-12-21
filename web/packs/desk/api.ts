@@ -194,6 +194,10 @@ export interface EconomicEvent {
   actual: number | null;
   impact: string | null;
   category: EventCategory | null;
+  /** `schedule`: from the publisher's own calendar, with no values. */
+  source: 'fmp' | 'schedule';
+  /** The publisher gives the day but no clock time. */
+  time_tba: boolean;
 }
 
 /** The classified events between two days, both `YYYY-MM-DD`; other rows are left on the server. */

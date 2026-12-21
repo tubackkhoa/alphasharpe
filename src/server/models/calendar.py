@@ -1,6 +1,6 @@
 """Pydantic models for calendar endpoints (economic releases & earnings)."""
 
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -23,6 +23,13 @@ class EconomicEvent(BaseModel):
     category: Optional[EventCategory] = Field(
         None,
         description="fomc, boe, ecb, boj (rate decisions) or cpi, pce, nfp, adp (releases); null for any other event",
+    )
+    source: Literal["fmp", "schedule"] = Field(
+        "fmp",
+        description="fmp: the data provider's row; schedule: the publisher's own calendar, with no values",
+    )
+    time_tba: bool = Field(
+        False, description="True when the publisher gives the day but no clock time"
     )
 
 
