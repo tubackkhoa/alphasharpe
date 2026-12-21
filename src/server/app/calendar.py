@@ -9,12 +9,14 @@ from typing import Optional
 from fastapi import APIRouter, HTTPException, Query
 
 from src.data_client.fmp.fmp_client import FMPClient
+from src.packs.finance.economic_events import classify, parse_categories
 from src.server.models.calendar import (
     EarningsCalendarResponse,
     EarningsEvent,
     EconomicCalendarResponse,
     EconomicEvent,
 )
+from src.server.services.cache import economic_cache_service as economic_cache
 from src.server.services.cache.earnings_cache_service import EarningsCacheService
 from src.server.dependencies.principal import DataReadUserId
 
@@ -23,6 +25,8 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1/calendar", tags=["Calendar"])
 
 _earnings_cache = EarningsCacheService()
+
+_IMPACTS = frozenset({"low", "medium", "high"})
 
 
 def _default_dates(
@@ -41,6 +45,33 @@ def _default_dates(
     return from_date, to_date
 
 
+def _parse_impact(raw: Optional[str]) -> Optional[frozenset[str]]:
+    if raw is None or not raw.strip():
+        return None
+    levels = {part.strip().lower() for part in raw.split(",") if part.strip()}
+    unknown = sorted(levels.difference(_IMPACTS))
+    if unknown:
+        raise HTTPException(status_code=422, detail=f"unknown impact: {', '.join(unknown)}")
+    return frozenset(levels)
+
+
+def _economic_events(
+    items: list[dict],
+    categories: Optional[frozenset[str]],
+    impacts: Optional[frozenset[str]],
+) -> list[EconomicEvent]:
+    """Each row with its category, kept when it passes both filters."""
+    events = []
+    for item in items:
+        event = EconomicEvent(**{**item, "category": classify(item.get("country"), item.get("event"))})
+        if categories is not None and event.category not in categories:
+            continue
+        if impacts is not None and (event.impact or "").lower() not in impacts:
+            continue
+        events.append(event)
+    return events
+
+
 @router.get("/economic", response_model=EconomicCalendarResponse)
 async def get_economic_calendar(
     user_id: DataReadUserId,
@@ -50,9 +81,28 @@ async def get_economic_calendar(
     to_date: Optional[str] = Query(
         None, alias="to", description="End date (YYYY-MM-DD). Defaults to 7 days after from."
     ),
+    events: Optional[str] = Query(
+        None,
+        description="Comma list of event types to keep: fomc, boe, ecb, boj, cpi, pce, nfp, adp.",
+    ),
+    impact: Optional[str] = Query(
+        None, description="Comma list of impact levels to keep: low, medium, high."
+    ),
 ) -> EconomicCalendarResponse:
-    """Get upcoming and past economic data releases (GDP, CPI, etc.)."""
+    """Get upcoming and past economic data releases (GDP, CPI, etc.), each with
+    its event type when it is one of the central bank decisions or releases
+    `events` names."""
     from_date, to_date = _default_dates(from_date, to_date)
+    try:
+        categories = parse_categories(events)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from None
+    impacts = _parse_impact(impact)
+
+    cached = await economic_cache.get(from_date, to_date)
+    if cached is not None:
+        rows = _economic_events(cached, categories, impacts)
+        return EconomicCalendarResponse(data=rows, count=len(rows))
 
     try:
         fmp_client = FMPClient()
@@ -65,8 +115,12 @@ async def get_economic_calendar(
             raw = await fmp_client.get_economic_calendar(
                 from_date=from_date, to_date=to_date
             )
-            events = [EconomicEvent(**item) for item in (raw or [])]
-            return EconomicCalendarResponse(data=events, count=len(events))
+            items = list(raw or [])
+            # A cut read is served but not kept, as the earnings route does.
+            if not getattr(raw, "truncated", False):
+                await economic_cache.put(items, from_date, to_date)
+            rows = _economic_events(items, categories, impacts)
+            return EconomicCalendarResponse(data=rows, count=len(rows))
         finally:
             await fmp_client.close()
 

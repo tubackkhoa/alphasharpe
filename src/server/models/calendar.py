@@ -4,6 +4,8 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
+from src.packs.finance.economic_events import EventCategory
+
 
 class EconomicEvent(BaseModel):
     """Single economic data release event."""
@@ -18,6 +20,10 @@ class EconomicEvent(BaseModel):
     change: Optional[float] = Field(None, description="Change from previous")
     impact: Optional[str] = Field(None, description="Impact level (Low, Medium, High)")
     changePercentage: Optional[float] = Field(None, description="Change percentage")
+    category: Optional[EventCategory] = Field(
+        None,
+        description="fomc, boe, ecb, boj (rate decisions) or cpi, pce, nfp, adp (releases); null for any other event",
+    )
 
 
 class EconomicCalendarResponse(BaseModel):
