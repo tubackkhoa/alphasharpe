@@ -1,6 +1,6 @@
 {
   "section": { "channels": "Chat apps" },
-  "definition": { "channels": "Talk to the agent from Telegram, and get automation results there" },
+  "definition": { "channels": "Talk to the agent from Telegram or WhatsApp, and get automation results there" },
   "channelsPage": {
     "loading": "Loading chat apps…",
     "loadFailed": "Chat apps could not be loaded. Try again in a moment.",
@@ -10,6 +10,7 @@
     "linkDesc": "Link your account once; then message the bot and the agent answers there.",
     "notLinked": "Not linked. Link it to message the agent from {{app}}.",
     "pending": "Open the link and press Start in the chat with {{bot}}. The link works once, for 15 minutes.",
+    "pendingWhatsapp": "Open the link and send the message it fills in to {{number}}. The link works once, for 15 minutes.",
     "linkedAs": "Linked as {{name}}",
     "link": "Link",
     "open": "Open {{app}}",

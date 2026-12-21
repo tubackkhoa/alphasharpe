@@ -49,7 +49,10 @@ function AppLink({ app, pending, onPending }: {
         name: linked.username ? `@${linked.username}` : (linked.display_name ?? ''),
       })
     : pending
-      ? t('settings:channelsPage.pending', { bot: `@${pending.bot}` })
+      ? app.app === 'whatsapp'
+        // A WhatsApp link opens a chat with the business number, the code filled in.
+        ? t('settings:channelsPage.pendingWhatsapp', { number: `+${pending.bot}` })
+        : t('settings:channelsPage.pending', { bot: `@${pending.bot}` })
       : t('settings:channelsPage.notLinked', { app: app.label });
 
   return (

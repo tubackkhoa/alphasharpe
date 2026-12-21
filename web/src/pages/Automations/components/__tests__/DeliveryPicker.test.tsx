@@ -110,6 +110,25 @@ describe('the delivery picker', () => {
     expect(api.getDeliveryOptions).toHaveBeenCalledWith('ws-1');
   });
 
+  it('offers a linked WhatsApp after Telegram, and picks its DM', async () => {
+    const dm = (app: string, name: string) => ({
+      chats: [{ address: `${app}:@me`, name, kind: 'dm' as const }],
+      default: { address: `${app}:@me`, name, via: 'dm' as const },
+      error: null,
+    });
+    serve({ enabled: true, workspace_id: 'ws-1', apps: { whatsapp: dm('whatsapp', 'WhatsApp DM'), telegram: dm('telegram', 'Telegram DM (@tu)') } });
+    renderPicker();
+    const list = await openList();
+
+    expect(within(list).getAllByRole('group').map((g) => within(g).getAllByRole('option')[1].textContent)).toEqual([
+      'Telegram DM (@tu)',
+      'WhatsApp DM',
+    ]);
+    expect(within(list).getByText('WhatsApp')).toBeInTheDocument();
+    fireEvent.click(within(list).getByRole('option', { name: 'WhatsApp DM' }));
+    expect(picked()).toEqual(['whatsapp:@me']);
+  });
+
   it('says where an app’s Default lands, and how it got there', async () => {
     serve({
       ...OPTIONS,

@@ -29,7 +29,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from src.packs.channels import apps, backend, bots, store
+from src.packs.channels import apps, backend, bots, store, window
 from src.packs.channels import settings as channel_settings
 from src.packs.channels.apps import App, Bot, Inbound, SendFailed
 
@@ -58,6 +58,16 @@ SURFACE_RULES = {
         "italic, code, links, lists and quotes; a table becomes monospace text and math "
         "stays as written. A message over 4,096 characters is split, so attach a file "
         "for detail. A workspace path written as a link does not open there."
+    ),
+    "whatsapp": (
+        "Surface whatsapp: the user is in a chat with you on WhatsApp, most likely on "
+        "a phone. Your final answer is posted to that chat unless you sent text to it "
+        "with send_message during this turn, so never repeat in it what you already "
+        "sent. Write short and plain, the answer first. WhatsApp shows bold, italic, "
+        "strikethrough, code, lists and quotes; a heading becomes a bold line, a table "
+        "monospace text, a link its text and address, and math stays as written. A "
+        "message over 4,096 characters is split, so attach a file for detail. A "
+        "workspace path written as a link does not open there."
     ),
 }
 
@@ -115,13 +125,14 @@ async def new_code(user_id: str, app: App) -> dict[str, Any]:
 
 
 async def receive(app: App, bot: Bot, payload: dict[str, Any]) -> None:
-    """Record an update and hand it to a handler; a redelivered one is
-    recorded already and starts nothing."""
-    update_id = app.update_id(payload)
-    if update_id is None:
-        return
-    if await store.record_update(app.name, bot.id, update_id, payload):
-        schedule(app.name, bot.id, update_id)
+    """Record each update a webhook call carries and hand it to a handler;
+    a redelivered one is recorded already and starts nothing."""
+    for update in app.updates(payload):
+        update_id = app.update_id(update)
+        if update_id is None:
+            continue
+        if await store.record_update(app.name, bot.id, update_id, update):
+            schedule(app.name, bot.id, update_id)
 
 
 def schedule(app_name: str, bot_id: str, update_id: str) -> None:
@@ -206,6 +217,8 @@ async def _handle(via: Via, message: Inbound) -> None:
             f"Chat apps, and choose Link next to {via.app.label}.",
         )
         return
+    # The user wrote: what an app's reply window held for them goes first.
+    await window.release(via.app, via.bot, identity)
     if command in ("start", "help"):
         await via.say(message.chat_id, f"Your account is linked. {_HELP}")
         return

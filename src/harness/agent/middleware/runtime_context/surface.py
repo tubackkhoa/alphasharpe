@@ -39,6 +39,7 @@ KNOWN_SURFACES: frozenset[str] = frozenset(
         "discord",
         "feishu",
         "imessage",
+        "whatsapp",
     }
 )
 
@@ -57,6 +58,7 @@ CHAT_APP_NAMES: dict[str, str] = {
     "telegram": "Telegram",
     "imessage": "iMessage",
     "feishu": "Feishu",
+    "whatsapp": "WhatsApp",
 }
 
 

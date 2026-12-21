@@ -45,6 +45,7 @@ class Telegram:
     text_limit = fmt.LIMIT
     file_limit = 20 * 1024 * 1024
     vault_secret = "TELEGRAM_BOT_TOKEN"
+    reply_window = None
 
     def __init__(self) -> None:
         # Execution context only: bot handles asked once per process.
@@ -91,10 +92,13 @@ class Telegram:
         ).hexdigest()
         return Bot(bot_id, token.strip(), secret)
 
-    def webhook_ok(self, bot: Bot, headers: dict[str, str]) -> bool:
+    def webhook_ok(self, bot: Bot, headers: dict[str, str], body: bytes = b"") -> bool:
         return matches(headers.get("x-telegram-bot-api-secret-token"), bot.secret)
 
     # -- inbound ----------------------------------------------------------
+
+    def updates(self, payload: dict) -> list[dict]:
+        return [payload]
 
     def update_id(self, payload: dict) -> str | None:
         value = payload.get("update_id")
@@ -296,6 +300,9 @@ class Telegram:
         if response.status_code != 200:
             raise SendFailed(f"{file.name} could not be downloaded from Telegram.")
         return response.content
+
+    async def send_notice(self, bot: Bot, chat_id: str) -> str:
+        raise SendFailed("Telegram has no reply window to notify past.")
 
     async def typing(self, bot: Bot, chat_id: str) -> None:
         try:

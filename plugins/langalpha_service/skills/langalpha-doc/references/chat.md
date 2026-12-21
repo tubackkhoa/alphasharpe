@@ -1,6 +1,6 @@
 # Chat Apps
 
-This page applies when you have `send_message` and `list_message_targets`: the user has connected chat apps such as Slack, Discord, Telegram, iMessage or Feishu, and you can message them there.
+This page applies when you have `send_message` and `list_message_targets`: the user has connected chat apps such as Slack, Discord, Telegram, iMessage, Feishu or WhatsApp, and you can message them there.
 
 ## Which rules apply
 
@@ -47,4 +47,5 @@ In a chat the user sees what you send, not your updates between tool calls.
 - **Telegram**: a dollar sign before a digit is shown as money, not math. If Telegram refuses the rich format, the message is resent as simpler text: 4,096 characters, tables as monospace text, math as written. Prefer short messages. On a server that runs its own Telegram bot (Telegram offered only as `telegram:@me`), every message is split at 4,096 characters, tables are monospace text, math stays as written, and only PNG, JPEG and WebP show as photos.
 - **iMessage**: plain text only. Write plain sentences and short lists, and write URLs out in full. Keep it to one message: several in a row read as spam and can get the line filtered.
 - **Feishu**: each message is a card. An image written in Markdown with a public web address shows as a picture in it.
+- **WhatsApp**: bold, italic, strikethrough, code, lists and quotes show; a heading becomes a bold line, a table monospace text, a link its text and address, and math stays as written. A message is split at 4,096 characters. PNG and JPEG up to 5 MB show as images; other files go as documents. More than 24 hours after the user's last message WhatsApp takes only a notice: the user is told an update is waiting, and your text and files are posted when they next write. The send still succeeds and says so; don't resend or send it elsewhere.
 - **Every app**: a workspace path written as a link does not open in a chat. Attach the file.

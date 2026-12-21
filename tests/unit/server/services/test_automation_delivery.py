@@ -381,6 +381,7 @@ class TestTheRunASendNames:
             ("telegram:-5", "telegram:-5/9", "telegram:-6/9"),
             ("discord:1/2", "discord:1/2/3", "discord:1/3/2"),
             ("imessage:any;+;chat7", "imessage:any;+;chat7", "imessage:any;+;chat8"),
+            ("whatsapp:@me", "whatsapp", "telegram:@me"),
         ],
         ids=[
             "a DM written bare",
@@ -388,6 +389,7 @@ class TestTheRunASendNames:
             "a Telegram topic",
             "a Discord thread",
             "an iMessage group",
+            "a WhatsApp DM",
         ],
     )
     def test_each_apps_spellings(self, address, target, other):
@@ -475,6 +477,7 @@ class TestTheReminder:
             ("imessage", None, "your iMessage DM `imessage`"),
             ("telegram:@me", None, "your Telegram DM `telegram:@me`"),
             ("telegram:-100", None, "Telegram `telegram:-100`"),
+            ("whatsapp:@me", None, "your WhatsApp DM `whatsapp:@me`"),
             ("discord:G/C", "#ops", "Discord `discord:G/C`"),
         ],
     )

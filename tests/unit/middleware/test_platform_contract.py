@@ -31,6 +31,10 @@ from harness.agent.middleware.runtime_context import (
     parse_surface,
     split_surface,
 )
+from harness.agent.middleware.runtime_context.surface import (
+    BUILT_IN_SURFACES,
+    CHAT_APP_NAMES,
+)
 
 NOW = datetime(2026, 9, 8, 15, 2, tzinfo=UTC)
 
@@ -181,6 +185,11 @@ class TestTheReadersAgree:
 
         assert ChatRequest(platform=surface).platform == surface
         assert parse_surface(ChatRequest(platform=surface).platform).name == surface
+
+    def test_whatsapp_is_a_known_chat_app(self):
+        assert "whatsapp" in KNOWN_SURFACES
+        assert "whatsapp" not in BUILT_IN_SURFACES
+        assert CHAT_APP_NAMES["whatsapp"] == "WhatsApp"
 
     @pytest.mark.parametrize("surface", ["web", "market_view"])
     def test_the_surfaces_langalpha_renders_state_a_line_of_their_own(self, surface):

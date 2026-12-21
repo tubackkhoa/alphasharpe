@@ -5,20 +5,23 @@
   the service token reaches them, since it acts as any user.
 - ``/{app}/webhook`` and ``/{app}/webhook/{bot_id}``: where the app posts
   the deployment bot's updates and a user bot's, each checked by its bot's
-  secret.
+  secret or signature. ``GET /whatsapp/webhook`` answers Meta's check of the
+  address.
 - ``/apps``: the signed-in person's linking and own bot, for the Settings
   panel.
 """
 
 from __future__ import annotations
 
+import json
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 
 from src.packs.channels import apps, backend, bots, gateway, inbound, store
 from src.packs.channels.apps import DEPLOYMENT, App, SendFailed
+from src.packs.channels.apps.whatsapp import WHATSAPP
 from src.packs.channels.config import ROUTE_PREFIX, service_user
 from src.server.pack_api.http import CurrentUserId
 
@@ -40,9 +43,9 @@ def _answered(call):
     return run
 
 
-async def _body(request: Request) -> dict[str, Any]:
+async def _body(request: Request, raw: bytes | None = None) -> dict[str, Any]:
     try:
-        body = await request.json()
+        body = json.loads(raw) if raw is not None else await request.json()
     except ValueError as e:
         raise HTTPException(status_code=422, detail="The body is not JSON.") from e
     if not isinstance(body, dict):
@@ -129,10 +132,23 @@ async def _webhook(app: str, bot_id: str, request: Request) -> dict[str, bool]:
     bot = await bots.of_webhook(found, bot_id)
     if bot is None:
         raise HTTPException(status_code=404, detail="Not found")
-    if not found.webhook_ok(bot, {k.lower(): v for k, v in request.headers.items()}):
+    raw = await request.body()
+    if not found.webhook_ok(
+        bot, {k.lower(): v for k, v in request.headers.items()}, raw
+    ):
         raise HTTPException(status_code=401, detail="Invalid webhook secret")
-    await inbound.receive(found, bot, await _body(request))
+    await inbound.receive(found, bot, await _body(request, raw))
     return {"ok": True}
+
+
+@router.get("/whatsapp/webhook", response_class=PlainTextResponse)
+async def whatsapp_verify(request: Request) -> str:
+    """Meta's check of the webhook address: the challenge echoed when the
+    verify token matches."""
+    challenge = WHATSAPP.verify(dict(request.query_params))
+    if challenge is None:
+        raise HTTPException(status_code=403, detail="Verification failed")
+    return challenge
 
 
 @router.post("/{app}/webhook")
@@ -176,7 +192,8 @@ async def list_apps(user_id: CurrentUserId) -> dict[str, Any]:
                 "app": name,
                 "label": app.label,
                 "deployment_bot": app.deployment_bot() is not None,
-                "own_bots": bots.webhook_url(app, "0") is not None,
+                "own_bots": bool(app.vault_secret)
+                and bots.webhook_url(app, "0") is not None,
                 "vault_secret": app.vault_secret,
                 "own_bot": {"username": own["username"]} if own else None,
                 "linked": (

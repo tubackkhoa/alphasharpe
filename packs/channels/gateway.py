@@ -12,7 +12,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from src.packs.channels import apps, backend, bots, store
+from src.packs.channels import apps, backend, bots, store, window
 from src.packs.channels import settings as channel_settings
 from src.packs.channels.apps import App, Bot, SendFailed
 
@@ -236,6 +236,35 @@ async def _deliver(
             **_failed("unavailable", f"{message} Nothing was sent.", address, current),
             "_text_sent": False,
         }
+    if text.strip() or refs:
+        held = await window.hold(
+            app,
+            bot,
+            identity,
+            text,
+            [
+                {
+                    "path": str(r.get("path") or ""),
+                    "workspace_id": r.get("workspace_id") or body.get("workspace_id"),
+                }
+                for r in refs
+            ],
+        )
+        if held is not None:
+            return {
+                "status": "sent",
+                "code": None,
+                "message": held.message(app),
+                "address": address,
+                "current": current,
+                "duplicate": False,
+                "files": [
+                    {"path": r.get("path"), "status": "sent", "reason": None}
+                    for r in refs
+                ],
+                "path": held.path,
+                "_text_sent": bool(text.strip()),
+            }
     if text.strip():
         try:
             await app.send_text(bot, chat_id, text)
@@ -306,7 +335,7 @@ async def _deliver(
     else:
         status, code = "sent", None
         message = "Sent to this conversation." if current else f"Sent to {app.label}."
-    return {
+    out = {
         "status": status,
         "code": code,
         "message": message,
@@ -316,6 +345,9 @@ async def _deliver(
         "files": files,
         "_text_sent": text_sent,
     }
+    if app.reply_window is not None:
+        out["path"] = "window"
+    return out
 
 
 # -- settings ----------------------------------------------------------------------
@@ -615,7 +647,7 @@ async def finish_run(
             continue
         if address not in posted:
             posted[address] = await _post(linked, address, text)
-        via, error = posted[address]
+        via, error, path = posted[address]
         rows.append(
             {
                 **row,
@@ -623,6 +655,7 @@ async def finish_run(
                 if via is None
                 else ("fallback" if status == "completed" else "notice"),
                 "error": error,
+                **({"path": path} if path else {}),
             }
         )
     await store.save_finish(execution_id, rows, body.get("thread_id"))
@@ -631,22 +664,28 @@ async def finish_run(
 
 async def _post(
     linked: dict[str, dict[str, Any]], address: str, text: str
-) -> tuple[str | None, str | None]:
-    """Post ``text`` to an address; answers (``"posted"``, None) or (None, why)."""
+) -> tuple[str | None, str | None, str | None]:
+    """Post ``text`` to an address; answers (``"posted"``, None, path) or
+    (None, why, None). The path is the reply window's, for an app with one:
+    ``window`` when it went, ``template`` or ``held`` when it waits for the
+    user's reply."""
     app = apps.get(_app_of(address))
     identity = linked.get(app.name) if app else None
     if app is None or identity is None:
-        return None, "The chat is no longer linked."
+        return None, "The chat is no longer linked.", None
     try:
         bot: Bot = await bots.of(app, identity["bot_id"])
+        held = await window.hold(app, bot, identity, text, [])
+        if held is not None:
+            return "posted", None, held.path
         await app.send_text(bot, identity["chat_id"], text)
     except bots.NoBot as e:
-        return None, str(e)
+        return None, str(e), None
     except backend.BackendError:
-        return None, "The bot's token could not be read."
+        return None, "The bot's token could not be read.", None
     except SendFailed as e:
-        return None, e.message
-    return "posted", None
+        return None, e.message, None
+    return "posted", None, "window" if app.reply_window is not None else None
 
 
 def cli(app_name: str) -> dict[str, Any]:

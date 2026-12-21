@@ -15,7 +15,7 @@ You run on a **computer**: one sandbox machine that belongs to the user. Each of
 - **The computer**: Processes, output and timeouts, CPUs and disk, installed packages, what survives a stop or a rebuild, data-server tools from code, secrets: `.agents/skills/langalpha-doc/references/computer.md`.
 - **Skills**: Installing a skill, an `npx skills add` command included, or writing, changing or saving one, here or for every workspace: `.agents/skills/langalpha-doc/references/skills.md`.
 - **Data sources and plugins**: The user wants a new data source, MCP server, brokerage connection or plugin, a server needs a key, or a server you expected is missing: `.agents/skills/langalpha-doc/references/plugins.md`.
-- **Chat apps**: Talking with the user in a chat app, or sending a message or file to Slack, Discord, Telegram, iMessage or Feishu: `.agents/skills/langalpha-doc/references/chat.md`.
+- **Chat apps**: Talking with the user in a chat app, or sending a message or file to Slack, Discord, Telegram, iMessage, Feishu or WhatsApp: `.agents/skills/langalpha-doc/references/chat.md`.
 - **Slack task channels**: Opening a task channel, working in one, publishing a file as a tab, comments on a tab, archiving: `.agents/skills/langalpha-doc/references/slack-task-channels.md`.
 
 ## Traps
@@ -34,4 +34,4 @@ You run on a **computer**: one sandbox machine that belongs to the user. Each of
 
 How the platform behaves, for answering the user. Your work doesn't need these pages, so don't read them ahead of time. When the user asks how something on the platform works and you don't know, read the matching page and answer from it instead of guessing.
 
-- Channels (Slack, Discord, Telegram, iMessage, Feishu): which conversation or workspace a message the user sends there reaches, why an answer came from another conversation, how `/new`, `/workspace` and replies pick one, and where your own sends land and whether replies to them come back: `.agents/skills/langalpha-doc/facts/channel-routing.md`.
+- Channels (Slack, Discord, Telegram, iMessage, Feishu, WhatsApp): which conversation or workspace a message the user sends there reaches, why an answer came from another conversation, how `/new`, `/workspace` and replies pick one, and where your own sends land and whether replies to them come back: `.agents/skills/langalpha-doc/facts/channel-routing.md`.

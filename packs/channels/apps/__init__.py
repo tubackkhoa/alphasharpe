@@ -7,11 +7,16 @@ call names the ``Bot`` it goes through: the deployment's, or one a user
 brought, which ``bots`` looks up per link. Only direct chats are in scope,
 so an app's one chat per user is its direct messages, addressed
 ``<app>:@me``.
+
+An app may limit when a bot can write unasked (``reply_window``): past it
+the gateway holds what it would send, posts the app's ``send_notice``, and
+sends what it held when the user next writes (``window``).
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import timedelta
 from typing import Protocol
 
 #: The id of the deployment's own bot, which has no row of its own.
@@ -72,8 +77,12 @@ class App(Protocol):
     label: str
     #: Bytes one file may be.
     file_limit: int
-    #: The vault secret a user keeps their own bot's token under.
+    #: The vault secret a user keeps their own bot's token under; empty
+    #: where a user can't bring a bot of their own.
     vault_secret: str
+    #: How long after the user's last message the bot may write freely;
+    #: None for no limit.
+    reply_window: timedelta | None
 
     def configured(self) -> bool:
         """Whether this deployment can take the app's webhooks at all."""
@@ -87,8 +96,14 @@ class App(Protocol):
         """A user's bot from its token."""
         ...
 
-    def webhook_ok(self, bot: Bot, headers: dict[str, str]) -> bool:
-        """Whether an inbound call carries the bot's secret."""
+    def webhook_ok(self, bot: Bot, headers: dict[str, str], body: bytes = b"") -> bool:
+        """Whether an inbound call (its lowercased headers and raw body)
+        carries the bot's secret or signature."""
+        ...
+
+    def updates(self, payload: dict) -> list[dict]:
+        """The updates one webhook call carries, each recorded and handled
+        on its own."""
         ...
 
     def update_id(self, payload: dict) -> str | None:
@@ -112,6 +127,12 @@ class App(Protocol):
 
     async def fetch(self, bot: Bot, file: InboundFile) -> bytes:
         """The bytes of a file the user sent."""
+        ...
+
+    async def send_notice(self, bot: Bot, chat_id: str) -> str:
+        """Tell the user, past ``reply_window``, that an update waits for
+        their reply; answers the message id. Raises ``SendFailed`` where the
+        app can't."""
         ...
 
     async def typing(self, bot: Bot, chat_id: str) -> None:
@@ -141,8 +162,9 @@ def address(app: str) -> str:
 def all_apps() -> dict[str, App]:
     """Every app this build speaks, by name, configured or not."""
     from src.packs.channels.apps.telegram import TELEGRAM
+    from src.packs.channels.apps.whatsapp import WHATSAPP
 
-    return {TELEGRAM.name: TELEGRAM}
+    return {TELEGRAM.name: TELEGRAM, WHATSAPP.name: WHATSAPP}
 
 
 def get(name: str) -> App | None:
