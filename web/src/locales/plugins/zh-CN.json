@@ -534,6 +534,7 @@
     "empty": "还没有添加。",
     "addOne": "添加连接器",
     "capUsed": "已用 {{used}} / {{max}}",
+    "capUsedPlan": "{{plan}} 套餐已用 {{used}} / {{max}}",
     "lineSignIn": "登录后即可使用",
     "lineNotChecked": "尚未检查",
     "lineChecking": "正在检查…",
@@ -954,6 +955,7 @@
       "triggerTaken": "/{{name}} 已是另一个技能的命令。请在 SKILL.md 中为你的技能改名。",
       "commandOf": "/{{name}} 已是 {{other}} 的命令。请在 SKILL.md 中为你的技能改名，或给 {{other}} 换一个命令。",
       "countCap": "你已有 {{max}} 个技能，达到账户上限。请删除一个不再使用的技能后再上传。",
+      "countCapPlan": "你的 {{plan}} 套餐最多可有 {{max}} 个技能。请删除一个不再使用的技能后再上传。",
       "storageCap": "你的技能已占满账户的 {{max}} 空间。请删除一个不再使用的技能后再上传。",
       "unsafePath": "{{path}} 包含技能文件名不能使用的字符（如引号、$ 或 ;），或以连字符开头。请改名后重试。",
       "notRegular": "{{path}} 是链接或特殊文件。请换成实际文件后重试。",
@@ -1191,6 +1193,7 @@
     "create": "创建",
     "availableNextTurn": "从下一轮起可用。",
     "copyStartsOff": "与 {{name}} 一样默认关闭。创建后开启即可使用。",
-    "atLimit": "你已有 {{count}} 个自己的子 Agent，已达上限。移除一个后才能再添加。"
+    "atLimit": "你已有 {{count}} 个自己的子 Agent。移除一个后才能再添加。",
+    "atLimitPlan": "你的 {{plan}} 套餐最多可有 {{count}} 个自己的子 Agent。移除一个后才能再添加。"
   }
 }

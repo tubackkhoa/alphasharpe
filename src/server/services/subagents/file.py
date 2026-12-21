@@ -34,6 +34,7 @@ from src.server.agent_files.db_json_route import (
 )
 from harness.core.paths import SUBAGENT_FILE_NAME
 from harness.core.sandbox.livefs_mount import CallContext
+from src.server.services import plan_limits
 
 from .context import list_connectors, load_context, load_main_values
 from .frontmatter import FrontmatterFault, load_frontmatter, unsavable_char
@@ -42,7 +43,6 @@ from .rules import (
     EDITABLE_KEYS,
     INHERIT,
     INHERITABLE_KEYS,
-    MAX_CUSTOM,
     WRITABLE_KEYS,
     FieldError,
     SubagentInvalid,
@@ -584,6 +584,7 @@ async def readme(user_id: str) -> str:
 
     providers, pairs, levels = _search_lines()
     connectors = await _connector_line(user_id)
+    most = (await plan_limits.limits_for(user_id)).custom_subagents.max
     return f"""\
 # Subagents
 
@@ -607,7 +608,7 @@ model, and change only what they asked for.
 - **Create:** write `<name>.md`, where the name is 1 to 48 lowercase letters,
   digits or `-`, starting with a letter or digit. The file name is the name.
   Give a `description` that says when to hand work to it and how it differs
-  from the others. At most {MAX_CUSTOM} of your own.
+  from the others. At most {most} of your own.
 - **Copy:** `cp equity-analyst.md my-analyst.md` makes one of your own with
   every key and the instructions of the file copied, then edit the copy.
 - **Update:** edit the file. A key you leave out keeps its value.

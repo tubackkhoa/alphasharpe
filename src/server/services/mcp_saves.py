@@ -40,7 +40,7 @@ from src.server.database.workspace import get_workspace
 from src.server.models.mcp_server import McpServerInput
 from src.server.services import activity
 from src.server.services.activity import Action
-from src.server.services import connector_families
+from src.server.services import connector_families, plan_limits
 from src.server.services.mcp_apply import schedule_proactive_apply
 from src.server.services.mcp_catalog import (
     CatalogEdit,
@@ -152,8 +152,13 @@ class _Add:
             self.user_id, "Adding a connector", url=self.server.url
         )
         await refuse_unplaceable(
-            self.user_id, self.server.name, taken=name_taken(self.server.name)
+            self.user_id, self.server.name, taken=name_taken(self.server.name),
+            limit=await self._limit(),
         )
+
+    async def _limit(self):
+        """The user's plan's limit on connectors, which the insert holds to."""
+        return (await plan_limits.limits_for(self.user_id)).connectors
 
     async def check(self) -> None:
         """The ordinary route's check, which a sign-in replaces."""
@@ -217,7 +222,8 @@ class CatalogAdd(_Add):
 
     async def _insert(self) -> dict[str, Any]:
         return await create_catalog_server(
-            self.user_id, self.server.name, **self.server.to_catalog_fields()
+            self.user_id, self.server.name, server_limit=await self._limit(),
+            **self.server.to_catalog_fields(),
         )
 
 
@@ -240,6 +246,7 @@ class WorkspaceAdd(_Add):
             self.user_id,
             self.workspace_id,
             self.server.name,
+            server_limit=await self._limit(),
             **self.server.to_catalog_fields(),
         )
 
@@ -255,7 +262,8 @@ class BrokerageAdd(_Add):
     """A shipped brokerage's first connect, which is what saves its row.
 
     It lands switched on: connecting a brokerage is how it is turned on. A
-    brokerage that already has a row reconnects that row instead.
+    brokerage that already has a row reconnects that row instead. Shipped
+    with the deployment, it is held to the server's own cap, not the plan's.
     """
 
     kind = PendingKind.BROKERAGE

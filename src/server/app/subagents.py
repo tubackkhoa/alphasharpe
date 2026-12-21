@@ -10,10 +10,10 @@ import logging
 from fastapi import APIRouter, HTTPException, Query, Response
 
 from src.server.models.subagent import SubagentsResponse, SubagentView, SubagentWrite
+from src.server.services import plan_limits
 from src.server.services.subagents import (
     DESCRIPTION_MAX,
     INSTRUCTIONS_MAX_BYTES,
-    MAX_CUSTOM,
     SubagentInvalid,
     SubagentNotFound,
     SubagentsUnavailable,
@@ -48,6 +48,8 @@ async def get_subagents(user_id: CurrentUserId):
         ctx, views = await list_subagents(user_id)
     except SubagentsUnavailable:
         raise _unavailable()
+    limits = await plan_limits.limits_for(user_id)
+    running = limits.running_subagents
     return {
         "main": ctx.main_values(),
         "subagents": views,
@@ -58,7 +60,11 @@ async def get_subagents(user_id: CurrentUserId):
         "skills": sorted(ctx.skills),
         "brokerages": {"connected": ctx.brokerages_connected},
         "limits": {
-            "max_custom": MAX_CUSTOM,
+            "max_custom": limits.custom_subagents.max,
+            # Subagents that may run at once; None for no cap.
+            "max_running": running.max if running else None,
+            # The plan that sets them; None where the server's caps apply.
+            "plan": limits.custom_subagents.plan,
             "description_max": DESCRIPTION_MAX,
             "instructions_max_bytes": INSTRUCTIONS_MAX_BYTES,
         },

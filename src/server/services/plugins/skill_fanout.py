@@ -18,8 +18,8 @@ import asyncio
 import logging
 from dataclasses import dataclass
 
+from src.server.contracts.plan_limits import CountLimit
 from src.server.database.user_skills import (
-    MAX_SKILLS_PER_USER,
     SkillCapReached,
     SkillNameTaken,
     count_user_skills,
@@ -27,7 +27,7 @@ from src.server.database.user_skills import (
     upsert_user_skill,
 )
 from src.server.models.plugin import ComponentResult, Diagnostic, InstallReport
-from src.server.services import skill_archive_storage
+from src.server.services import plan_limits, skill_archive_storage
 from src.server.services.features import get_skill_command_overrides
 from src.server.services.plugins.skills import SkillPlan
 from src.server.services.user_skills.commands import (
@@ -99,10 +99,19 @@ async def store_skill_archive(
 
 
 _EXISTS_REASON = "a skill with this name already exists; left untouched"
-_CAP_REASON = (
-    f"you already have {MAX_SKILLS_PER_USER} skills, the per-account limit; "
-    "delete one and update the plugin to install the rest"
-)
+
+
+def _cap_reason(limit: CountLimit, held: int) -> str:
+    """The count cap's refusal; ``held`` is above the limit where a plan
+    lowered it below what the account has."""
+    if held > limit.max:
+        return limit.says(
+            f"you have {held} skills, more than the per-account limit of "
+            f"{limit.max}"
+        ) + f"; delete {held - limit.max + 1} and update the plugin to install the rest"
+    return limit.says(
+        f"you already have {limit.max} skills, the per-account limit"
+    ) + "; delete one and update the plugin to install the rest"
 
 
 async def installs_under_dir(plan: SkillPlan) -> bool:
@@ -199,6 +208,7 @@ async def fan_out_skills(
     # Names and command seeds are per-scope facts, so they come from this
     # scope's rows; the cap is not, so it gets its own count.
     held = await count_user_skills(user_id)
+    limit = (await plan_limits.limits_for(user_id)).skills
     overrides = await get_skill_command_overrides(user_id)
     reserved = reserved_skill_names()
 
@@ -214,7 +224,7 @@ async def fan_out_skills(
         # The default speaks for the count cap, which is the one this module
         # checks itself. A cap the write raised carries its own sentence,
         # because the storage cap is a different limit with a different remedy.
-        reason = reason or _CAP_REASON
+        reason = reason or _cap_reason(limit, held)
         report.components.append(
             ComponentResult.of(plan, "error", name=name, reason=reason)
         )
@@ -229,7 +239,7 @@ async def fan_out_skills(
     # whole prepare phase below would validate and store archives only to
     # delete them again. The per-plan check in the write loop is the one that
     # decides; this only declines to do the work first.
-    if held >= MAX_SKILLS_PER_USER:
+    if held >= limit.max:
         for plan in plans:
             report.diagnostics.extend(plan.diagnostics)
             _over_cap(plan)
@@ -282,7 +292,7 @@ async def fan_out_skills(
         # plan the prepare phase rejected never took a slot. Same shape as
         # run_mcp_import's cap check, and it keeps the ValueError below meaning
         # what its name says instead of doubling as the cap's messenger.
-        if held >= MAX_SKILLS_PER_USER:
+        if held >= limit.max:
             await drop_archive_if_unused(user_id, outcome.archive_key)
             _over_cap(plan, name=validated.name)
             continue
@@ -306,6 +316,7 @@ async def fan_out_skills(
                 plugin_skill_dir=plan.dir,
                 command=command_seed,
                 overwrite=False,
+                count_limit=limit,
             )
         except SkillNameTaken:
             # The name was taken between the check above and this write. Same

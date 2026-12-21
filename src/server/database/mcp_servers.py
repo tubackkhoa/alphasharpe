@@ -32,6 +32,7 @@ from psycopg.types.json import Json
 
 import src.packs as packs
 from src.packs import PackError
+from src.server.contracts.plan_limits import CountLimit
 from src.server.contracts.tool_binding_words import read_bindings, read_preset
 from src.server.database.mcp_config_version import (
     bump_user_versions,
@@ -221,12 +222,14 @@ async def create_catalog_server(
     enabled_in_new_workspaces: bool = True,
     plugin_id: str | None = None,
     plugin_server_key: str | None = None,
+    server_limit: CountLimit | None = None,
     conn=None,
 ) -> dict[str, Any]:
     """Insert a catalog template. Raises ValueError on duplicate name or over cap.
 
-    Enforces ``MAX_CATALOG_SERVERS_PER_USER`` under an advisory lock on the
-    user so concurrent creates can't slip past the cap. ``enabled`` defaults
+    Enforces ``server_limit`` (the user's plan's limit on connectors; None for
+    ``MAX_CATALOG_SERVERS_PER_USER``) under an advisory lock on the user so
+    concurrent creates can't slip past the cap. ``enabled`` defaults
     False (rows land as inert templates); the plugin install path passes True
     so an installed component works without a second write. The plugin
     provenance kwargs and ``enabled_in_new_workspaces`` sit outside
@@ -244,11 +247,11 @@ async def create_catalog_server(
                     (user_id, name),
                 )
                 cnt = (await cur.fetchone())["cnt"]
-                if cnt >= MAX_CATALOG_SERVERS_PER_USER:
-                    raise ValueError(
-                        f"Maximum of {MAX_CATALOG_SERVERS_PER_USER} "
-                        "MCP catalog servers per user reached"
-                    )
+                limit = server_limit or CountLimit(MAX_CATALOG_SERVERS_PER_USER)
+                if cnt >= limit.max:
+                    raise ValueError(limit.says(
+                        f"Maximum of {limit.max} MCP catalog servers per user reached"
+                    ))
 
                 await cur.execute(
                     """

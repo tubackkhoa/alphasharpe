@@ -428,6 +428,36 @@ cli_approvals:
 
 
 # =============================================================================
+# PLAN LIMITS
+# =============================================================================
+# Per plan, by its access tier (0 Free, 1 Retail, 2 Enterprise in the
+# accounts pack): how many skills, connectors and subagents of their own a
+# user may add, and how many subagents may run at once. Read only where an
+# account service gives plans (HOST_MODE=platform and PLATFORM_SERVICE_URL);
+# without one, or for a tier left out, the server's own caps apply (200
+# skills, 100 connectors, 20 subagents, no cap on runs), and no plan goes
+# above them. Lowering a number removes nothing a user already has; it only
+# refuses adding more.
+# PLACEHOLDER NUMBERS: the product decision is still open (SPEC-007).
+plan_limits:
+  0:
+    skills: 5
+    connectors: 3
+    custom_subagents: 2
+    running_subagents: 1
+  1:
+    skills: 30
+    connectors: 15
+    custom_subagents: 10
+    running_subagents: 3
+  2:
+    skills: 200
+    connectors: 100
+    custom_subagents: 20
+    running_subagents: 8
+
+
+# =============================================================================
 # MARKET INSIGHT CONFIGURATION
 # =============================================================================
 market_insight:

@@ -33,7 +33,6 @@ from fastapi import APIRouter, Body, HTTPException
 
 from src.server.database.home_workspace import is_unbound
 from src.server.database.mcp_servers import (
-    MAX_CATALOG_SERVERS_PER_USER,
     create_workspace_catalog_server,
     delete_workspace_server,
     get_catalog_server,
@@ -49,7 +48,7 @@ from src.server.database.user_vault_secrets import (
     get_user_secret_names,
 )
 from src.server.database.workspace import get_workspace as db_get_workspace
-from src.server.services import activity, connector_families
+from src.server.services import activity, connector_families, plan_limits
 from src.server.database.org_keys import org_key
 from src.server.services.activity import Action
 from src.server.services.computer_manager import MachineTarget
@@ -257,12 +256,13 @@ async def list_servers(workspace_id: str, user_id: CurrentUserId) -> EffectiveSe
 
     from src.server import runtime
 
+    limit = (await plan_limits.limits_for(user_id)).connectors
     base_config = runtime.agent_config
     if base_config is None:
         # Startup race: report an empty effective set rather than 500.
         return EffectiveServerList(
             servers=[], sandbox_running=False,
-            max_servers=MAX_CATALOG_SERVERS_PER_USER, config_version=0,
+            max_servers=limit.max, plan=limit.plan, config_version=0,
         )
 
     resolved, schema_rows, user_secret_names, user_schema_rows = (
@@ -330,7 +330,8 @@ async def list_servers(workspace_id: str, user_id: CurrentUserId) -> EffectiveSe
         servers=servers,
         sandbox_running=_sandbox_running(workspace),
         sandbox_warming=_sandbox_warming(workspace),
-        max_servers=MAX_CATALOG_SERVERS_PER_USER,
+        max_servers=limit.max,
+        plan=limit.plan,
         config_version=resolved.version,
         applied_config_version=applied_version,
     )
@@ -402,12 +403,14 @@ async def import_servers(
         )
     await refuse_user_connector_import(user_id, parsed)
 
+    limit = (await plan_limits.limits_for(user_id)).connectors
+
     async def persist(
         conn, server: McpServerInput, entry: ParsedMcpServer
     ) -> bool:
         # A raced duplicate raises ValueError, so returning means "created".
         await create_workspace_catalog_server(
-            user_id, workspace_id, server.name, conn=conn,
+            user_id, workspace_id, server.name, conn=conn, server_limit=limit,
             **server.to_catalog_fields(),
         )
         return True
@@ -420,6 +423,7 @@ async def import_servers(
             persist=persist,
             exists_message="already exists in your Plugins",
             check=partial(check_servers, user_id, workspace_id=workspace_id),
+            limit=limit,
         ),
     )
 

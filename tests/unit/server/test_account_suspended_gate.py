@@ -81,7 +81,6 @@ NO_USER_CREDENTIAL = {
     # Public: configuration, health, icons, a public filing proxy.
     ("GET", "/api/v1/auth/cli"),
     ("GET", "/api/v1/models"),
-    ("GET", "/api/v1/skills/limits"),
     ("GET", "/api/v1/sec-proxy/document"),
     ("GET", "/api/v1/mcp/brokerages/{name}/icon"),
     ("GET", "/api/v1/mcp/server-icons/{handle}"),

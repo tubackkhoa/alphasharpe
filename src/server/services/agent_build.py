@@ -22,6 +22,7 @@ from harness.core.project_context import ProjectContext
 from harness.core.session import Session
 
 from src.server.agent_runtime.part import RUNTIME
+from src.server.services import plan_limits
 
 logger = logging.getLogger(__name__)
 
@@ -244,6 +245,7 @@ async def build_agent_graph_with_session(
         builder,
         workspace,
         (harness_blocks, computers),
+        limits,
     ) = await asyncio.gather(
         fetch_user_data_counts(user_id if own_data else None),
         asyncio.to_thread(AgentBuilder, config),
@@ -256,7 +258,10 @@ async def build_agent_graph_with_session(
             user_id, session, project.owner_id if project else "", thread_id,
             turn_context, role, reached_computers,
         ),
+        # The sender's: the runs they may have in progress at once.
+        plan_limits.limits_for(user_id),
     )
+    running = limits.running_subagents
 
     vault_refresh = None
     if workspace_id and owner_id:
@@ -312,6 +317,7 @@ async def build_agent_graph_with_session(
         thread_history=thread_history,
         transcript_borrowed=transcript_borrowed,
         member_context=member_context,
+        max_concurrent_task_units=running.max if running is not None else None,
     )
 
     logger.debug(

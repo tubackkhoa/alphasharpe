@@ -360,6 +360,31 @@ async def test_a_new_server_that_fits_only_once_a_dropped_one_is_gone_is_checked
     )
 
 
+@pytest.mark.parametrize(("hand_made", "dialled"), [(1, ["other"]), (2, [])])
+async def test_a_new_server_is_checked_only_within_the_plans_room(hand_made, dialled):
+    """Free allows 3: with the plugin's own row and one more, a new key fits;
+    with two more, it does not and is never dialled."""
+    from src.server.contracts.plan_limits import CountLimit
+    from src.server.services import plan_limits
+
+    caps = plan_limits.server_caps()
+    free = plan_limits.PlanLimits(caps.skills, CountLimit(3, "Free"), caps.custom_subagents, None)
+    package = plugin_package({**VENDOR, **OTHER}, version="2.0.0")
+    owned = catalog_row("vendor", "https://vendor.example.com/mcp")
+    others = [
+        catalog_row(f"hand_{i}", f"https://h{i}.example.com/mcp", plugin_id=None)
+        for i in range(hand_made)
+    ]
+    with patch.object(plan_limits, "limits_for", AsyncMock(return_value=free)):
+        _checked, check = await _check_update(
+            package, [owned, *others], outcome=check_results(passed=dialled)
+        )
+    if dialled:
+        assert list(checked_servers(check.await_args)) == dialled
+    else:
+        check.assert_not_awaited()
+
+
 async def test_the_create_arm_lands_a_renamed_key_the_check_passed():
     package = plugin_package(
         {"brave_search": {"type": "streamable-http", "url": BRAVE_URL}},

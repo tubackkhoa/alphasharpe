@@ -28,6 +28,7 @@ from src.server.models.mcp_server import (
     isolation_warnings,
 )
 from src.server.models.plugin import ComponentResult, InstallReport
+from src.server.services import plan_limits
 from src.server.services.mcp_import import catalog_import_scope, run_mcp_import
 from src.server.services.mcp_oauth.discovery import schedule_catalog_discovery
 from src.server.services.plugins.checks import NOT_CHECKED_REASON, CheckedServers
@@ -152,6 +153,7 @@ async def fan_out_servers(
             )
     if not installable:
         return
+    limit = (await plan_limits.limits_for(user_id)).connectors
 
     async def persist(
         conn, server: McpServerInput, entry: ParsedMcpServer
@@ -171,6 +173,7 @@ async def fan_out_servers(
             enabled=True,
             plugin_id=plugin_id,
             plugin_server_key=entry.original_name,
+            server_limit=limit,
             **server.to_catalog_fields(),
         )
         return True
@@ -192,6 +195,7 @@ async def fan_out_servers(
             ),
             # Checked all together before the fan-out lock was taken.
             check=None,
+            limit=limit,
         ),
     )
 

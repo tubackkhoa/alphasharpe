@@ -8,6 +8,7 @@ import asyncio
 
 from fastapi import HTTPException
 
+from src.server.contracts.plan_limits import CountLimit
 from src.server.database.user_skills import (
     MAX_SKILL_TOTAL_BYTES_PER_USER,
     MAX_SKILLS_PER_USER,
@@ -15,7 +16,7 @@ from src.server.database.user_skills import (
     SkillTriggerTaken,
     upsert_user_skill,
 )
-from src.server.services import skill_archive_storage
+from src.server.services import plan_limits, skill_archive_storage
 from src.server.services.user_skills.commands import ensure_free_of_platform, upload_seed
 from src.server.services.user_skills.limits import MAX_SKILL_INLINE_BLOB_BYTES
 from src.server.services.user_skills.materialize import drop_archive_if_unused
@@ -35,11 +36,19 @@ def refused(status: int, code: str, message: str, **params: object) -> HTTPExcep
     )
 
 
-def conflict(e: SkillTriggerTaken | SkillCapReached) -> HTTPException:
+def conflict(
+    e: SkillTriggerTaken | SkillCapReached, count_limit: CountLimit | None = None
+) -> HTTPException:
+    """The 409 for a write's refusal; ``count_limit`` is the skill count
+    limit the write was held to, whose number and plan the count's names."""
     if isinstance(e, SkillTriggerTaken):
         return refused(409, e.code, str(e), **e.params)
     if e.limit == "count":
-        return refused(409, "skill_count_cap", str(e), max=MAX_SKILLS_PER_USER)
+        limit = count_limit or CountLimit(MAX_SKILLS_PER_USER)
+        return refused(
+            409, "skill_count_cap", str(e), max=limit.max,
+            **({"plan": limit.plan} if limit.plan else {}),
+        )
     return refused(
         409, "skill_storage_cap", str(e), max=MAX_SKILL_TOTAL_BYTES_PER_USER
     )
@@ -114,6 +123,7 @@ async def store_skill_archive(
             )
         archive_blob = validated.canonical_zip
 
+    count_limit = (await plan_limits.limits_for(user_id)).skills
     try:
         row, superseded_key = await upsert_user_skill(
             user_id,
@@ -131,10 +141,11 @@ async def store_skill_archive(
             workspace_id=workspace_id,
             command=command_seed,
             org_library_item_id=org_library_item_id,
+            count_limit=count_limit,
         )
     except (SkillTriggerTaken, SkillCapReached) as e:
         await drop_archive_if_unused(user_id, archive_key)
-        raise conflict(e) from e
+        raise conflict(e, count_limit) from e
     except BaseException:
         await drop_archive_if_unused(user_id, archive_key)
         raise

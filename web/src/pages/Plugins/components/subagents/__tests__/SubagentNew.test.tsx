@@ -71,10 +71,10 @@ function fact(label: string): string | null {
   return dt?.nextElementSibling?.textContent ?? null;
 }
 
-function renderForm(startFrom: string | null) {
+function renderForm(startFrom: string | null, data: SubagentsResponse = DATA) {
   render(
     <DetailPageProvider value={{ section: 'Plugins' }}>
-      <SubagentNew data={DATA} models={MODELS} startFrom={startFrom} onClose={() => {}} onCreated={() => {}} />
+      <SubagentNew data={data} models={MODELS} startFrom={startFrom} onClose={() => {}} onCreated={() => {}} />
     </DetailPageProvider>,
   );
 }
@@ -93,6 +93,18 @@ beforeEach(() => {
 });
 
 describe('SubagentNew', () => {
+  it('names the plan whose limit a full account is at', () => {
+    const custom = { ...base('mine'), kind: 'custom' } as SubagentView;
+    renderForm(null, {
+      ...DATA,
+      subagents: [...DATA.subagents, custom, { ...custom, name: 'mine-2' }],
+      limits: { ...DATA.limits, max_custom: 2, plan: 'Free' },
+    } as SubagentsResponse);
+    expect(
+      screen.getByText('Your Free plan allows 2 subagents of your own. Remove one to add another.'),
+    ).toBeInTheDocument();
+  });
+
   it('shows the access Blank grants, as a copy shows its own', () => {
     renderForm(null);
     expect(fact('Connectors')).toBe('All');

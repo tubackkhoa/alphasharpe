@@ -19,6 +19,7 @@ from src.config.models import (
     McpDescriptionsConfig,
     NewsPollConfig,
     OrderReconcileConfig,
+    PlanLimitsConfig,
     ThreadSearchConfig,
     WorkflowOrchestrationConfig,
 )
@@ -408,6 +409,10 @@ def get_claude_code_config() -> ClaudeCodeConfig:
 
 def get_cli_approvals_config() -> CliApprovalsConfig:
     return get_infrastructure_config().cli_approvals
+
+
+def get_plan_limits() -> Dict[int, PlanLimitsConfig]:
+    return get_infrastructure_config().plan_limits
 
 
 def get_cli_approval_hold_seconds() -> float:

@@ -338,7 +338,9 @@ export function McpServers() {
   // a word when it is close.
   const capNote =
     maxServers > 0 && servers.length >= Math.floor(maxServers * 0.8)
-      ? t('plugins:connectorsPage.capUsed', { used: servers.length, max: maxServers })
+      ? catalog?.plan
+        ? t('plugins:connectorsPage.capUsedPlan', { used: servers.length, max: maxServers, plan: catalog.plan })
+        : t('plugins:connectorsPage.capUsed', { used: servers.length, max: maxServers })
       : undefined;
 
   // One line for every held-back row, where the user looks for their own.

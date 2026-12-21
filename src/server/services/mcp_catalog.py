@@ -22,6 +22,7 @@ from typing import Any
 from fastapi import HTTPException
 from pydantic import ValidationError
 
+from src.server.contracts.plan_limits import CountLimit
 from src.server.database.mcp_oauth import SERVABLE, ConnectionStatus, get_connection
 from src.server.database.mcp_servers import (
     MAX_CATALOG_SERVERS_PER_USER,
@@ -206,8 +207,11 @@ async def apply_catalog_edit(
     )
 
 
-async def refuse_unplaceable(user_id: str, name: str, *, taken: str) -> None:
-    """Refuse a new row whose name is taken or that the account has no room for.
+async def refuse_unplaceable(
+    user_id: str, name: str, *, taken: str, limit: CountLimit | None = None
+) -> None:
+    """Refuse a new row whose name is taken or that the account has no room
+    for: ``limit`` rows, the user's plan's (None for the server's own cap).
 
     Asked before the check rather than left to the insert, which still enforces
     both under its lock: the check dials the server, and a dial whose answer
@@ -216,12 +220,12 @@ async def refuse_unplaceable(user_id: str, name: str, *, taken: str) -> None:
     rows = await list_catalog_servers(user_id)
     if any(r["name"] == name for r in rows):
         raise HTTPException(status_code=409, detail=taken)
-    if len(rows) >= MAX_CATALOG_SERVERS_PER_USER:
+    limit = limit or CountLimit(MAX_CATALOG_SERVERS_PER_USER)
+    if len(rows) >= limit.max:
         raise HTTPException(
             status_code=409,
-            detail=(
-                f"Maximum of {MAX_CATALOG_SERVERS_PER_USER} MCP catalog "
-                "servers per user reached"
+            detail=limit.says(
+                f"Maximum of {limit.max} MCP catalog servers per user reached"
             ),
         )
 

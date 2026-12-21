@@ -132,7 +132,9 @@ export function SubagentNew({
   const note =
     failure ??
     (full
-      ? t('plugins:subagents.atLimit', { count: maxCustom })
+      ? data.limits.plan
+        ? t('plugins:subagents.atLimitPlan', { count: maxCustom, plan: data.limits.plan })
+        : t('plugins:subagents.atLimit', { count: maxCustom })
       : source && !source.enabled
         ? t('plugins:subagents.copyStartsOff', { name: source.name })
         : t('plugins:subagents.availableNextTurn'));
