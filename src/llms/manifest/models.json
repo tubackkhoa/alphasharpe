@@ -449,6 +449,22 @@
       }
     }
   },
+  "fpt-deepseek-flash": {
+    "model_id": "DeepSeek-V4.1-Flash-1214",
+    "provider": "fpt",
+    "display_name": "DeepSeek-V4.1-Flash (FPT)",
+    "visible": false,
+    "speed": 5,
+    "intelligence": 2,
+    "context": 1048576,
+    "input_modalities": [
+      "text",
+      "image"
+    ],
+    "parameters": {
+      "max_tokens": 393216
+    }
+  },
   "glm-5.3": {
     "prompt_guidance": "lean",
     "model_id": "glm-5.3",
