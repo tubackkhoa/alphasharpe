@@ -7,10 +7,7 @@ Status is one of: Not started, In progress, In review, Merged, Blocked.
 | SPEC | Feature | Branch | Status | Started | Merged | Merge commit |
 |---|---|---|---|---|---|---|
 | 001 | Economic calendar | `feature/001-economic-calendar` | Merged | 2026-12-21 | 2026-12-21 | `3ec2f90` |
-| 002 | Central bank officials | `feature/002-central-bank-officials` | Not started | 2026-12-21 | 001 | Deployed to alphasharpe.ai (web built locally, server pulled `master`). |
-| 2026-12-21 | 001 | **Open:** task 1, the live FMP check, could not run: `FMP_API_KEY` is empty both locally and on the server, so the Calendar tab shows its empty state in production. Once a key is set, save a live read as the classifier's fixture (`tests/unit/packs/finance/test_economic_events.py` uses FMP's published naming for now) and confirm all eight event types appear. |
-| 2026-12-21 | 001 | Pre-existing on `master`, not touched: `test_docstrings_match_tuned_lock` and `test_the_committed_catalog_is_what_the_code_says` fail. |
-| 2026-12-21 | all | Test rule 8 in the roadmap changed to a fast gate (about 1 minute) plus one full run per branch, at the user's request. |
+| 002 | Central bank officials | `feature/002-central-bank-officials` | Not started | | | |
 | 003 | Scheduled monitoring | `feature/003-scheduled-monitoring` | Not started | | | |
 | 004 | Channel gateway and Telegram | `feature/004-channel-gateway-telegram` | Not started | | | |
 | 005 | WhatsApp | `feature/005-whatsapp` | Not started | | | |
@@ -26,4 +23,7 @@ Record here, per SPEC, anything the next session needs: a claim in the SPEC that
 
 | Date | SPEC | Note |
 |---|---|---|
-| | | |
+| 2026-12-21 | 001 | Deployed to alphasharpe.ai (web built locally, server pulled `master`). |
+| 2026-12-21 | 001 | **Open:** task 1, the live FMP check, could not run: `FMP_API_KEY` is empty both locally and on the server, so the Calendar tab shows its empty state in production. Once a key is set, save a live read as the classifier's fixture (`tests/unit/packs/finance/test_economic_events.py` uses FMP's published naming for now) and confirm all eight event types appear. |
+| 2026-12-21 | 001 | Pre-existing on `master`, not touched: `test_docstrings_match_tuned_lock` and `test_the_committed_catalog_is_what_the_code_says` fail. |
+| 2026-12-21 | all | Test rule 8 in the roadmap changed to a fast gate (about 1 minute) plus one full run per branch, at the user's request. |
