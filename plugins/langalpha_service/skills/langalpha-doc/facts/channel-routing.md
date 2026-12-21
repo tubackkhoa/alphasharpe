@@ -1,6 +1,6 @@
 # Channel Routing
 
-Which conversation a message the user sends on a channel (Slack, Discord, Telegram, iMessage or Feishu) reaches, and why an answer can come from a different conversation than the one they expected.
+Which conversation a message the user sends on a channel (Slack, Discord, Telegram, iMessage, Feishu or WhatsApp) reaches, and why an answer can come from a different conversation than the one they expected.
 
 ## The rules every app shares
 
@@ -66,3 +66,10 @@ One chat can show answers from more than one conversation. In a group, each pers
 - After the place changes, by `/workspace`, channels.json or the account default, each of the user's conversations in that chat starts over with their next message there. A move to All workspaces does this only within 24 hours of a `/workspace` or channels.json change, and never for the account default.
 - There is no command to stop an answer.
 - You can message the user's DM, or a group they picked for you and talked to you in within the last 90 days; a group they haven't opens up once they mention the app there. A message you send goes in your conversation's topic in that chat, or at the top, opening one. The user's replies in that topic come back to you, in a group without a mention. `new_thread` starts another topic; the old one still reaches the same conversation. A hand-off's result comes back as a reply in its topic.
+
+## WhatsApp
+
+- The user chats with this server's WhatsApp number one to one; there are no groups. Every message is answered, and a reply to a message is an ordinary message.
+- Each person has two conversations, one in All workspaces and one in a workspace, and each starts over at the next message once 4 hours have passed since the last message in it.
+- Commands are plain text: `/new` (or `/reset`) starts a new conversation and runs any text after it, `/workspace` lists the user's workspaces by number, All workspaces as 0, and `/workspace <number or name>` moves the chat, starting a new conversation in a workspace. `/stop` (or `/cancel`) stops the running answer. A message sent while an answer runs joins it.
+- A message you send sits among the chat's own messages; the user's next message goes to the chat's current conversation. More than 24 hours after the user's last message, what you send waits: they get a notice, and it is posted when they next write, before that message is answered.

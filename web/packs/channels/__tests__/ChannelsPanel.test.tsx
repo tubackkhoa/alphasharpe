@@ -99,6 +99,45 @@ describe('Settings → Chat apps', () => {
     expect(del).toHaveBeenCalledWith('/api/v1/channels/apps/telegram/bot');
   });
 
+  it('links WhatsApp through a chat with the business number, the code filled in', async () => {
+    answer(telegram(), {
+      app: 'whatsapp',
+      label: 'WhatsApp',
+      deployment_bot: true,
+      own_bots: false,
+      vault_secret: '',
+      own_bot: null,
+      linked: null,
+    });
+    const post = vi.spyOn(api, 'post').mockResolvedValue(
+      ok({ url: 'https://wa.me/15551234567?text=abc', bot: '15551234567', expires_at: '2026-12-21T12:15:00Z' }),
+    );
+    renderWithProviders(<ChannelsPanel />);
+    expect(await screen.findByText('Not linked. Link it to message the agent from WhatsApp.')).toBeInTheDocument();
+    await userEvent.click(screen.getAllByRole('button', { name: 'Link' })[1]);
+    expect(post).toHaveBeenCalledWith('/api/v1/channels/apps/whatsapp/link');
+    const open = await screen.findByRole('link', { name: 'Open WhatsApp' });
+    expect(open).toHaveAttribute('href', 'https://wa.me/15551234567?text=abc');
+    expect(screen.getByText(/send the message it fills in to \+15551234567/)).toBeInTheDocument();
+    // Only Telegram takes a bot of one's own.
+    expect(screen.getAllByLabelText('Own bot')).toHaveLength(1);
+  });
+
+  it('shows a linked WhatsApp account by its name', async () => {
+    answer({
+      app: 'whatsapp',
+      label: 'WhatsApp',
+      deployment_bot: true,
+      own_bots: false,
+      vault_secret: '',
+      own_bot: null,
+      linked: { username: null, display_name: 'Tu', linked_at: '2026-12-21T12:00:00Z', own_bot: false },
+    });
+    renderWithProviders(<ChannelsPanel />);
+    expect(await screen.findByText('Linked as Tu')).toBeInTheDocument();
+    expect(screen.queryByText('Your own bot')).toBeNull();
+  });
+
   it('offers no own bot where the server has no public address for one', async () => {
     answer(telegram({ own_bots: false }));
     renderWithProviders(<ChannelsPanel />);

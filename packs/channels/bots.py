@@ -84,6 +84,8 @@ def webhook_url(app: App, bot_id: str) -> str | None:
 async def connect(user_id: str, app: App) -> dict:
     """Register the bot whose token the user keeps in their vault, and point
     its webhook here. Raises ``NoBot`` or ``SendFailed`` saying why not."""
+    if not app.vault_secret:
+        raise NoBot(f"{app.label} runs on this server's own account only.")
     bot = app.user_bot(await _token(user_id, app))
     url = webhook_url(app, bot.id)
     if url is None:

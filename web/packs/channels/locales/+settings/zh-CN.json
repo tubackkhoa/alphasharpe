@@ -1,6 +1,6 @@
 {
   "section": { "channels": "聊天应用" },
-  "definition": { "channels": "在 Telegram 中与智能体对话，并在那里接收自动化结果" },
+  "definition": { "channels": "在 Telegram 或 WhatsApp 中与智能体对话，并在那里接收自动化结果" },
   "channelsPage": {
     "loading": "正在加载聊天应用…",
     "loadFailed": "无法加载聊天应用，请稍后再试。",
@@ -10,6 +10,7 @@
     "linkDesc": "关联一次账户后，给机器人发消息，智能体就会在那里回复。",
     "notLinked": "未关联。关联后即可在 {{app}} 中给智能体发消息。",
     "pending": "打开链接，并在与 {{bot}} 的对话中点击 Start。链接仅可使用一次，15 分钟内有效。",
+    "pendingWhatsapp": "打开链接，并把预填的消息发送给 {{number}}。链接仅可使用一次，15 分钟内有效。",
     "linkedAs": "已关联为 {{name}}",
     "link": "关联",
     "open": "打开 {{app}}",

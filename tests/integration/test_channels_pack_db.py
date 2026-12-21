@@ -37,6 +37,7 @@ TABLES = {
     "channel_updates",
     "channel_sends",
     "channel_automation_runs",
+    "channel_held",
 }
 
 
@@ -122,6 +123,59 @@ async def test_a_send_is_recorded_once_and_read_by_its_run(seed_user):
     assert await store.run_wrote_to("r1", "telegram", "42") is True
 
 
+async def test_past_the_window_a_send_is_held_until_the_user_writes(seed_user):
+    user = seed_user["user_id"]
+    await store.link(
+        user,
+        "whatsapp",
+        DEPLOYMENT,
+        "4915112345",
+        "4915112345",
+        username=None,
+        display_name="Ada",
+    )
+    day = 24 * 3600
+    # Linking is a message from the user: the window is open.
+    assert await store.hold(user, "whatsapp", day, "now", []) is None
+    await _sql(
+        "UPDATE channel_identities SET last_inbound_at = now() - interval '25 hours' "
+        "WHERE user_id = %s AND app = 'whatsapp'",
+        (user,),
+    )
+    first = await store.hold(user, "whatsapp", day, "one", [{"path": "a.pdf"}])
+    assert first is not None and first[1] is True  # this one sends the notice
+    second = await store.hold(user, "whatsapp", day, "two", [])
+    assert second is not None and second[1] is False  # one notice serves both
+    await store.unnotice(first[0])
+    third = await store.hold(user, "whatsapp", day, "three", [])
+    assert third[1] is True  # the notice did not go, so the next tries again
+
+    taken = await store.reopen("whatsapp", DEPLOYMENT, "4915112345")
+    assert [(r["text"], r["files"]) for r in taken] == [
+        ("one", [{"path": "a.pdf"}]),
+        ("two", []),
+        ("three", []),
+    ]
+    assert await store.reopen("whatsapp", DEPLOYMENT, "4915112345") == []
+    assert await store.hold(user, "whatsapp", day, "open again", []) is None
+
+    await store.hold_again(user, "whatsapp", taken[1:])
+    assert [
+        r["text"] for r in await store.reopen("whatsapp", DEPLOYMENT, "4915112345")
+    ] == [
+        "two",
+        "three",
+    ]
+    await _sql(
+        "UPDATE channel_identities SET last_inbound_at = now() - interval '25 hours' "
+        "WHERE user_id = %s AND app = 'whatsapp'",
+        (user,),
+    )
+    await store.hold(user, "whatsapp", day, "dropped with the link", [])
+    assert await store.unlink(user, "whatsapp")
+    assert await _sql("SELECT 1 FROM channel_held WHERE user_id = %s", (user,)) == []
+
+
 async def test_one_caller_takes_an_automation_finish(seed_user):
     user = seed_user["user_id"]
     await store.start_automation_run(
@@ -140,6 +194,7 @@ async def test_one_caller_takes_an_automation_finish(seed_user):
 class _App:
     name = "telegram"
     label = "Telegram"
+    reply_window = None
 
     def __init__(self) -> None:
         self.sent: list[str] = []

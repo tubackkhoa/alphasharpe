@@ -51,6 +51,7 @@ const APP_NAMES = new Map([
   ['telegram', 'Telegram'],
   ['imessage', 'iMessage'],
   ['feishu', 'Feishu'],
+  ['whatsapp', 'WhatsApp'],
 ]);
 
 /** Every app a message can go through, in the order the reader knows them. */
@@ -63,6 +64,7 @@ const APP_DOMAINS = new Map([
   ['telegram', 'telegram.org'],
   ['imessage', 'apple.com'],
   ['feishu', 'feishu.cn'],
+  ['whatsapp', 'whatsapp.com'],
 ]);
 
 /** The domain an app's favicon comes from; none for an app this build does not list. */

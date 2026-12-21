@@ -16,11 +16,14 @@ class FakeApp:
     label = "Telegram"
     file_limit = 1024
     vault_secret = "TELEGRAM_BOT_TOKEN"
+    reply_window = None
 
     def __init__(self) -> None:
         self.sent: list[tuple[str, str, str]] = []
         self.files: list[tuple[str, str]] = []
+        self.notices: list[str] = []
         self.refuse: SendFailed | None = None
+        self.refuse_notice: SendFailed | None = None
 
     def configured(self) -> bool:
         return True
@@ -37,6 +40,12 @@ class FakeApp:
     async def send_file(self, bot, chat_id, name, data, mime) -> str:
         self.files.append((chat_id, name))
         return "2"
+
+    async def send_notice(self, bot: Bot, chat_id: str) -> str:
+        if self.refuse_notice:
+            raise self.refuse_notice
+        self.notices.append(chat_id)
+        return "3"
 
     async def typing(self, bot, chat_id) -> None:
         return None

@@ -71,13 +71,15 @@ async def link(
         await cur.execute(
             """
             INSERT INTO channel_identities
-                (app, bot_id, external_user_id, user_id, chat_id, username, display_name)
-            VALUES (%s, %s, %s, %s, %s, %s, %s)
+                (app, bot_id, external_user_id, user_id, chat_id, username, display_name,
+                 last_inbound_at)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, now())
             ON CONFLICT (app, bot_id, external_user_id) DO UPDATE SET
                 user_id = EXCLUDED.user_id,
                 chat_id = EXCLUDED.chat_id,
                 username = EXCLUDED.username,
                 display_name = EXCLUDED.display_name,
+                last_inbound_at = now(),
                 conversations = CASE
                     WHEN channel_identities.user_id = EXCLUDED.user_id
                     THEN channel_identities.conversations ELSE '{}'::jsonb END,
@@ -88,12 +90,21 @@ async def link(
 
 
 async def unlink(user_id: str, app: str) -> bool:
-    async with get_db_connection() as conn, conn.cursor(row_factory=tuple_row) as cur:
+    """Forget the user's account on ``app`` and anything held for it."""
+    async with (
+        get_db_connection() as conn,
+        conn.transaction(),
+        conn.cursor(row_factory=tuple_row) as cur,
+    ):
         await cur.execute(
             "DELETE FROM channel_identities WHERE user_id = %s AND app = %s",
             (user_id, app),
         )
-        return cur.rowcount > 0
+        unlinked = cur.rowcount > 0
+        await cur.execute(
+            "DELETE FROM channel_held WHERE user_id = %s AND app = %s", (user_id, app)
+        )
+        return unlinked
 
 
 async def update_conversations(
@@ -320,7 +331,7 @@ async def stranded_updates(
 
 async def prune() -> None:
     """Drop what no one reads again: handled updates after a week, sends
-    after a month, link codes a day past their end."""
+    and held messages after a month, link codes a day past their end."""
     async with get_db_connection() as conn, conn.cursor(row_factory=tuple_row) as cur:
         await cur.execute(
             "DELETE FROM channel_updates WHERE received_at < now() - interval '7 days' "
@@ -331,6 +342,9 @@ async def prune() -> None:
         )
         await cur.execute(
             "DELETE FROM channel_link_codes WHERE expires_at < now() - interval '1 day'"
+        )
+        await cur.execute(
+            "DELETE FROM channel_held WHERE created_at < now() - interval '30 days'"
         )
 
 
@@ -406,6 +420,103 @@ async def execution_wrote_to(execution_id: str) -> set[str]:
             (execution_id,),
         )
         return {row[0] for row in await cur.fetchall() if row[0]}
+
+
+# -- the reply window ------------------------------------------------------------
+
+
+async def hold(
+    user_id: str,
+    app: str,
+    window_seconds: float,
+    text: str,
+    files: list[dict[str, Any]],
+) -> tuple[int, bool] | None:
+    """Hold what would go to the user's chat on ``app`` when they last wrote
+    longer than ``window_seconds`` ago. None while the window is open, the
+    caller then sending; else the held row and whether it is the one to send
+    the notice, which it is unless an earlier one's notice is out.
+
+    The account's row is held while this decides, and the user's next
+    message (``reopen``) waits on it, so a row held here is taken by that
+    message or the window is seen open."""
+    async with (
+        get_db_connection() as conn,
+        conn.transaction(),
+        conn.cursor(row_factory=tuple_row) as cur,
+    ):
+        await cur.execute(
+            """
+            SELECT COALESCE(last_inbound_at > now() - make_interval(secs => %s), false)
+            FROM channel_identities WHERE user_id = %s AND app = %s FOR UPDATE
+            """,
+            (window_seconds, user_id, app),
+        )
+        row = await cur.fetchone()
+        if row is None or row[0]:
+            return None
+        await cur.execute(
+            "SELECT NOT EXISTS (SELECT 1 FROM channel_held "
+            "WHERE user_id = %s AND app = %s AND noticed)",
+            (user_id, app),
+        )
+        notice = bool((await cur.fetchone())[0])
+        await cur.execute(
+            """
+            INSERT INTO channel_held (user_id, app, text, files, noticed)
+            VALUES (%s, %s, %s, %s, %s) RETURNING id
+            """,
+            (user_id, app, text, encoded_jsonb(files), notice),
+        )
+        return int((await cur.fetchone())[0]), notice
+
+
+async def unnotice(held_id: int) -> None:
+    """A held row whose notice did not go, so the next one tries again."""
+    async with get_db_connection() as conn, conn.cursor(row_factory=tuple_row) as cur:
+        await cur.execute(
+            "UPDATE channel_held SET noticed = false WHERE id = %s", (held_id,)
+        )
+
+
+async def reopen(app: str, bot_id: str, external_user_id: str) -> list[dict[str, Any]]:
+    """Note that the account just wrote, which opens its window, and take
+    what was held for it, oldest first."""
+    async with (
+        get_db_connection() as conn,
+        conn.transaction(),
+        conn.cursor(row_factory=dict_row) as cur,
+    ):
+        await cur.execute(
+            """
+            UPDATE channel_identities SET last_inbound_at = now()
+            WHERE app = %s AND bot_id = %s AND external_user_id = %s
+            RETURNING user_id
+            """,
+            (app, bot_id, external_user_id),
+        )
+        row = await cur.fetchone()
+        if row is None:
+            return []
+        await cur.execute(
+            "DELETE FROM channel_held WHERE user_id = %s AND app = %s "
+            "RETURNING id, text, files",
+            (row["user_id"], app),
+        )
+        return sorted(await cur.fetchall(), key=lambda r: r["id"])
+
+
+async def hold_again(user_id: str, app: str, rows: list[dict[str, Any]]) -> None:
+    """Put back held rows that could not be sent, for the next message."""
+    async with get_db_connection() as conn, conn.cursor(row_factory=tuple_row) as cur:
+        for row in rows:
+            await cur.execute(
+                """
+                INSERT INTO channel_held (user_id, app, text, files, noticed)
+                VALUES (%s, %s, %s, %s, true)
+                """,
+                (user_id, app, row["text"], encoded_jsonb(row["files"])),
+            )
 
 
 # -- automation runs -------------------------------------------------------------

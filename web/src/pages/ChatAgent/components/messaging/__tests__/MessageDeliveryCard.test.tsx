@@ -71,6 +71,7 @@ describe('MessageDeliveryCard', () => {
     ['discord', 'discord:G/C', 'discord.com'],
     ['imessage', 'imessage', 'apple.com'],
     ['feishu', 'feishu:oc_1', 'feishu.cn'],
+    ['whatsapp', 'whatsapp:@me', 'whatsapp.com'],
   ])('shows the %s favicon', (platform, address, domain) => {
     const { container } = render(<MessageDeliveryCard artifact={artifact({ platform, address })} toolArgs={ARGS} />);
     expect(container.querySelector('img')?.getAttribute('src')).toContain(`domain=${domain}`);

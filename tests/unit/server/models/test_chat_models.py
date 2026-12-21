@@ -334,6 +334,7 @@ class TestChatRequest:
             "web",
             "market_view",
             "telegram",
+            "whatsapp",
             "market_view:AAPL",  # US, letter-first
             "market_view:BRK.B",  # US, dotted class share
             "market_view:BRK-B",  # US, hyphenated class share

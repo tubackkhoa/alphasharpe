@@ -43,8 +43,10 @@ async def _sweeper() -> AsyncIterator[None]:
         await asyncio.gather(task, return_exceptions=True)
         await inbound.stop_all()
         from src.packs.channels.apps.telegram import TELEGRAM
+        from src.packs.channels.apps.whatsapp import WHATSAPP
 
         await TELEGRAM.close()
+        await WHATSAPP.close()
 
 
 async def _stop_inbound() -> None:
@@ -68,6 +70,7 @@ PACK = Pack(
             "channel_updates",
             "channel_sends",
             "channel_automation_runs",
+            "channel_held",
         ),
     ),
 )
