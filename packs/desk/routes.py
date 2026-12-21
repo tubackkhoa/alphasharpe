@@ -1,5 +1,6 @@
 """The Desk page's routes: the user's tracked plans, their forecasts of
-recurring events and the reasoning maps kept from them."""
+recurring events and the reasoning maps kept from them, and the central bank
+officials they follow with what those officials said."""
 
 from __future__ import annotations
 
@@ -10,9 +11,11 @@ from typing import Any, Literal
 from fastapi import APIRouter, Query, Response
 from pydantic import BaseModel
 
-from src.packs.desk import forecast_store, store
+from src.packs.desk import forecast_store, official_store, store
 from src.packs.desk.forecast_tools import FORECASTS_CHANGED
 from src.packs.desk.forecasts import uniform_brier
+from src.packs.desk.official_tools import OFFICIALS_CHANGED
+from src.packs.desk.officials import Vote, roster
 from src.packs.desk.tools import PACK, PLANS_CHANGED
 from src.server.pack_api.feed import publish_pack_event
 from src.server.pack_api.http import CurrentUserId, pack_refusal
@@ -205,3 +208,119 @@ async def delete_map(map_id: str, user_id: CurrentUserId) -> Response:
         raise pack_refusal(PACK, "not_found", "No such map.", status_code=404)
     await publish_pack_event(user_id, PACK, FORECASTS_CHANGED, change="deleted")
     return Response(status_code=204)
+
+
+class BankResponse(BaseModel):
+    key: str
+    name: str
+    short: str
+    x: str
+    speeches: str
+    roster: str
+    followed: bool
+
+
+class OfficialResponse(BaseModel):
+    key: str
+    name: str
+    bank: str
+    role: str
+    #: This year's; null when the roster does not cover the year.
+    vote: Vote | None
+    speeches: str | None
+    site: str | None
+    profile: str | None
+    #: Followed by name; a followed bank covers the rest of its officials.
+    followed: bool
+
+
+class OfficialsResponse(BaseModel):
+    compiled: date
+    year: int
+    banks: list[BankResponse]
+    officials: list[OfficialResponse]
+
+
+class OfficialItemResponse(BaseModel):
+    item_id: str
+    bank: str
+    official_key: str | None
+    kind: str
+    title: str
+    url: str
+    published_at: datetime
+    summary: str | None
+    found_at: datetime
+
+
+class OfficialItemsResponse(BaseModel):
+    items: list[OfficialItemResponse]
+
+
+@router.get("/officials", response_model=OfficialsResponse)
+async def list_officials(user_id: CurrentUserId) -> OfficialsResponse:
+    r = roster()
+    follows = await official_store.follows(user_id)
+    year = date.today().year
+    return OfficialsResponse(
+        compiled=r.compiled,
+        year=year,
+        banks=[
+            BankResponse(**b.model_dump(), followed=b.key in follows) for b in r.banks
+        ],
+        officials=[
+            OfficialResponse(
+                **o.model_dump(exclude={"votes"}),
+                vote=o.vote_in(year),
+                followed=o.key in follows,
+            )
+            for o in r.officials
+        ],
+    )
+
+
+def _subject(key: str) -> tuple[str, str]:
+    r = roster()
+    key = key.strip().lower()
+    if r.official(key):
+        return "official", key
+    if r.bank(key):
+        return "bank", key
+    raise pack_refusal(PACK, "not_found", "No such official or bank.", status_code=404)
+
+
+@router.put("/officials/follows/{key}", status_code=204)
+async def follow_official(key: str, user_id: CurrentUserId) -> Response:
+    subject, key = _subject(key)
+    await official_store.follow(user_id, subject, key)
+    await publish_pack_event(user_id, PACK, OFFICIALS_CHANGED, change="followed")
+    return Response(status_code=204)
+
+
+@router.delete("/officials/follows/{key}", status_code=204)
+async def unfollow_official(key: str, user_id: CurrentUserId) -> Response:
+    _, key = _subject(key)
+    if await official_store.unfollow(user_id, key):
+        await publish_pack_event(user_id, PACK, OFFICIALS_CHANGED, change="unfollowed")
+    return Response(status_code=204)
+
+
+@router.get("/officials/items", response_model=OfficialItemsResponse)
+async def list_official_items(
+    user_id: CurrentUserId,
+    bank: str | None = None,
+    official: str | None = None,
+    limit: int = Query(100, ge=1, le=300),
+) -> OfficialItemsResponse:
+    rows = await official_store.list_items(
+        user_id, bank=bank, official=official, limit=limit
+    )
+    return OfficialItemsResponse(
+        items=[
+            OfficialItemResponse(
+                **{k: v for k, v in r.items() if k not in {"workspace_id", "thread_id"}}
+                | {"item_id": str(r["item_id"])}
+            )
+            for r in rows
+        ]
+    )

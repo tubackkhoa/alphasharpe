@@ -1,0 +1,90 @@
+{
+  "compiled": "2026-12-21",
+  "banks": [
+    {
+      "key": "fed",
+      "name": "Federal Reserve",
+      "short": "Fed",
+      "x": "federalreserve",
+      "speeches": "https://www.federalreserve.gov/newsevents/speeches.htm",
+      "roster": "https://www.federalreserve.gov/monetarypolicy/fomc.htm"
+    },
+    {
+      "key": "boe",
+      "name": "Bank of England",
+      "short": "BoE",
+      "x": "bankofengland",
+      "speeches": "https://www.bankofengland.co.uk/news/speeches",
+      "roster": "https://www.bankofengland.co.uk/about/people/monetary-policy-committee"
+    },
+    {
+      "key": "ecb",
+      "name": "European Central Bank",
+      "short": "ECB",
+      "x": "ecb",
+      "speeches": "https://www.ecb.europa.eu/press/key/html/index.en.html",
+      "roster": "https://www.ecb.europa.eu/ecb/orga/decisions/govc/html/index.en.html"
+    },
+    {
+      "key": "boj",
+      "name": "Bank of Japan",
+      "short": "BoJ",
+      "x": "Bank_of_Japan_e",
+      "speeches": "https://www.boj.or.jp/en/about/press/index.htm",
+      "roster": "https://www.boj.or.jp/en/about/organization/policyboard/index.htm"
+    }
+  ],
+  "officials": [
+    {"key": "fed-warsh", "name": "Kevin Warsh", "bank": "fed", "role": "Chairman", "votes": {"2026": "yes", "2027": "yes"}, "speeches": "https://www.federalreserve.gov/newsevents/speeches.htm"},
+    {"key": "fed-jefferson", "name": "Philip N. Jefferson", "bank": "fed", "role": "Vice Chair", "votes": {"2026": "yes", "2027": "yes"}, "speeches": "https://www.federalreserve.gov/newsevents/speeches.htm"},
+    {"key": "fed-bowman", "name": "Michelle W. Bowman", "bank": "fed", "role": "Vice Chair for Supervision", "votes": {"2026": "yes", "2027": "yes"}, "speeches": "https://www.federalreserve.gov/newsevents/speeches.htm"},
+    {"key": "fed-barr", "name": "Michael S. Barr", "bank": "fed", "role": "Governor", "votes": {"2026": "yes", "2027": "yes"}, "speeches": "https://www.federalreserve.gov/newsevents/speeches.htm"},
+    {"key": "fed-cook", "name": "Lisa D. Cook", "bank": "fed", "role": "Governor", "votes": {"2026": "yes", "2027": "yes"}, "speeches": "https://www.federalreserve.gov/newsevents/speeches.htm"},
+    {"key": "fed-powell", "name": "Jerome H. Powell", "bank": "fed", "role": "Governor", "votes": {"2026": "yes", "2027": "yes"}, "speeches": "https://www.federalreserve.gov/newsevents/speeches.htm"},
+    {"key": "fed-waller", "name": "Christopher J. Waller", "bank": "fed", "role": "Governor", "votes": {"2026": "yes", "2027": "yes"}, "speeches": "https://www.federalreserve.gov/newsevents/speeches.htm"},
+    {"key": "fed-williams", "name": "John C. Williams", "bank": "fed", "role": "President, New York Fed; FOMC Vice Chair", "votes": {"2026": "yes", "2027": "yes"}, "speeches": "https://www.newyorkfed.org/press#speeches"},
+    {"key": "fed-collins", "name": "Susan M. Collins", "bank": "fed", "role": "President, Boston Fed", "votes": {"2026": "no", "2027": "alternate"}, "speeches": "https://www.bostonfed.org/office-of-the-president.aspx"},
+    {"key": "fed-paulson", "name": "Anna Paulson", "bank": "fed", "role": "President, Philadelphia Fed", "votes": {"2026": "yes", "2027": "no"}, "speeches": null, "site": "https://www.philadelphiafed.org/"},
+    {"key": "fed-hammack", "name": "Beth M. Hammack", "bank": "fed", "role": "President, Cleveland Fed", "votes": {"2026": "yes", "2027": "alternate"}, "speeches": "https://www.clevelandfed.org/collections/speeches"},
+    {"key": "fed-barkin", "name": "Thomas I. Barkin", "bank": "fed", "role": "President, Richmond Fed", "votes": {"2026": "alternate", "2027": "yes"}, "speeches": null, "site": "https://www.richmondfed.org/"},
+    {"key": "fed-venable", "name": "Cheryl Venable", "bank": "fed", "role": "Interim President, Atlanta Fed", "votes": {"2026": "alternate", "2027": "yes"}, "speeches": "https://www.atlantafed.org/en/news-and-events/speeches"},
+    {"key": "fed-goolsbee", "name": "Austan D. Goolsbee", "bank": "fed", "role": "President, Chicago Fed", "votes": {"2026": "alternate", "2027": "yes"}, "speeches": "https://www.chicagofed.org/utilities/about-us/office-of-the-president/office-of-the-president-speaking"},
+    {"key": "fed-musalem", "name": "Alberto Musalem", "bank": "fed", "role": "President, St. Louis Fed", "votes": {"2026": "no", "2027": "alternate"}, "speeches": "https://www.stlouisfed.org/from-the-president"},
+    {"key": "fed-kashkari", "name": "Neel Kashkari", "bank": "fed", "role": "President, Minneapolis Fed", "votes": {"2026": "yes", "2027": "no"}, "speeches": null, "site": "https://www.minneapolisfed.org/news-and-events"},
+    {"key": "fed-schmid", "name": "Jeffrey Schmid", "bank": "fed", "role": "President, Kansas City Fed", "votes": {"2026": "no", "2027": "alternate"}, "speeches": "https://www.kansascityfed.org/speeches/"},
+    {"key": "fed-logan", "name": "Lorie K. Logan", "bank": "fed", "role": "President, Dallas Fed", "votes": {"2026": "yes", "2027": "no"}, "speeches": "https://www.dallasfed.org/news/speeches/logan"},
+    {"key": "fed-daly", "name": "Mary C. Daly", "bank": "fed", "role": "President, San Francisco Fed", "votes": {"2026": "alternate", "2027": "yes"}, "speeches": "https://www.frbsf.org/news-and-media/speeches/"},
+
+    {"key": "boe-bailey", "name": "Andrew Bailey", "bank": "boe", "role": "Governor", "votes": "yes", "speeches": "https://www.bankofengland.co.uk/news/speeches", "profile": "https://www.bankofengland.co.uk/about/people/andrew-bailey/biography"},
+    {"key": "boe-lombardelli", "name": "Clare Lombardelli", "bank": "boe", "role": "Deputy Governor, Monetary Policy", "votes": "yes", "speeches": "https://www.bankofengland.co.uk/news/speeches", "profile": "https://www.bankofengland.co.uk/about/people/clare-lombardelli/biography"},
+    {"key": "boe-breeden", "name": "Sarah Breeden", "bank": "boe", "role": "Deputy Governor, Financial Stability", "votes": "yes", "speeches": "https://www.bankofengland.co.uk/news/speeches", "profile": "https://www.bankofengland.co.uk/about/people/sarah-breeden/biography"},
+    {"key": "boe-ramsden", "name": "Sir Dave Ramsden", "bank": "boe", "role": "Deputy Governor, Markets and Banking", "votes": "yes", "speeches": "https://www.bankofengland.co.uk/news/speeches", "profile": "https://www.bankofengland.co.uk/about/people/david-ramsden/biography"},
+    {"key": "boe-pill", "name": "Huw Pill", "bank": "boe", "role": "Chief Economist", "votes": "yes", "speeches": "https://www.bankofengland.co.uk/news/speeches", "profile": "https://www.bankofengland.co.uk/about/people/huw-pill/biography"},
+    {"key": "boe-dhingra", "name": "Swati Dhingra", "bank": "boe", "role": "External member", "votes": "yes", "speeches": "https://www.bankofengland.co.uk/news/speeches", "profile": "https://www.bankofengland.co.uk/about/people/swati-dhingra/biography"},
+    {"key": "boe-greene", "name": "Megan Greene", "bank": "boe", "role": "External member", "votes": "yes", "speeches": "https://www.bankofengland.co.uk/news/speeches", "profile": "https://www.bankofengland.co.uk/about/people/megan-greene/biography"},
+    {"key": "boe-mann", "name": "Catherine L. Mann", "bank": "boe", "role": "External member", "votes": "yes", "speeches": "https://www.bankofengland.co.uk/news/speeches", "profile": "https://www.bankofengland.co.uk/about/people/catherine-mann/biography"},
+    {"key": "boe-taylor", "name": "Alan Taylor", "bank": "boe", "role": "External member", "votes": "yes", "speeches": "https://www.bankofengland.co.uk/news/speeches", "profile": "https://www.bankofengland.co.uk/about/people/alan-taylor/biography"},
+
+    {"key": "ecb-lagarde", "name": "Christine Lagarde", "bank": "ecb", "role": "President", "votes": "yes", "speeches": "https://www.ecb.europa.eu/press/key/html/index.en.html", "profile": "https://www.ecb.europa.eu/ecb/decisions/html/cvlagarde.en.html"},
+    {"key": "ecb-vujcic", "name": "Boris Vujčić", "bank": "ecb", "role": "Vice-President", "votes": "yes", "speeches": "https://www.ecb.europa.eu/press/key/html/index.en.html"},
+    {"key": "ecb-cipollone", "name": "Piero Cipollone", "bank": "ecb", "role": "Executive Board member", "votes": "yes", "speeches": "https://www.ecb.europa.eu/press/key/html/index.en.html"},
+    {"key": "ecb-elderson", "name": "Frank Elderson", "bank": "ecb", "role": "Executive Board member", "votes": "yes", "speeches": "https://www.ecb.europa.eu/press/key/html/index.en.html"},
+    {"key": "ecb-lane", "name": "Philip R. Lane", "bank": "ecb", "role": "Executive Board member, Chief Economist", "votes": "yes", "speeches": "https://www.ecb.europa.eu/press/key/html/index.en.html"},
+    {"key": "ecb-schnabel", "name": "Isabel Schnabel", "bank": "ecb", "role": "Executive Board member", "votes": "yes", "speeches": "https://www.ecb.europa.eu/press/key/html/index.en.html"},
+    {"key": "ecb-nagel", "name": "Joachim Nagel", "bank": "ecb", "role": "President, Deutsche Bundesbank", "votes": "rotating", "speeches": "https://www.bundesbank.de/en/press/speeches"},
+    {"key": "ecb-moulin", "name": "Emmanuel Moulin", "bank": "ecb", "role": "Governor, Banque de France", "votes": "rotating", "speeches": null, "site": "https://www.banque-france.fr/en/press-area"},
+    {"key": "ecb-panetta", "name": "Fabio Panetta", "bank": "ecb", "role": "Governor, Banca d'Italia", "votes": "rotating", "speeches": "https://www.bancaditalia.it/interventi/governatore/"},
+    {"key": "ecb-escriva", "name": "José Luis Escrivá", "bank": "ecb", "role": "Governor, Banco de España", "votes": "rotating", "speeches": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-banco-espana/intervenciones-publicas/"},
+    {"key": "ecb-sleijpen", "name": "Olaf Sleijpen", "bank": "ecb", "role": "President, De Nederlandsche Bank", "votes": "rotating", "speeches": null, "site": "https://www.dnb.nl/en/"},
+
+    {"key": "boj-ueda", "name": "Kazuo Ueda", "bank": "boj", "role": "Governor", "votes": "yes", "speeches": "https://www.boj.or.jp/en/about/press/koen_speaker/index.htm"},
+    {"key": "boj-uchida", "name": "Shinichi Uchida", "bank": "boj", "role": "Deputy Governor", "votes": "yes", "speeches": "https://www.boj.or.jp/en/about/press/koen_speaker/index.htm"},
+    {"key": "boj-himino", "name": "Ryozo Himino", "bank": "boj", "role": "Deputy Governor", "votes": "yes", "speeches": "https://www.boj.or.jp/en/about/press/koen_speaker/index.htm"},
+    {"key": "boj-takata", "name": "Hajime Takata", "bank": "boj", "role": "Member of the Policy Board", "votes": "yes", "speeches": "https://www.boj.or.jp/en/about/press/koen_speaker/index.htm"},
+    {"key": "boj-tamura", "name": "Naoki Tamura", "bank": "boj", "role": "Member of the Policy Board", "votes": "yes", "speeches": "https://www.boj.or.jp/en/about/press/koen_speaker/index.htm"},
+    {"key": "boj-koeda", "name": "Junko Koeda", "bank": "boj", "role": "Member of the Policy Board", "votes": "yes", "speeches": "https://www.boj.or.jp/en/about/press/koen_speaker/index.htm"},
+    {"key": "boj-masu", "name": "Kazuyuki Masu", "bank": "boj", "role": "Member of the Policy Board", "votes": "yes", "speeches": "https://www.boj.or.jp/en/about/press/koen_speaker/index.htm"},
+    {"key": "boj-asada", "name": "Toichiro Asada", "bank": "boj", "role": "Member of the Policy Board", "votes": "yes", "speeches": "https://www.boj.or.jp/en/about/press/koen_speaker/index.htm"},
+    {"key": "boj-sato", "name": "Ayano Sato", "bank": "boj", "role": "Member of the Policy Board", "votes": "yes", "speeches": "https://www.boj.or.jp/en/about/press/koen_speaker/index.htm"}
+  ]
+}

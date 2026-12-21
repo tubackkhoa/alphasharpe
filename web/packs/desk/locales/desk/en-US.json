@@ -7,7 +7,8 @@
     "open": "Open",
     "closed": "Past",
     "forecasts": "Forecasts",
-    "calendar": "Calendar"
+    "calendar": "Calendar",
+    "banks": "Central banks"
   },
   "empty": {
     "title": "No plans on the Desk yet",
@@ -182,5 +183,48 @@
     "timeTbc": "Time TBC",
     "scheduled": "Official schedule",
     "scheduleOnly": "Dates come from the central banks' and statistics agencies' own calendars. Forecasts and actual values appear once a market data source is connected."
+  },
+  "banks": {
+    "lead": "Follow central bank officials and the agent records what they say: speeches, announcements and the banks' posts on X. This year's voting members are marked.",
+    "loading": "Loading central banks…",
+    "errors": {
+      "load": "Couldn't load the central banks. Try again in a moment.",
+      "follow": "Couldn't change that follow. Try again."
+    },
+    "follow": "Follow",
+    "following": "Following",
+    "followBank": "Follow all of {{bank}}",
+    "followOfficial": "Follow {{name}}",
+    "vote": {
+      "yes": "Votes {{year}}",
+      "alternate": "Alternate {{year}}",
+      "rotating": "Votes in rotation"
+    },
+    "committee": {
+      "fed": "Federal Open Market Committee",
+      "boe": "Monetary Policy Committee",
+      "ecb": "Governing Council: the Executive Board and the five largest central banks",
+      "boj": "Policy Board"
+    },
+    "kind": {
+      "speech": "Speech",
+      "announcement": "Announcement",
+      "post": "X post"
+    },
+    "feed": {
+      "title": "What they said",
+      "filter": "Filter by bank",
+      "all": "All",
+      "empty": {
+        "title": "Nothing recorded yet",
+        "body": "Follow officials below, then ask the agent to check them. Each speech is recorded once, so checking again adds only what is new.",
+        "followed": "Ask the agent to check your officials. Each speech is recorded once, so checking again adds only what is new.",
+        "filtered": "Nothing recorded for this bank yet."
+      }
+    },
+    "check": "Check my officials now",
+    "checkPrompt": "Check what the central bank officials I follow have said lately and record it to my Desk.",
+    "officials": "Officials",
+    "roster": "Roster compiled {{date}} from each bank's own pages:"
   }
 }

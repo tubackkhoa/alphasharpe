@@ -6,7 +6,7 @@ here in structure through the `TrackPlan` tool, and shown on the Desk page
 same market replaces the open one.
 
 - **Server** (`packs/desk/`): the `desk_plans` table (migrations `0001`,
-  `0002`; `0003` adds forecast memory, below), routes under `/api/v1/desk/*`, the `TrackPlan` tool and its routing
+  `0002`; `0003` adds forecast memory and `0004` the central bank watch, below), routes under `/api/v1/desk/*`, the `TrackPlan` tool and its routing
   line. `plans.py` refuses levels that contradict their own side and computes
   every R from the middle of the entry zone.
 - **Web** (`web/packs/desk/`): the Desk page, a card under each `TrackPlan`
@@ -49,6 +49,32 @@ carried forward does not help at all.
 
 Memory matches a series by its exact name (case and spacing aside), as the
 paper matches by event family and metric.
+
+## Central bank watch
+
+The user follows officials of the Fed, the Bank of England, the ECB and the
+Bank of Japan, or a whole bank, on the Desk's Central banks tab, and the agent
+records what they said there.
+
+- **Roster** (`officials.json`, read by `officials.py`): each policy committee
+  as the banks' own pages listed it on the `compiled` date, with each
+  official's role, vote by year (the Fed's rotation) or for every year, and
+  speeches page. X handles are the banks' own accounts: none of these
+  officials has a personal one linked from their bank. Recompile it when a
+  seat or the Fed's rotation changes; a year the file does not cover shows no
+  voter marks and the agent says so.
+- **Tables** (migration `0004`): `desk_official_follows`, an official's key or
+  a bank's per user; `desk_official_items`, each speech, announcement or post
+  found, unique per user and address (`canonical_url` folds tracking
+  parameters, trailing slashes and twitter.com into one spelling).
+- **The `central-bank-watch` skill** (`plugins/central_bank_watch/`) carries
+  a run and unlocks `ReadOfficialWatch` (whom the user follows, their sources
+  and the addresses already recorded) and `RecordOfficialItem` (a batch,
+  skipping what is there). X goes through the `x_api` connector and is skipped,
+  with the reply saying so, without `X_BEARER_TOKEN` in the vault.
+- **Web**: the Central banks tab lists the roster by bank with this year's
+  voters marked, a follow toggle per official and per bank, and the recorded
+  items newest first, narrowed by bank. `desk.officials_changed` refreshes it.
 
 ## Turn it on
 

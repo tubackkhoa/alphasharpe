@@ -8,5 +8,8 @@ export const deskKeys = {
   plans: (status: string) => [...deskKeys.all, 'plans', status] as const,
   forecasts: () => [...deskKeys.all, 'forecasts'] as const,
   calendar: (from: string, to: string) => [...deskKeys.all, 'calendar', from, to] as const,
+  /** The roster with follows; its items sit under it, so one key refreshes both. */
+  officials: () => [...deskKeys.all, 'officials'] as const,
+  officialItems: () => [...deskKeys.officials(), 'items'] as const,
   prices: (symbols: readonly string[]) => [...deskKeys.all, 'prices', ...symbols] as const,
 };
