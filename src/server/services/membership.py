@@ -142,6 +142,22 @@ async def drive_allowance(user_id: str) -> Optional[int]:
     return _drive_bytes(answer.get("drive_max_bytes"))
 
 
+def plan_models(membership: Optional[dict]) -> Optional[list[str]]:
+    """The models the user's plan runs, as the auth service sent them
+    (``models``); None for no list, which every model the tier reaches
+    passes, and for no plan on record."""
+    if plan_unknown(membership):
+        return None
+    return _model_names(membership.get("models"))
+
+
+def _model_names(value: object) -> Optional[list[str]]:
+    """A list of model names as sent; anything else is no list."""
+    if not isinstance(value, list) or not all(isinstance(m, str) and m for m in value):
+        return None
+    return list(dict.fromkeys(value))
+
+
 def _drive_bytes(value: object) -> Optional[int]:
     """The allowance as sent, when it reads as one; anything else is no answer."""
     if isinstance(value, bool) or not isinstance(value, int) or value < -1:
@@ -204,7 +220,7 @@ def _standing_in(last_known: object, epoch: int) -> Optional[dict]:
 
 
 # The fields every build's record carries and reads the same way.
-_MEMBERSHIP_PLAN_KEYS = ("access_tier", "plan_display_name", "drive_max_bytes")
+_MEMBERSHIP_PLAN_KEYS = ("access_tier", "plan_display_name", "drive_max_bytes", "models")
 
 
 async def _earlier_plan(cache, user_id: str, contract: int) -> Optional[dict]:
@@ -380,7 +396,7 @@ async def _read_platform_membership(
     answered_only: bool = False,
 ) -> Optional[dict]:
     """The user's platform membership: ``{"access_tier", "plan_display_name"}``
-    and ``drive_max_bytes`` when the answer carried it,
+    and ``drive_max_bytes`` and ``models`` when the answer carried them,
     plus, with the ``teams`` door open, whichever of
     :data:`MEMBERSHIP_ACCOUNT_KEYS` the auth service sent.
 
@@ -510,6 +526,9 @@ async def _ask_platform_membership(
         drive_bytes = _drive_bytes(result.get("drive_max_bytes"))
         if drive_bytes is not None:
             membership["drive_max_bytes"] = drive_bytes
+        models = _model_names(result.get("models"))
+        if models is not None:
+            membership["models"] = models
         if not fenced:
             await cache.set_many([
                 (entry_key, membership, _PLATFORM_MEMBERSHIP_CACHE_TTL),

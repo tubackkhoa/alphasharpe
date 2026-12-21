@@ -32,6 +32,7 @@ PACK = Pack(
         http=_http,
         tables=(
             "account_plans",
+            "account_plan_settings",
             "account_orgs",
             "account_org_members",
             "account_teams",

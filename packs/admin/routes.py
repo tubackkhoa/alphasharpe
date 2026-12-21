@@ -180,6 +180,41 @@ async def set_plan(user_id: str, body: PlanChoice, request: Request) -> Response
     return JSONResponse({"ok": True, **result}, headers=_JSON_HEADERS)
 
 
+class PlanSettings(BaseModel):
+    #: ``"all"`` or the names of the models the plan runs.
+    models: list[str] | str
+    #: Agent turns a UTC day; None for no limit.
+    daily_queries: int | None = None
+
+
+@router.post(
+    "/api/plans/{plan_id}/settings",
+    dependencies=[Depends(auth.require_admin), Depends(_json_only)],
+)
+async def set_plan_settings(
+    plan_id: str, body: PlanSettings, request: Request
+) -> Response:
+    creds = auth.require_enabled()
+    try:
+        result = await plans.set_settings(
+            plan_id, body.models, body.daily_queries, by=f"admin:{creds[0]}"
+        )
+    except plans.PlanRefused as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.detail) from None
+    except plans.PlansUnavailable as exc:
+        raise HTTPException(
+            status_code=502, detail=f"Account service unavailable ({exc})"
+        ) from None
+    logger.info(
+        "admin: plan %s set to models=%s daily_queries=%s from %s",
+        plan_id,
+        body.models,
+        body.daily_queries,
+        auth.client_of(request),
+    )
+    return JSONResponse({"ok": True, **result}, headers=_JSON_HEADERS)
+
+
 # -- organizations: forwarded to the account service ---------------------------
 
 

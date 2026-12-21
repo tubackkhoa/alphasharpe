@@ -11,6 +11,8 @@ here; their SQL runs in ``tests/integration/test_accounts_orgs_db.py``.
 
 from __future__ import annotations
 
+from unittest.mock import AsyncMock
+
 import httpx
 import pytest
 from fastapi import FastAPI, HTTPException
@@ -105,6 +107,8 @@ def directory(monkeypatch):
     monkeypatch.setattr(orgs, "account_of", account_of)
     monkeypatch.setattr(orgs, "roster", roster)
     monkeypatch.setattr(store, "plan_of", plan_of)
+    monkeypatch.setattr(store, "settings_of", AsyncMock(return_value=None))
+    monkeypatch.setattr(store, "turns_since", AsyncMock(return_value=0))
     monkeypatch.setattr(notify, "membership_changed", membership_changed)
     write("set_member", "added")
     write("remove_member")

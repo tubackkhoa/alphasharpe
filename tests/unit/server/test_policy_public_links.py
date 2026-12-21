@@ -205,7 +205,7 @@ async def test_a_shared_file_link_is_not_found_for_a_visitor(viewer, policy):
             resp = await client.get(f"/api/v1/public/shared/{CODE}")
     assert resp.status_code == 404
     assert resp.json()["detail"] == "Shared thread not found"
-    asked.assert_awaited_once_with(OWNER)
+    asked.assert_awaited_once_with(OWNER, plan=False)
 
 
 async def test_the_owner_still_opens_their_link_and_as_a_visitor_does_not():

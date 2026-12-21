@@ -35,6 +35,7 @@ def world(monkeypatch):
     built."""
     state = SimpleNamespace(
         on_plan=set(_ENTRIES),
+        keyed=set(_ENTRIES),
         tier=1,
         placement=Admitted(hosted="saved_token"),
         placement_reads=0,
@@ -75,6 +76,7 @@ def world(monkeypatch):
     monkeypatch.setattr(user_models, "guidance_for", lambda _pref, name: f"guidance-for-{name}")
     monkeypatch.setattr(tm, "model_resolves", lambda _pref, name: name in _ENTRIES)
     monkeypatch.setattr("src.server.services.llm.availability.model_on_plan", on_plan)
+    monkeypatch.setattr(tm, "on_deployment_key", lambda name: name in state.keyed)
     monkeypatch.setattr(tm, "cli_admission", placement)
     monkeypatch.setattr(tm, "is_claude_code_model", lambda name: name == "cc-row")
     monkeypatch.setattr(tm, "resolve_model_client", resolve_client)
@@ -155,6 +157,19 @@ async def test_a_model_off_plan_is_refused_after_the_plan_is_read_again(world):
         "`la models list`, or leave model out."
     )
     assert world.refreshes == 1
+    assert world.client_calls == []
+
+
+@pytest.mark.asyncio
+async def test_a_model_off_plan_for_want_of_the_servers_key_says_so(world):
+    """No plan pays for a model the server holds no key for, so the agent is
+    told the key is missing, not that the plan is too small."""
+    world.on_plan.discard("other-model")
+    world.keyed.discard("other-model")
+
+    refused = await _resolve(world, "other-model")
+
+    assert refused.reason == "this server has no API key for ACME"
     assert world.client_calls == []
 
 

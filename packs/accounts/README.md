@@ -7,30 +7,41 @@ on it. The server already asks an account service for each user's plan at
 answers there, on the server's own address.
 
 - **Server** (`packs/accounts/`): the routes the server calls under
-  `PLATFORM_SERVICE_URL`, the plan definitions (`plans.json`), the table
-  `account_plans`, and organizations with their members and teams
-  (`orgs.py`, `org_routes.py`; its own migration chain).
+  `PLATFORM_SERVICE_URL`, the plan definitions (`plans.json`), the tables
+  `account_plans` and `account_plan_settings`, organizations with their
+  members and teams (`orgs.py`, `org_routes.py`; its own migration chain),
+  and the backfill command for switching plans on (`assign.py`).
 - **Web** (`web/packs/accounts/`): a **Plan** section in Settings → Account
   showing base's `PlanPanel` (the user's plan, no upgrade or payment link).
   Base's own Plan section shows only beside a hosted account console.
 - **Operator**: the admin dashboard (`/admin`, the `admin` pack) shows a
-  **Plan** column with a picker on each user, and an **Organizations** card,
-  behind its own sign-in. It reads and changes plans and organizations through
+  **Plans** card (each plan's models and queries a day), a **Plan** column
+  with a picker on each user, and an **Organizations** card, behind its own
+  sign-in. It reads and changes plans and organizations through
   this pack's operator routes below.
 
 ## Plans
 
 `plans.json` defines them. Each has an `id`, a `display_name`, an
 `access_tier` (what `membership.access_tier()` returns to every gate), the
-`scopes` the scope gates check, and `quotas`. A user with no row in
-`account_plans` is on `default` (`free`), so a new user starts there with no
-write, and a row naming a plan no longer defined reads as the default.
+`models` it runs (`"all"`, or a list of names from
+`src/llms/manifest/models.json`), `daily_queries` (agent turns a UTC day,
+`null` for no limit), the `scopes` the scope gates check, and `quotas`. A user
+with no row in `account_plans` is on `default` (`free`), so a new user starts
+there with no write, and a row naming a plan no longer defined reads as the
+default.
 
-| Plan | `access_tier` | Scopes | Quotas |
-|---|---|---|---|
-| `free` (Free) | 0 | all of the list below | none stated |
-| `retail` (Retail) | 1 | all of the list below | none stated |
-| `enterprise` (Enterprise) | 2 | all of the list below | none stated |
+| Plan | `access_tier` | Models | Queries a day | Scopes | Quotas |
+|---|---|---|---|---|---|
+| `free` (Free) | 0 | `deepseek-flash` | 20 | all of the list below | none stated |
+| `retail` (Retail) | 1 | `deepseek-flash` (Free's, until the product sets its own) | 200 | all of the list below | none stated |
+| `enterprise` (Enterprise) | 2 | all | no limit | all of the list below | none stated |
+
+`models` and `daily_queries` are defaults: the operator changes either on the
+admin page's **Plans** card, which writes `account_plan_settings` (one row per
+plan it changed, both values, `NULL` for all models or no limit) and tells
+every user on that plan's server, so the change applies from each one's next
+request, with no restart.
 
 Every plan grants every scope the server checks today, so no plan narrows what
 a user could do before the pack was turned on:
@@ -50,13 +61,67 @@ refuse it on that plan (the gate's 429). A kind left out states no quota,
 which every gate admits, as it does with no account service. Counts are not
 supported yet; a number is refused when the file loads.
 
-What tells the plans apart today is the tier alone: anything that reads
+Beside their models and queries, what tells the plans apart is the tier:
+anything that reads
 `access_tier` against a minimum (`SEARCH_PROVIDER_MIN_TIER`, a feature's
 `min_tier`, a model's `tier` in the manifest), and the limits `plan_limits` in
 `config.yaml` sets by tier: how many skills, connectors and subagents of their
 own a user may add, and how many subagents may run at once
 (`src/server/services/plan_limits.py`; placeholder numbers until the product
 sets them). The server's own caps stay the ceiling, and apply with no plan.
+
+### Models by plan
+
+`validate` sends the plan's list as `models` (left out for all models). The
+server reads it as a policy layer of the plan's, between the deployment's
+policy and an organization's (`account.read_standing`, `policy.merge`), so it
+narrows `models.allowed` exactly as a deployment's list does: the model picker
+and `/users/me/models` leave out what it does not name, and a turn naming one
+is refused (`policy_denied`, "your plan limits which models can be used"). It
+is read for every user, in an organization or not; with the `teams` flag off,
+only the callers that judge a model read it.
+
+Every model in the manifest carries `"tier": 0`, so any plan reaches any model
+the deployment holds a key for, and the plan's list is what narrows it. A
+model on the list whose provider the deployment has no key for cannot run on
+credits: `/users/me/models` marks it `needs: "key"`, and a turn naming it is
+refused up front (`byok_key_required`, "this server has no API key for its
+provider"), not failed mid-turn.
+
+### Queries a day
+
+`validate`, asked `check_quota: "chat"` (every turn's admission,
+`enforce_credit_limit`), counts the user's turns since 00:00 UTC and, at the
+plan's `daily_queries`, answers the gate's refusal, which the server returns
+as a 429 with `Retry-After` set to the seconds until midnight UTC:
+
+```json
+{"allowed": false, "limit_type": "daily_query_limit",
+ "message": "You have used today's 20 queries on the Free plan. They reset at 00:00 UTC, in 10 h 29 min.",
+ "retry_after": 37752, "resets_at": "…T00:00:00+00:00", "used": 20, "limit": 20}
+```
+
+The day is UTC for everyone: `users.timezone` is free text nothing validates.
+
+What counts (`store.turns_since`, one indexed read of `conversation_usages`):
+each agent turn of the user's on the deployment's keys that ended today:
+typed messages, follow-ups, steering, regenerations, wakeups, market-target
+alerts, automations and chat-app messages. Not counted: a subagent's run
+(`task` rows), a report-back to the main agent (`system`), a reply to an
+interrupt (`resume_feedback`), and a turn on the user's own key or sign-in
+(`is_byok`; such a turn is not refused either). A turn counts once it ends,
+so turns started at the same moment can pass the limit by as many as run at
+once, and a retried turn counts again.
+
+Every path that starts a turn on the deployment's keys asks the same check:
+`POST /api/v1/threads/messages` and `/threads/{id}/messages` (the web, `la`,
+chat apps, service-token dispatch, and the server's own wakeup, market-target
+and report-back notifications, which post there), thread creation, forks,
+personal market insights (`insights.py`; asked, but they write no turn row,
+so they are not counted) and automations (`automation_executor.py`).
+Egress metering (`spendable_credits`) asks it too, so at the limit a turn
+already running is refused paid egress. A wakeup refused at the limit is held
+for the thread's next turn; a report-back waits and asks again.
 
 ### Reading a user's plan
 
@@ -66,7 +131,9 @@ sets them). The server's own caps stay the ceiling, and apply with no plan.
   Redis for five minutes. Never from this pack's table.
 - **Inside this pack** (an audience source, an operator route):
   `await store.current_plan(user_id)` returns the `Plan`
-  (`id`, `display_name`, `access_tier`, `scopes`, `quotas`).
+  (`id`, `display_name`, `access_tier`, `models`, `daily_queries`, `scopes`,
+  `quotas`) as `plans.json` defines it; `await store.plan_in_force(user_id)`
+  applies the operator's models and queries a day (one read more).
 
 ### Connectors by plan
 
@@ -100,7 +167,7 @@ that waits on one of them never waits on itself.
 
 | Route | Called by | Answers |
 |---|---|---|
-| `POST /api/auth/validate` (service token, `X-User-Id`) | `platform_client.call_validate`, `membership` | `{valid, user_id, plan, access_tier, plan_display_name, scopes}`, plus `quota` only where the plan refuses `check_quota`, plus the organization blocks (below) where `X-Account-Contract` is sent |
+| `POST /api/auth/validate` (service token, `X-User-Id`) | `platform_client.call_validate`, `membership` | `{valid, user_id, plan, access_tier, plan_display_name, scopes}`, plus `models` where the plan names its models, plus `quota` only where the plan refuses `check_quota` (for `chat`, the day's queries used up), plus the organization blocks (below) where `X-Account-Contract` is sent |
 | `POST /api/auth/validate` (`X-Api-Key`, no service token) | `auth/pats.py` | `{valid: false}`: no personal access tokens are issued |
 | `POST /api/auth/billing/leases/acquire` | `credit_gate_port` | granted, ceiling `1e12` credits, 3600 s: nothing is metered |
 | `POST /api/auth/billing/leases/release` | `credit_gate_port` | 200 |
@@ -111,7 +178,8 @@ that waits on one of them never waits on itself.
 | `POST /api/auth/data-tokens/computer/revoke` | `data_tokens.py` | 200: nothing to revoke |
 | `POST /api/auth/connect/verify` | `auth/oauth_resource.py` | active, with the user's plan's scopes (only with `OAUTH_RESOURCE_*` set) |
 | `POST /api/auth/reports`, `.../{id}/replies`, `.../{id}/withdraw` | `services/reports.py` | accepted; written to the server log as `accounts: report …` |
-| `GET /api/auth/plans` | the admin dashboard | `{default, plans: [...], assignments: {user_id: {plan, updated_by, updated_at}}}` |
+| `GET /api/auth/plans` | the admin dashboard | `{default, plans: [{…, models: "all"\|[…], daily_queries, settings: {updated_by, updated_at}\|null}], assignments: {user_id: {plan, updated_by, updated_at}}}` |
+| `PUT /api/auth/plans/{plan_id}/settings` `{models, daily_queries, by}` | the admin dashboard | records the plan's models (`"all"` or manifest names) and queries a day (`null` for none), then posts `membership-changed` for every user on the plan; `{plan, models, daily_queries, users, notified}`; 400 for an unknown plan, model or count |
 | `PUT /api/auth/plans/users/{user_id}` `{plan, by}` | the admin dashboard | records the plan (moving the user's workspaces' MCP config version with it), then posts the server's `POST /api/v1/users/me/membership-changed` for the user, so their next request reads it; `{user_id, plan, notified}` |
 | `GET /api/auth/orgs` | the admin dashboard | `{orgs: [{id, name, created_by, created_at, members: [{user_id, email, name, role, added_by, added_at}], teams: [{id, name, created_by, created_at, members: [{user_id, role}]}]}]}` |
 | `POST /api/auth/orgs` `{name, by}` | the admin dashboard | 201, the organization; 409 for a name taken (case ignored) |
@@ -122,6 +190,10 @@ that waits on one of them never waits on itself.
 | `DELETE /api/auth/orgs/{org_id}/teams/{team_id}?by=` | the admin dashboard | deletes the team; 409 while a live shared workspace is open to it |
 | `PUT /api/auth/orgs/{org_id}/teams/{team_id}/members/{user_id}` `{role, by}` | the admin dashboard | puts a member of the organization in the team as `admin` or `member`, or sets their role; 409 for someone not in the organization |
 | `DELETE /api/auth/orgs/{org_id}/teams/{team_id}/members/{user_id}?by=` | the admin dashboard | takes the user out of the team |
+
+A settings change notifies every user on the plan, eight at a time: one
+request per user, which a deployment with many users on the default plan
+waits for.
 
 Every organization change that moves someone's organization, role or teams
 posts `membership-changed` for each person it moves (a deleted team: its
@@ -191,7 +263,7 @@ none of these blocks, so they see no collaboration features.
 
 ### Turning shared workspaces on
 
-On top of the steps below, the deployment's config overlay turns the two
+On top of the steps in Switching plans on, the deployment's config overlay turns the two
 features on (both are off in every deployment by default):
 
 ```yaml
@@ -207,44 +279,100 @@ default `sandbox.provider` (`docker`, `daytona` or `e2b`, or `local` where the
 build offers it; never an SSH machine). Two limits of the shared workspace stand: an automation cannot
 target one, and the agent's chat-app messaging tools are refused in one.
 
-## Enable
+## Switching plans on
 
-1. Server: add `accounts` to `packs` in the deployment's config overlay (for
-   example `config.production.yaml` or `config.dev.yaml`), with `packs` among
-   `pack_roots`. Add `admin` too for the operator's page.
-2. Migrate: `python -m src.packs.migrate upgrade` (or `upgrade accounts`),
-   which creates `account_plans` and the organization tables. Rollback of the
-   organizations alone: `python -m src.packs.migrate downgrade accounts 0001`.
-3. In the server's environment (`.env`), with `HOST_MODE=platform` and
-   `INTERNAL_SERVICE_TOKEN` set:
+The sequence for a deployment that runs without plans today (production:
+`APP_ENV=production`, the server on port 8000). Each step is safe to repeat.
+
+1. **Config overlay** (`config.production.yaml`; gitignored, so edit it on the
+   host): add `accounts` and `admin` to `packs`, with `packs` among
+   `pack_roots`, and turn off the users' own model keys and sign-ins, so every
+   turn runs on the deployment's keys and under the plan:
+
+   ```yaml
+   packs: [finance, …, admin, accounts]
+   policy:
+     own_model_access:
+       api_keys: false
+       subscriptions: false
+   ```
+
+2. **Migrate**: `APP_ENV=production uv run python -m src.packs.migrate upgrade`
+   creates `account_plans`, the organization tables and
+   `account_plan_settings` (accounts `0003`); `… migrate current` shows
+   `accounts 0003 0003`.
+3. **Server environment** (`.env`), with `HOST_MODE=platform`,
+   `INTERNAL_SERVICE_TOKEN` and the admin sign-in (`ADMIN_USERNAME`,
+   `ADMIN_PASSWORD`) set:
 
    ```
    PLATFORM_SERVICE_URL=http://127.0.0.1:8000/accounts
+   SEARCH_PROVIDER_MIN_TIER=0
    ```
 
-   That is the server's own listener plus `/accounts`; use the port it listens
-   on. Restart.
-4. Web: add `accounts` to `VITE_PACKS` (with `packs` in `VITE_PACK_ROOTS`) and
-   rebuild, so Settings shows the plan.
+   The first is the server's own listener plus `/accounts` (use the port it
+   listens on); the second keeps search and crawl choices for Free.
+4. **Web**: add `accounts` to `VITE_PACKS` (with `packs` in
+   `VITE_PACK_ROOTS`) and rebuild, so Settings shows the plan.
+5. **Backfill**, so nobody who uses the app today lands on Free. First the
+   counts, then the write:
 
-Unset `PLATFORM_SERVICE_URL` (or leave the pack out) and every plan gate is
-skipped again, as before.
+   ```
+   APP_ENV=production uv run python packs/accounts/assign.py --dry-run \
+       --existing retail --set enterprise --user <owner-email>
+   APP_ENV=production uv run python packs/accounts/assign.py --no-notify \
+       --existing retail --set enterprise --user <owner-email>
+   ```
+
+   `--existing PLAN` puts every user of the app with no plan on record on
+   `PLAN`; `--set PLAN --user WHO` (email or user id, repeats) puts the named
+   users on `PLAN` whatever they were on, and wins over `--existing`. Rows
+   record `updated_by='rollout'`, each user written as the plan picker writes
+   one (its workspaces' MCP config version moved with it, for connectors by
+   plan), so a run stopped halfway is finished by running it again. A
+   `--user` matching no user or several writes nothing. Without `--no-notify` it posts
+   `membership-changed` for each user, as the operator's plan picker does
+   (`--server` names the server's address, else `SERVER_LOOPBACK_URL`):
+   needed when the server already runs with plans, not before the restart
+   below, as nothing is cached yet. Run it from the repository root by its
+   path.
+6. **Restart** the server (and the web, rebuilt above).
+7. **Check**:
+   - `/admin` (signed in): the **Plans** card lists Free, Retail and
+     Enterprise with their models and queries a day; the users table shows
+     Retail, and Enterprise for the named users.
+   - As an existing user: Settings → Account shows **Retail**; the model
+     picker offers only Retail's models; a message runs.
+   - As the owner: **Enterprise**, every model the deployment holds a key
+     for; a model without one is refused with "this server has no API key".
+   - The server log has no `quota service gave no verdict`.
+8. **Set the plans** on `/admin` → **Plans**: tick each plan's models (or
+   **All models**) and its queries a day, then **Save**. It applies from each
+   user's next request, no restart. Retail starts with Free's list
+   (`deepseek-flash`), so widen it before existing users notice.
+
+**Rollback**: unset `PLATFORM_SERVICE_URL` in `.env` and restart. Every plan
+gate is skipped again, as before; the rows stay for next time. To give users
+their own keys back, drop the `policy.own_model_access` lines too. The
+operator's settings alone roll back with
+`… migrate downgrade accounts 0002`; the organizations with `… 0001`.
 
 ### What turning it on changes for existing users
 
-Every caller of `PLATFORM_SERVICE_URL` switches on at once. Everyone starts on
-Free (tier 0):
+Every caller of `PLATFORM_SERVICE_URL` switches on at once. A user with no
+row is on Free (tier 0); the backfill above puts existing users on Retail:
 
 - **Chat without a key of their own works.** With no account service the tier
   reads -1, so a user with no API key or sign-in of their own is refused
   (`no_provider`) and sent to setup. At tier 0 their turns run on the
   deployment's model and key, ungated by credit.
-- **System models on the deployment's key narrow to the deployment's own.**
-  No model in `src/llms/manifest/models.json` carries a `tier`, so the plan
-  covers only the deployment's main model (and its Background model in that
-  slot). A user who picked another system model runs it only on a key of their
-  own for its provider; before, any user with any key of their own could run
-  any system model on the deployment's key.
+- **Models narrow to the plan's list.** Every manifest model is tier 0, so
+  the plan's `models` decide, on the deployment's keys: Free and Retail run
+  `deepseek-flash` until the operator widens them, Enterprise every model the
+  deployment holds a key for. A turn naming no model runs the first the plan
+  allows. With own keys and sign-ins off by policy, nobody runs a model on a
+  key of their own.
+- **Queries a day**: 20 on Free, 200 on Retail, none on Enterprise (above).
 - **Search and crawl choices need tier 1.** A non-default search provider or
   depth, and the `site_crawl` tools, need `SEARCH_PROVIDER_MIN_TIER` (default
   1). Set `SEARCH_PROVIDER_MIN_TIER=0` to keep them for Free.
@@ -262,6 +390,7 @@ Free (tier 0):
 
 ## Not here
 
-Payment, credits and metering by plan; the limits by plan, which live in
-`config.yaml` (above); invitations (SPEC-010); an organization's suspension,
-policy layer, groups and connectors; renaming an organization or a team.
+Payment, credits and metering by plan; the count limits by tier, which live
+in `config.yaml` (above); invitations (SPEC-010); an organization's
+suspension, policy layer, groups and connectors; renaming an organization or a
+team.

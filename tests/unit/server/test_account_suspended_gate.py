@@ -561,11 +561,13 @@ async def test_with_teams_off_the_gate_costs_nothing():
     with stack:
         assert (await _call("/reads-nothing")).status_code == 200
     assert cache.calls == []
-    # A route that reads the plan reads it exactly as before: three keys, no epoch.
+    # A route that reads the policy and the plan reads the membership as
+    # before, three keys and no epoch: once asked, for the plan's model list,
+    # then from the cache.
     stack, cache = _measured(door=False)
     with stack:
         assert (await _call("/reads-the-membership")).status_code == 200
-    assert [c[0] for c in cache.calls] == ["mget", "set_many"]
+    assert [c[0] for c in cache.calls] == ["mget", "set_many", "mget"]
     assert cache.calls[0][1] == [
         "platform_membership:u",
         "platform_membership:last_known:u",

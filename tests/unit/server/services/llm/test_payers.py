@@ -14,6 +14,7 @@ from src.server.services.policy import ALLOW_ALL
 
 PAYERS = "src.server.services.llm.payers"
 LIMITS = "src.server.dependencies.usage_limits"
+AVAILABILITY = "src.server.services.llm.availability"
 
 _PROVIDERS = {
     "deepseek": {"access_type": "api_key"},
@@ -83,12 +84,13 @@ async def _keys(user_id, slugs):
 
 async def _payers(
     pref=None, *, byok=True, gated=True, connection=None, server_key=None, claude_code=(False, None),
-    policy=ALLOW_ALL,
+    policy=ALLOW_ALL, keyless=(),
 ):
     """``connection`` is the stored Claude sign-in; ``gated`` a hosted
     deployment on a plan reaching tier 1; ``claude_code`` whether the user's
     Claude Code rows are on, and whether the backend's saved token is usable
-    (None where only their own computers run the CLI)."""
+    (None where only their own computers run the CLI); ``keyless`` the models
+whose provider the deployment holds no key for."""
     from src.server.services.llm.payers import model_payers
 
     async def sign_in(user_id, provider):
@@ -109,6 +111,8 @@ async def _payers(
         patch(f"{PAYERS}.deployment_key", side_effect=lambda p: server_key if p == "openai" else None),
         patch(f"{PAYERS}._claude_code", AsyncMock(return_value=claude_code)),
         patch("src.server.services.account.require_policy", AsyncMock(return_value=policy)),
+        patch(f"{PAYERS}.on_deployment_key", lambda name: name not in keyless),
+        patch(f"{AVAILABILITY}.on_deployment_key", lambda name: name not in keyless),
     ):
         return {row.name: row.model_dump(exclude_unset=True) for row in await model_payers("u1")}
 
@@ -128,6 +132,16 @@ async def test_each_model_names_who_pays():
     assert rows["max-only"]["payer"] == "subscription"
     assert {"payer": "subscription", "plan": "GLM Coding Plan"}.items() <= rows["coded"].items()
     assert rows["nearby"]["payer"] == "local"
+
+
+@pytest.mark.asyncio
+async def test_a_model_the_server_holds_no_key_for_needs_one_even_on_the_plan():
+    # On the plan's tier, or the deployment's default: with no key on the
+    # server neither can run on credits, so the plan is not what it lacks.
+    rows = await _payers(keyless={"tiered", "premium", "house"})
+    for name in ("tiered", "premium", "house"):
+        assert (rows[name]["payer"], rows[name]["needs"]) == (None, "key")
+    assert rows["keyed"]["payer"] == "own_key"
 
 
 @pytest.mark.asyncio

@@ -18,7 +18,7 @@ from fastapi import HTTPException
 
 from harness.core.sandbox.providers import BROUGHT_KINDS
 from src.config.features import is_feature_enabled_system
-from src.config.models import OrgLibraryPolicy, PolicyLayer, SharedWorkspacesPolicy
+from src.config.models import ModelsPolicy, OrgLibraryPolicy, PolicyLayer, SharedWorkspacesPolicy
 from src.server.database import mcp_config_version
 from src.server.database import api_keys, oauth_tokens
 from src.server.database import shared_workspaces as shared_db
@@ -84,6 +84,8 @@ class Standing:
     #: only while the account is unknown, as it is right after that notice
     #: when the auth service cannot then be asked: a known answer is newer.
     suspended_hint: bool = False
+    #: The plan's layer: the models the user's plan runs, None for no list.
+    plan: PolicyLayer | None = None
 
     @cached_property
     def policy(self) -> Policy | None:
@@ -92,7 +94,7 @@ class Standing:
         policy this version cannot read, must not lift what is withheld."""
         if self.account is None:
             return None
-        return merge(deployment_policy(), self.account.policy)
+        return merge(deployment_policy(), self.account.policy, self.plan)
 
     @property
     def suspended(self) -> bool:
@@ -154,21 +156,25 @@ async def read_standing(
     unknown_on_cache_error: bool = False,
     recheck: bool = False,
     answered_only: bool = False,
+    plan: bool = False,
 ) -> Standing:
     """The user's standing: the one place that decides whether langalpha acts
     on an account's organization at all.
 
-    The door is shut, giving :data:`NO_ORG` without a cache read or a request,
-    unless the deployment enables ``teams`` and asks the auth service about
-    its users; and shut for an account whose organization does not allow
-    ``teams``, unless the account is suspended, which holds whatever the
-    organization's features say. An unknown account means the auth service
-    could not be asked and nothing it said since the last change notice is on
-    record, or what it said could not be read. ``unknown_on_cache_error`` is
+    The door is shut, giving :data:`NO_ORG`, unless the deployment enables
+    ``teams`` and asks the auth service about its users; and shut for an
+    account whose organization does not allow ``teams``, unless the account
+    is suspended, which holds whatever the organization's features say. An
+    unknown account means the auth service could not be asked and nothing it
+    said since the last change notice is on record, or what it said could not
+    be read. ``unknown_on_cache_error`` is
     for a check of the suspension alone (``read_membership``); ``recheck``
     asks the auth service past the cached entry, for a grant about to be
     acted on, and ``answered_only`` takes nothing but its answer
-    (``membership.read_membership``).
+    (``membership.read_membership``). The plan's model list rides the
+    standing whenever the membership is read; behind a shut door it is read
+    only for a caller that asks the policy (``plan``), from the cached
+    membership the plan gates read, wherever the auth service is asked.
 
     Another user's account is read the way the caller's own is, off the
     cached membership (one MGET on a hit, asked of the auth service on a miss
@@ -178,7 +184,12 @@ async def read_standing(
         holder = await _holder_account(user_id)
         return Standing(holder, holder)
     if not membership.teams_door_open():
-        return Standing(NO_ORG, NO_ORG)
+        if not plan or not platform_client.platform_gating_active():
+            return Standing(NO_ORG, NO_ORG)
+        answer = await membership.read_membership(
+            user_id, recheck=recheck, answered_only=answered_only
+        )
+        return Standing(NO_ORG, NO_ORG, plan=_plan_layer(answer))
     answer = await membership.read_membership(
         user_id,
         unknown_on_cache_error=unknown_on_cache_error,
@@ -186,6 +197,7 @@ async def read_standing(
         answered_only=answered_only,
     )
     hinted = bool(answer and answer.get(membership.MEMBERSHIP_SUSPENDED_HINT))
+    plan_layer = _plan_layer(answer)
     # A record standing in from before a change notice says what the
     # organization was, not what it is.
     if answer is None or answer.get(membership.MEMBERSHIP_ACCOUNT_UNKNOWN):
@@ -196,10 +208,18 @@ async def read_standing(
         logger.warning("[Account] unreadable account for user_id=%s: %s", user_id, e)
         return Standing(None, None, hinted)
     if account.org is None:
-        return Standing(NO_ORG, account)
+        return Standing(NO_ORG, account, plan=plan_layer)
     if not account.suspended and account.features.get("teams") is not True:
-        return Standing(NO_ORG, account)
-    return Standing(account, account)
+        return Standing(NO_ORG, account, plan=plan_layer)
+    return Standing(account, account, plan=plan_layer)
+
+
+def _plan_layer(answer: dict | None) -> PolicyLayer | None:
+    """The plan's models as a policy layer, None where it sends no list. A
+    plan nobody could read sets none: the plan gates refuse that turn on
+    their own (``quota_service_unavailable``)."""
+    models = membership.plan_models(answer)
+    return None if models is None else PolicyLayer(models=ModelsPolicy(allowed=models))
 
 
 async def account_for(user_id: str) -> Account | None:
@@ -294,17 +314,20 @@ async def on_membership_changed(user_id: str, suspended: bool | None) -> Members
     )
 
 
-async def policy_for(user_id: str) -> Policy | None:
+async def policy_for(user_id: str, *, models: bool = True) -> Policy | None:
     """The user's effective policy (:attr:`Standing.policy`), or None when
-    their account is unknown. With the ``teams`` flag off, or no auth service
-    to ask, the deployment's layer alone applies and nothing is read."""
-    return (await read_standing(user_id)).policy
+    their account is unknown. With no auth service to ask, the deployment's
+    layer alone applies and nothing is read; with the ``teams`` flag off, the
+    plan's model list is read beside it, unless the caller judges no model
+    (``models=False``)."""
+    return (await read_standing(user_id, plan=models)).policy
 
 
-async def require_policy(user_id: str) -> Policy:
+async def require_policy(user_id: str, *, models: bool = True) -> Policy:
     """The policy for work to run under (:meth:`Standing.require_policy`):
-    every place work is asked about asks here."""
-    return (await read_standing(user_id)).require_policy()
+    every place work is asked about asks here. ``models=False`` for a
+    caller that judges no model, as :func:`policy_for`."""
+    return (await read_standing(user_id, plan=models)).require_policy()
 
 
 @dataclass(frozen=True)
@@ -355,7 +378,7 @@ async def serves_public_links(owner_id: str | None) -> bool:
     # Not refused when suspended: a suspended owner's links are the
     # organization's published content now, and keep serving under its
     # ``public_links``.
-    policy = await policy_for(owner_id)
+    policy = await policy_for(owner_id, models=False)
     return policy is not None and policy.allows(PUBLIC_LINKS)
 
 
@@ -379,7 +402,7 @@ async def refuse_machine_use(kind: str | None, owner_id: str | None) -> None:
         return
     if not owner_id:
         raise platform_client.quota_service_unavailable()
-    policy = await require_policy(owner_id)
+    policy = await require_policy(owner_id, models=False)
     if policy.allows(OWN_MACHINES):
         return
     raise policy_denied(
@@ -406,4 +429,4 @@ async def refuse_user_connector(
     """
     connector_families.refuse_unserved(url)
     if governed_by_user_connectors(url):
-        (policy or await require_policy(user_id)).require(USER_CONNECTORS, what)
+        (policy or await require_policy(user_id, models=False)).require(USER_CONNECTORS, what)
