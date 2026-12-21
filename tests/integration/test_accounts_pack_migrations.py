@@ -1,6 +1,8 @@
 """The accounts pack's chain against real PostgreSQL: ``account_plans`` goes
 up with its foreign key to ``users``, holds one plan per user, follows a
-deleted user away, and the documented rollback takes it down.
+deleted user away, and the documented rollback takes it down; 0002's
+organizations keep a user in one at most, keep a team's people inside its
+organization, and go down to 0001 leaving the plans.
 
 Runs against the database ``TEST_DB_*`` names, and leaves the pack's chain as
 it found it.
@@ -21,6 +23,7 @@ pytestmark = pytest.mark.integration
 
 FOLDER = Path(__file__).resolve().parents[2] / "packs" / "accounts"
 USER = "a0060006-0000-4000-8000-00000000beef"
+OTHER = "a0090009-0000-4000-8000-00000000cafe"
 
 
 def _uri() -> str:
@@ -42,7 +45,7 @@ def test_the_accounts_chain_goes_up_and_back_down():
     before = db.applied(chain) if chain else ()
     try:
         migrate.upgrade(db, (chain,))
-        assert db.applied(chain) == ("0001",)
+        assert db.applied(chain) == ("0002",)
         with psycopg.connect(uri, autocommit=True) as conn:
             refs = conn.execute(
                 "SELECT pg_get_constraintdef(oid) FROM pg_constraint"
@@ -71,6 +74,16 @@ def test_the_accounts_chain_goes_up_and_back_down():
             ).fetchone()[0]
             assert left == 0
 
+        with psycopg.connect(uri, autocommit=True) as conn:
+            _check_organizations(conn)
+        migrate.downgrade(db, chain, "0001", (chain,))
+        assert db.applied(chain) == ("0001",)
+        with psycopg.connect(uri, autocommit=True) as conn:
+            assert (
+                conn.execute("SELECT to_regclass('account_orgs')").fetchone()[0] is None
+            )
+            assert conn.execute("SELECT to_regclass('account_plans')").fetchone()[0]
+
         migrate.downgrade(db, chain, "base", (chain,))
         assert db.applied(chain) == ()
         with psycopg.connect(uri, autocommit=True) as conn:
@@ -80,6 +93,64 @@ def test_the_accounts_chain_goes_up_and_back_down():
             )
     finally:
         with psycopg.connect(uri, autocommit=True) as conn:
-            conn.execute("DELETE FROM users WHERE user_id = %s", (USER,))
+            conn.execute("DELETE FROM users WHERE user_id = ANY(%s)", ([USER, OTHER],))
+            if conn.execute("SELECT to_regclass('account_orgs')").fetchone()[0]:
+                conn.execute("DELETE FROM account_orgs WHERE org_id LIKE 'org-0002-%'")
         if before:
             migrate.upgrade(db, (chain,), base=False)
+
+
+def _check_organizations(conn: psycopg.Connection) -> None:
+    for uid in (USER, OTHER):
+        conn.execute(
+            "INSERT INTO users (user_id) VALUES (%s) ON CONFLICT DO NOTHING", (uid,)
+        )
+    for org in ("org-0002-a", "org-0002-b"):
+        conn.execute(
+            "INSERT INTO account_orgs (org_id, name) VALUES (%s, %s)", (org, org)
+        )
+    conn.execute(
+        "INSERT INTO account_org_members (user_id, org_id, role) VALUES (%s, 'org-0002-a', 'admin')",
+        (USER,),
+    )
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        conn.execute(
+            "INSERT INTO account_org_members (user_id, org_id, role) VALUES (%s, 'org-0002-b', 'member')",
+            (USER,),
+        )
+    with pytest.raises(psycopg.errors.CheckViolation):
+        conn.execute(
+            "INSERT INTO account_org_members (user_id, org_id, role) VALUES (%s, 'org-0002-b', 'owner')",
+            (OTHER,),
+        )
+    conn.execute(
+        "INSERT INTO account_teams (team_id, org_id, name) VALUES ('team-0002', 'org-0002-a', 'Semis')"
+    )
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        conn.execute(
+            "INSERT INTO account_teams (team_id, org_id, name) VALUES ('team-0002b', 'org-0002-a', 'semis')"
+        )
+    # Only a member of the team's organization can be in the team.
+    with pytest.raises(psycopg.errors.ForeignKeyViolation):
+        conn.execute(
+            "INSERT INTO account_team_members (team_id, org_id, user_id, role)"
+            " VALUES ('team-0002', 'org-0002-a', %s, 'member')",
+            (OTHER,),
+        )
+    conn.execute(
+        "INSERT INTO account_team_members (team_id, org_id, user_id, role)"
+        " VALUES ('team-0002', 'org-0002-a', %s, 'admin')",
+        (USER,),
+    )
+    # An organization with members is not deleted from under them.
+    with pytest.raises(psycopg.errors.ForeignKeyViolation):
+        conn.execute("DELETE FROM account_orgs WHERE org_id = 'org-0002-a'")
+    # Leaving the organization leaves its teams.
+    conn.execute("DELETE FROM account_org_members WHERE user_id = %s", (USER,))
+    left = conn.execute(
+        "SELECT count(*) FROM account_team_members WHERE user_id = %s", (USER,)
+    ).fetchone()[0]
+    assert left == 0
+    conn.execute("DELETE FROM account_orgs WHERE org_id LIKE 'org-0002-%'")
+    assert conn.execute("SELECT count(*) FROM account_teams").fetchone()[0] == 0
+    conn.execute("DELETE FROM users WHERE user_id = %s", (OTHER,))

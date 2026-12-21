@@ -3,7 +3,8 @@
 Each caller of ``PLATFORM_SERVICE_URL`` runs as it does in production, its
 HTTP client pointed at the pack's router over ASGI, so what is checked is that
 the server reads each answer as meant: the plan from ``validate``, every gate
-admitting, leases granted, no team or connector found, reports accepted.
+admitting, leases granted, no connector found, reports accepted. Organizations,
+teams and the roster are in ``test_orgs.py``.
 """
 
 from __future__ import annotations
@@ -247,11 +248,6 @@ async def test_leases_are_granted_and_released(service):
     )
 
 
-async def test_no_team_is_found(service):
-    with pytest.raises(teams.TeamNotFound):
-        await teams.read_roster("team-1", "org-1")
-
-
 async def test_no_connector_credential_is_given(service, monkeypatch):
     from src.server.services import org_connectors
     from src.server.services.account_contract import OrgConnector
@@ -301,7 +297,6 @@ async def test_every_call_but_the_pat_check_and_credential_needs_the_service_tok
         ("POST", "/api/auth/billing/leases/acquire"),
         ("POST", "/api/auth/billing/leases/release"),
         ("GET", "/api/auth/billing/leases/capability"),
-        ("GET", "/api/auth/teams/t1/roster"),
         ("POST", "/api/auth/data-tokens/computer"),
         ("POST", "/api/auth/data-tokens/computer/revoke"),
         ("POST", "/api/auth/connect/verify"),

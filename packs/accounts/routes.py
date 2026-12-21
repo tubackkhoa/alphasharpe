@@ -2,9 +2,11 @@
 
 Every route the server calls is here, under ``PREFIX``, so the deployment sets
 ``PLATFORM_SERVICE_URL`` to this process's own address plus ``PREFIX``.
-``validate`` answers from the user's plan; the others answer as a deployment
-with no billing, no organizations and no teams must: leases granted, nothing
-charged, no team or connector found, reports logged.
+``validate`` answers from the user's plan and, where the server declares the
+account contract, the user's organization and teams (``orgs``); the team
+roster and the operator's organization routes are in ``org_routes``. The
+others answer as a deployment with no billing must: leases granted, nothing
+charged, no connector found, reports logged.
 
 Every route but the personal-access-token form of ``validate`` takes the
 service token (``X-Service-Token``, ``INTERNAL_SERVICE_TOKEN``), which only the
@@ -22,7 +24,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict
 
-from src.packs.accounts import notify, store
+from src.packs.accounts import notify, orgs, store
 from src.packs.accounts.plans import Plan, plans
 
 logger = logging.getLogger(__name__)
@@ -77,7 +79,9 @@ async def _body(request: Request) -> dict[str, Any]:
 @router.post("/api/auth/validate")
 async def validate(request: Request) -> dict[str, Any]:
     """The user's plan, as ``platform_client.call_validate`` and
-    ``membership`` read it, with the ``quota`` block for ``check_quota``.
+    ``membership`` read it, with the ``quota`` block for ``check_quota``, and
+    the organization blocks for the account contract the server declares
+    (``X-Account-Contract``, sent once it reads organizations at all).
 
     A personal access token (``X-Api-Key`` and no service token) is never
     valid: this service issues none.
@@ -100,7 +104,19 @@ async def validate(request: Request) -> dict[str, Any]:
     quota = plan.quota(check if isinstance(check, str) else None)
     if quota is not None:
         answer["quota"] = quota
+    contract = _declared_contract(request)
+    if contract is not None:
+        answer.update(orgs.blocks(await orgs.account_of(user_id), contract))
     return answer
+
+
+def _declared_contract(request: Request) -> int | None:
+    """The account contract version the server reads, None where it declared
+    none (it then reads no organization blocks)."""
+    try:
+        return int(request.headers.get("X-Account-Contract", ""))
+    except ValueError:
+        return None
 
 
 # -- the other calls the server makes ------------------------------------------
@@ -134,11 +150,6 @@ async def lease_capability() -> dict[str, Any]:
         "rate_multiplier_min": _RATE_MULTIPLIER_MIN,
         "rate_multiplier_max": _RATE_MULTIPLIER_MAX,
     }
-
-
-@router.get("/api/auth/teams/{team_id}/roster", dependencies=[Depends(require_service)])
-async def team_roster(team_id: str) -> None:
-    raise HTTPException(status_code=404, detail="No such team")
 
 
 @router.post("/api/auth/connectors/credential")

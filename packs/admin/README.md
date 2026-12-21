@@ -34,6 +34,28 @@ tells the server, so the person's next request reads it. Someone who has never
 opened the app has no profile yet and cannot be put on a plan. Without an
 account service that answers `GET /api/auth/plans`, the column is left out.
 
+## Organizations
+
+Where the account service serves organizations (the `accounts` pack), an
+**Organizations** card lists each one with its members and teams. The operator
+creates an organization, adds someone who has opened the app (by email, picked
+from the users list) as admin or member, changes a member's role, removes a
+member, creates a team, puts members of the organization in it as admin or
+member, takes them out, and deletes a team or an empty organization. Each
+change is sent to the account service with the service token and
+`by: admin:<ADMIN_USERNAME>`; it records the change and tells the server, so
+the person's next request reads it and someone removed loses the
+organization's shared workspaces at once. Members can then share workspaces
+and conversations (the server's shared workspaces; see the accounts pack's
+README for the features to turn on). Without an account service that answers
+`GET /api/auth/orgs`, the card is left out.
+
+The page's routes forward to the account service: `GET /admin/api/orgs`, and
+`POST` to `/admin/api/orgs` (create), `/{org}/delete`, `/{org}/members`
+(`{user_id, role}`: add or set the role), `/{org}/members/{user}/remove`,
+`/{org}/teams` (create), `/{org}/teams/{team}/delete`,
+`/{org}/teams/{team}/members` and `/{org}/teams/{team}/members/{user}/remove`.
+
 ## Data
 
 - **App database:** `users`, `workspaces`, `conversation_threads`,
