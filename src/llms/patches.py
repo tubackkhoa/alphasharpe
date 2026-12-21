@@ -348,3 +348,78 @@ def _patch_langchain_anthropic_cache_scope():
         ChatAnthropic._get_request_payload = _patched
     except Exception as e:
         logger.warning(f"Failed to patch langchain_anthropic cache scope: {e}")
+
+
+def _usage_deltas():
+    """Turn a stream's repeated running totals into what each chunk added.
+
+    Returns a function taking a chunk and returning it with its usage, if any,
+    replaced by the difference from the stream's previous report. A report is
+    read as a running total when it names the same prompt as the one before
+    and no less output, which is all such a report can look like; anything
+    else passes through.
+    """
+    from langchain_core.messages.ai import subtract_usage
+
+    last = None
+
+    def step(chunk):
+        nonlocal last
+        message = getattr(chunk, "message", None)
+        usage = getattr(message, "usage_metadata", None)
+        if not usage:
+            return chunk
+        previous, last = last, usage
+        if (
+            previous is None
+            or usage.get("input_tokens") != previous.get("input_tokens")
+            or usage.get("output_tokens", 0) < previous.get("output_tokens", 0)
+        ):
+            return chunk
+        chunk.message = message.model_copy(
+            update={"usage_metadata": subtract_usage(usage, previous)}
+        )
+        return chunk
+
+    return step
+
+
+def _patch_langchain_openai_running_usage():
+    """Count a streamed reply's usage once where the server repeats its total.
+
+    OpenAI reports a stream's usage once, on its last chunk. Some
+    OpenAI-compatible servers (FPT AI's, for one) report the running total on
+    every chunk, and LangChain adds the chunks' usage together when it merges
+    a stream, so a reply of N chunks counted its prompt N times and its output
+    about N²/2 times: a 21K-token prompt read as 1.7M. That inflated the cost
+    recorded for the turn and, worse, made compaction see a context far over
+    its threshold and summarize on nearly every call. Each report becomes the
+    difference from the one before it, so the merged message carries the last
+    total; a stream that reports once is unchanged. Chat Completions only: the
+    Responses API reports usage once, on ``response.completed``.
+    """
+    try:
+        from langchain_openai.chat_models.base import BaseChatOpenAI
+
+        original_stream = BaseChatOpenAI._stream
+        original_astream = BaseChatOpenAI._astream
+        if getattr(original_stream, "_counts_running_usage_once", False):
+            return
+
+        @functools.wraps(original_stream)
+        def _stream(self, *args, **kwargs):
+            step = _usage_deltas()
+            for chunk in original_stream(self, *args, **kwargs):
+                yield step(chunk)
+
+        @functools.wraps(original_astream)
+        async def _astream(self, *args, **kwargs):
+            step = _usage_deltas()
+            async for chunk in original_astream(self, *args, **kwargs):
+                yield step(chunk)
+
+        _stream._counts_running_usage_once = True
+        BaseChatOpenAI._stream = _stream
+        BaseChatOpenAI._astream = _astream
+    except Exception as e:
+        logger.warning(f"Failed to patch langchain_openai running usage: {e}")
