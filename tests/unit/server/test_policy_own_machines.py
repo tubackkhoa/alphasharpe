@@ -151,7 +151,7 @@ class TestUsingAnOwnMachine(_Base):
         with standing_under(NO_OWN) as asked, pytest.raises(HTTPException) as refused:
             await manager._acquire_session("ws-a", user_id="user-1")
         _refused(refused)
-        asked.assert_awaited_once_with("user-1")
+        asked.assert_awaited_once_with("user-1", plan=False)
         manager._take_valid_cached_session.assert_not_awaited()
 
     @pytest.mark.asyncio

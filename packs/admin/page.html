@@ -142,6 +142,21 @@
   .team ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
   .team li { display: flex; align-items: center; gap: 8px; }
   .team li .who-s { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .plan-row { display: grid; grid-template-columns: 130px minmax(260px, 1fr) 150px auto; gap: 12px; align-items: start;
+    padding: 10px 0; border-top: 1px solid var(--line); }
+  .plan-row:first-of-type { border-top: 0; }
+  .plan-row .name { font-weight: 600; padding-top: 8px; }
+  .plan-row .name small { display: block; font-weight: 400; color: var(--faint); font-size: 11.5px; }
+  .plan-row label { margin: 0 0 6px; }
+  .plan-row input[type=number] { width: 100%; background: var(--ink); border: 1px solid var(--line-2); border-radius: 10px;
+    padding: 8px 10px; outline: none; }
+  .plan-row .ghost { margin-top: 22px; padding: 8px 14px; }
+  .models { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .models label { display: inline-flex; align-items: center; gap: 5px; margin: 0; font-size: 12px; color: var(--text);
+    border: 1px solid var(--line-2); border-radius: 999px; padding: 2px 9px; cursor: pointer; }
+  .models label.nokey { color: var(--faint); }
+  .models.all label { opacity: .45; }
+  @media (max-width: 900px) { .plan-row { grid-template-columns: 1fr; } .plan-row .ghost { margin-top: 0; } }
   @media (max-width: 900px) {
     header.top, main { padding-left: 14px; padding-right: 14px; }
     .hide-sm { display: none; }
@@ -193,6 +208,12 @@
           <input id="bg-key" type="password" autocomplete="off" spellcheck="false"></div>
         <button class="ghost" id="bg-save" type="button">Save</button>
       </div>
+    </section>
+    <section class="card" id="plans-card" hidden>
+      <div class="head"><h2>Plans</h2><span class="faint">What each plan runs. Applies from each user's next request.</span></div>
+      <p class="muted">Models a plan's users may pick, on the deployment's keys (a model whose key is missing is offered but
+        cannot run), and the agent turns each user may start in a UTC day (empty for no limit).</p>
+      <div id="plan-rows"></div>
     </section>
     <section class="card" id="orgs-card" hidden>
       <div class="head"><h2>Organizations</h2><span class="faint" id="orgs-note"></span></div>
@@ -473,6 +494,57 @@
 
   async function loadPlans() {
     try { state.plans = await call("/admin/api/plans"); } catch (e) { state.plans = null; }
+    renderPlanSettings();
+  }
+
+  // --- each plan's models and daily turns ---
+  function catalogNames(plan) {
+    const known = state.server ? state.server.models : [];
+    const names = known.map((m) => m.name);
+    for (const n of Array.isArray(plan.models) ? plan.models : []) if (!names.includes(n)) names.push(n);
+    return names.map((n) => known.find((m) => m.name === n) || { name: n, display_name: n, provider: "" });
+  }
+  function hasKey(m) { return !!(state.server && m.env_key && state.server.keys[m.env_key] !== "missing"); }
+  function planRow(plan) {
+    const all = plan.models === "all", picked = new Set(all ? [] : plan.models);
+    const allBox = el("input", { type: "checkbox", checked: all });
+    const boxes = catalogNames(plan).map((m) => {
+      const box = el("input", { type: "checkbox", value: m.name, checked: picked.has(m.name) });
+      return el("label", { class: hasKey(m) ? null : "nokey", title: (m.provider ? m.provider + " · " : "") + m.name + (hasKey(m) ? "" : " · no deployment key") }, box, m.display_name);
+    });
+    const list = el("div", { class: "models" + (all ? " all" : "") }, boxes);
+    allBox.addEventListener("change", () => list.classList.toggle("all", allBox.checked));
+    const limit = el("input", { type: "number", min: "0", step: "1", placeholder: "No limit",
+      value: plan.daily_queries == null ? null : String(plan.daily_queries), "aria-label": "Queries a day" });
+    const save = el("button", { class: "ghost", type: "button", text: "Save" });
+    save.addEventListener("click", async () => {
+      const models = allBox.checked ? "all" : boxes.map((b) => b.querySelector("input")).filter((b) => b.checked).map((b) => b.value);
+      if (Array.isArray(models) && !models.length) { toast("Pick at least one model, or All models", true); return; }
+      const raw = limit.value.trim(), daily = raw === "" ? null : Number(raw);
+      if (daily != null && !(Number.isInteger(daily) && daily >= 0)) { toast("Queries a day is a whole number, or empty", true); return; }
+      save.disabled = true;
+      try {
+        const r = await call("/admin/api/plans/" + encodeURIComponent(plan.id) + "/settings", { method: "POST", body: { models, daily_queries: daily } });
+        delete $("plans-card").dataset.editing;
+        toast(plan.display_name + " saved" + (r.notified < r.users ? " (some users within 5 minutes)" : ""));
+        await loadPlans();
+      } catch (e) { toast(e.message, true); }
+      finally { save.disabled = false; }
+    });
+    const set = plan.settings;
+    return el("div", { class: "plan-row", oninput: () => ($("plans-card").dataset.editing = "1") },
+      el("div", { class: "name" }, plan.display_name, el("small", { text: set ? "Set " + ago(set.updated_at) + (set.updated_by ? " by " + set.updated_by : "") : "Defaults" })),
+      el("div", {}, el("label", {}, allBox, " All models"), list),
+      el("div", {}, el("label", { text: "Queries a day" }), limit),
+      save);
+  }
+  function renderPlanSettings() {
+    const card = $("plans-card");
+    if (!hasPlans() || !state.plans.plans.every((p) => "models" in p)) { card.hidden = true; return; }
+    // The minute's refresh leaves an edit not yet saved as it is.
+    if (card.dataset.editing && !card.hidden) return;
+    $("plan-rows").replaceChildren(...state.plans.plans.map(planRow));
+    card.hidden = false;
   }
 
   function planPicker(u) {
@@ -605,7 +677,7 @@
 
   // --- Background model ---
   const KEY_STATE = { set: ["online", "Key set"], missing: ["blocked", "No key"], external: ["idle", "Set outside .env"] };
-  async function loadServer() { state.server = await call("/admin/api/server"); renderServer(); }
+  async function loadServer() { state.server = await call("/admin/api/server"); renderServer(); renderPlanSettings(); }
   const OFF = "__off__";
   const isOff = () => $("bg-model").value === OFF;
   function chosen() { const v = $("bg-model").value; return state.server.models.find((m) => m.name === v) || null; }

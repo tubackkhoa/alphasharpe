@@ -37,13 +37,19 @@ def platform(monkeypatch):
     mc.get_model_config.side_effect = lambda name: {"tier": TIERS[name]} if name in TIERS else None
     walk = AsyncMock(return_value=(None, None))
     custom_key = AsyncMock(return_value=(None, None, {}))
+    keyless: set[str] = set()
+    on_key = lambda name: name not in keyless  # noqa: E731
     with (
+        patch("src.server.services.llm.availability.on_deployment_key", on_key),
+        patch("src.server.services.llm.config.on_deployment_key", on_key),
         patch("src.server.services.llm.user_models.classify_model", classify),
         patch("src.llms.llm.LLM.get_model_config", return_value=mc),
         patch("src.server.services.llm.clients.walk_byok_candidates", walk),
         patch("src.server.services.llm.clients._resolve_custom_model_byok", custom_key),
     ):
-        yield SimpleNamespace(fetch=fetch, walk=walk, custom=custom, custom_key=custom_key)
+        yield SimpleNamespace(
+            fetch=fetch, walk=walk, custom=custom, custom_key=custom_key, keyless=keyless,
+        )
 
 
 @pytest.fixture
@@ -72,6 +78,19 @@ async def test_a_named_model_above_the_plan_is_refused_with_a_link_to_settings(p
     assert err.detail["type"] == "model_not_on_plan"
     assert "m-pro" in err.detail["message"]
     assert err.detail["link"]["url"] == "/settings?tab=model"
+
+
+@pytest.mark.asyncio
+async def test_a_model_on_the_plan_the_server_holds_no_key_for_is_refused_as_needing_one(
+    platform, base_config,
+):
+    platform.keyless.add("m-free")
+
+    err = await _refusal(base_config, {}, request_model="m-free")
+
+    assert err.status_code == 400
+    assert err.detail["type"] == "byok_key_required"
+    assert "this server has no API key" in err.detail["message"]
 
 
 @pytest.mark.asyncio

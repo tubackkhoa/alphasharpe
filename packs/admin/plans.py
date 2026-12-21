@@ -1,4 +1,5 @@
-"""Users' plans, read and changed through the deployment's account service.
+"""Users' plans and each plan's models and daily turns, read and changed
+through the deployment's account service.
 
 The account service is whatever ``PLATFORM_SERVICE_URL`` names (the accounts
 pack, when it runs). It owns the plans; the dashboard only shows them and
@@ -82,4 +83,24 @@ async def set_plan(user_id: str, plan: str, *, by: str) -> dict[str, Any]:
         detail = None
     if resp.status_code in (400, 404):
         raise PlanRefused(resp.status_code, str(detail or "Refused"))
+    raise PlansUnavailable(f"HTTP {resp.status_code}")
+
+
+async def set_settings(
+    plan_id: str, models: list[str] | str, daily_queries: int | None, *, by: str
+) -> dict[str, Any]:
+    """A plan's models (``"all"`` or names) and daily turns (None for no limit)."""
+    resp = await _send(
+        "PUT",
+        f"/api/auth/plans/{plan_id}/settings",
+        {"models": models, "daily_queries": daily_queries, "by": by},
+    )
+    if resp.status_code == 200:
+        return resp.json()
+    try:
+        detail = resp.json().get("detail")
+    except ValueError:
+        detail = None
+    if resp.status_code in (400, 422):
+        raise PlanRefused(400, str(detail or "Refused"))
     raise PlansUnavailable(f"HTTP {resp.status_code}")

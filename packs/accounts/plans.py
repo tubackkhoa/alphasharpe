@@ -4,12 +4,17 @@ Each plan names its ``access_tier`` (what ``membership.access_tier`` returns
 to every gate), the name people read, the scopes the scope gates check and the
 quotas the count gates ask (``check_quota``). Loaded once per process and the
 same on every worker, since it is a file shipped with the code.
+
+Two settings of a plan are the operator's to change on the admin page: the
+models it runs and the agent turns a day it allows. The file holds their
+defaults; ``account_plan_settings`` holds what the operator set
+(``store.plan_in_force`` applies it).
 """
 
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
 from types import MappingProxyType
@@ -48,6 +53,21 @@ class Plan:
     #: out states no quota, which every gate reads as admitted, as it reads a
     #: deployment with no account service. Counts are not supported yet.
     quotas: Mapping[str, bool]
+    #: The models the plan runs, in the order a default is picked from; None
+    #: for every model the deployment offers.
+    models: tuple[str, ...] | None = None
+    #: The agent turns a user on the plan may start in a UTC day; None for
+    #: no limit.
+    daily_queries: int | None = None
+
+    def with_settings(self, models: object, daily_queries: object) -> Plan:
+        """The plan with the operator's settings (a row of
+        ``account_plan_settings``) over the file's."""
+        return replace(
+            self,
+            models=None if models is None else tuple(models),
+            daily_queries=daily_queries,
+        )
 
     def quota(self, kind: str | None) -> dict | None:
         """The ``quota`` block of a validate answer for ``kind``; None when
@@ -73,6 +93,20 @@ class Plans:
     @property
     def ordered(self) -> tuple[Plan, ...]:
         return tuple(sorted(self.by_id.values(), key=lambda p: p.access_tier))
+
+
+#: How a plan's models read when it runs every model the deployment offers.
+ALL_MODELS = "all"
+
+
+def valid_model_list(value: object) -> bool:
+    return isinstance(value, list) and all(isinstance(m, str) and m for m in value)
+
+
+def valid_daily_queries(value: object) -> bool:
+    return value is None or (
+        isinstance(value, int) and not isinstance(value, bool) and value >= 0
+    )
 
 
 class PlanFileError(ValueError):
@@ -101,6 +135,16 @@ def parse(raw: object) -> Plans:
             raise PlanFileError(f"plan {plan_id}: scopes must be strings")
         if not isinstance(quotas, dict):
             raise PlanFileError(f"plan {plan_id}: quotas must be an object")
+        models = item.get("models", ALL_MODELS)
+        if models != ALL_MODELS and not valid_model_list(models):
+            raise PlanFileError(
+                f'plan {plan_id}: models must be "all" or a list of names'
+            )
+        daily = item.get("daily_queries")
+        if not valid_daily_queries(daily):
+            raise PlanFileError(
+                f"plan {plan_id}: daily_queries must be null or 0 or more"
+            )
         for kind, value in quotas.items():
             if kind not in QUOTA_KINDS:
                 raise PlanFileError(f"plan {plan_id}: unknown quota {kind!r}")
@@ -114,11 +158,28 @@ def parse(raw: object) -> Plans:
             access_tier=tier,
             scopes=tuple(dict.fromkeys(scopes)),
             quotas=MappingProxyType(dict(quotas)),
+            models=None if models == ALL_MODELS else tuple(dict.fromkeys(models)),
+            daily_queries=daily,
         )
     default = raw.get("default")
     if default not in by_id:
         raise PlanFileError(f"default plan {default!r} is not defined")
     return Plans(default=default, by_id=MappingProxyType(by_id))
+
+
+@lru_cache(maxsize=1)
+def manifest_models() -> frozenset[str]:
+    """Every model in the deployment's catalog, by the name a turn names it:
+    what a plan's list may hold. Read from the manifest file, as the admin
+    page reads it, since a pack does not import the model layer."""
+    path = (
+        Path(__file__).resolve().parents[2]
+        / "src"
+        / "llms"
+        / "manifest"
+        / "models.json"
+    )
+    return frozenset(json.loads(path.read_text(encoding="utf-8")))
 
 
 @lru_cache(maxsize=1)

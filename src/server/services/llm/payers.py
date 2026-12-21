@@ -34,7 +34,7 @@ from src.server.services.policy import MODELS_ALLOWED
 from src.server.services.account import own_access
 
 from . import user_models
-from .availability import builtins_only, model_on_plan, policy_refuses
+from .availability import builtins_only, model_on_plan, on_deployment_key, policy_refuses
 from .byok import byok_candidates
 from .capabilities import PlanTier
 from .clients import (
@@ -230,15 +230,17 @@ async def model_payers(user_id: str) -> list[ModelPayer]:
             return {"payer": None, "needs": "key"}
         provider = route.provider
         if gated:
-            if name in exempt or await model_on_plan(
+            if (name in exempt and on_deployment_key(name)) or await model_on_plan(
                 user_id, name, model_pref=model_pref, permits=permits,
                 is_byok=is_byok, byok_cache=byok_cache,
             ):
                 return {"payer": "credits"}
-            # A model with no tier is one no plan includes: a key of the
-            # user's own is the only way to it.
+            # A model with no tier is one no plan includes, and one the
+            # deployment holds no key for is one no plan reaches: a key of the
+            # user's own is the only way to either.
             tiered = isinstance(route.model_info.get("tier"), int)
-            return {"payer": None, "needs": "plan" if tiered else "key"}
+            upgrade = tiered and on_deployment_key(name)
+            return {"payer": None, "needs": "plan" if upgrade else "key"}
         if provider and deployment_key(provider):
             return {"payer": "server_key"}
         return {"payer": None, "needs": "key"}

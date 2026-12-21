@@ -43,6 +43,7 @@ from .availability import (
     drop_off_plan_models,
     drop_policy_refused,
     model_on_plan,
+    on_deployment_key,
     on_subscription,
     plan_covers,
     policy_refuses,
@@ -354,6 +355,10 @@ async def gate_models_by_plan(
 
             raise quota_service_unavailable()
         if not covered:
+            # No plan pays for a model the deployment holds no key for, so
+            # the user's own key is the fix, not another plan.
+            if not on_deployment_key(request_model):
+                raise_byok_key_required(request_model, custom=False)
             raise_model_not_on_plan(request_model)
 
     view, dropped = await drop_off_plan_models(

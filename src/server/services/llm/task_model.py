@@ -26,7 +26,7 @@ from src.llms.model_identity import catalog_model
 from src.llms.preferences import resolve_tuning
 
 from . import logger, user_models
-from .availability import model_resolves, plan_covers
+from .availability import model_resolves, on_deployment_key, plan_covers
 from .capabilities import PlanTier
 from .claude_code import PLACEMENT_UNREAD, cli_admission
 from .clients import is_own_key_turn, resolve_model_client, subscription_route
@@ -194,6 +194,11 @@ class TaskModelGate:
             if covered is None:
                 return _unchecked(name)
             if not covered:
+                if not on_deployment_key(name):
+                    # No plan pays for what the server holds no key for.
+                    mc = LLMFactory.get_model_config()
+                    provider = _provider_name(model_pref, entry, mc, fallback=name)
+                    return _cannot_run(name, f"this server has no API key for {provider}.")
                 return _off_plan(name)
 
         definition = self._definition(subagent_type)

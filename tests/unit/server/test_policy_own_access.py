@@ -60,12 +60,15 @@ async def test_denied_own_access_takes_the_admitted_path():
 @pytest.mark.parametrize("host_mode", ["oss", "platform"])
 async def test_nothing_configured_costs_admission_no_read_and_no_request(host_mode):
     """No deployment policy and the teams flag off: admission reads and asks
-    nothing it did not before (an own-key user skips the tier read)."""
+    nothing it did not before (an own-key user skips the tier read) but, with
+    an auth service, the membership the plan's model list rides on."""
     from src.server.dependencies.usage_limits import chat_limit_for
 
     cache, client = MagicMock(), AsyncMock()
     byok, oauth = _own_access()
+    plan_read = AsyncMock(return_value={"access_tier": 0})
     with (
+        patch("src.server.services.membership.read_membership", plan_read),
         byok, oauth,
         patch("src.server.services.account.is_feature_enabled_system", lambda key: False),
         patch("src.server.services.membership.is_feature_enabled_system", lambda key: False),
@@ -82,6 +85,7 @@ async def test_nothing_configured_costs_admission_no_read_and_no_request(host_mo
     assert auth.is_byok is True
     assert not cache.method_calls
     client.post.assert_not_called()
+    assert plan_read.await_count == (1 if host_mode == "platform" else 0)
 
 
 @pytest.mark.asyncio

@@ -5,6 +5,10 @@
       "id": "free",
       "display_name": "Free",
       "access_tier": 0,
+      "models": [
+        "deepseek-flash"
+      ],
+      "daily_queries": 20,
       "scopes": [
         "agent:read",
         "agent:run",
@@ -29,6 +33,10 @@
       "id": "retail",
       "display_name": "Retail",
       "access_tier": 1,
+      "models": [
+        "deepseek-flash"
+      ],
+      "daily_queries": 200,
       "scopes": [
         "agent:read",
         "agent:run",
@@ -53,6 +61,8 @@
       "id": "enterprise",
       "display_name": "Enterprise",
       "access_tier": 2,
+      "models": "all",
+      "daily_queries": null,
       "scopes": [
         "agent:read",
         "agent:run",

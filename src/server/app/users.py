@@ -285,7 +285,7 @@ async def get_current_user(
     # Read after the membership, so a refresh above is what it sees.
     from src.server.services.account import read_standing
 
-    standing = await read_standing(user_id)
+    standing = await read_standing(user_id, plan=True)
     if plan_unknown(membership):
         # A tier written here is one the web acts on, so with nothing on
         # record a 503 leaves a client on what it already holds. A suspended

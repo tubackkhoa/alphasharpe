@@ -1,10 +1,12 @@
 """What a user may do: the deployment's policy narrowed by their organization's.
 
-A policy is a set of restrictions in two layers of one schema
+A policy is a set of restrictions in layers of one schema
 (``src.config.models.PolicyLayer``): the deployment's, from ``policy:`` in
-config.yaml, and the organization's, as the auth service sends it
-(``services.account``). The effective policy is the most restrictive
-combination, so an organization can only narrow what the deployment allows.
+config.yaml, the organization's, as the auth service sends it
+(``services.account``), and the plan's, which states only the models the
+user's plan runs (``membership.plan_models``). The effective policy is the
+most restrictive combination, so neither can widen what the deployment
+allows.
 
 A later yes-or-no rule is a field of ``PolicyLayer``, an entry in
 :data:`RULES` saying how its refusals read, and its enforcement. An
@@ -25,7 +27,7 @@ from src.config.models import PolicyLayer
 from src.server.services import connector_families
 from src.server.contracts.refusals import Refusal
 
-Setter = Literal["deployment", "organization"]
+Setter = Literal["deployment", "plan", "organization"]
 
 #: The ``type`` of every refusal a policy makes; ``rule`` says which.
 POLICY_DENIED = "policy_denied"
@@ -98,8 +100,17 @@ RULES: dict[str, Rule] = {
 }
 
 
+def wire_setter(setter: Setter) -> Literal["deployment", "organization"]:
+    """Who set a rule, as a client reads it: a plan's list is the deployment's
+    to a client, which words no third setter; the server's own sentences
+    still name the plan (``_by``)."""
+    return "organization" if setter == "organization" else "deployment"
+
+
 def _by(setter: Setter) -> str:
-    return "your organization" if setter == "organization" else "this deployment"
+    if setter == "organization":
+        return "your organization"
+    return "your plan" if setter == "plan" else "this deployment"
 
 
 @dataclass(frozen=True)
@@ -109,7 +120,8 @@ class Policy:
 
     models_allowed: frozenset[str] | None = None
     #: ``models_allowed`` in the order its list was written: the
-    #: organization's when it set one, else the deployment's. The first entry
+    #: organization's when it set one, else the plan's, else the
+    #: deployment's. The first entry
     #: a user can be served is their default where the deployment's is not
     #: allowed.
     allowed_in_order: tuple[str, ...] = ()
@@ -199,7 +211,7 @@ class Policy:
         restricted = ([MODELS_ALLOWED] if self.models_allowed is not None else []) + [
             rule for rule in RULES if not self.allows(rule)
         ]
-        body["set_by"] = {rule: self.set_by(rule) for rule in restricted}
+        body["set_by"] = {rule: wire_setter(self.set_by(rule)) for rule in restricted}
         return body
 
 
@@ -207,11 +219,19 @@ class Policy:
 ALLOW_ALL = Policy()
 
 
-def merge(deployment: PolicyLayer | None, organization: PolicyLayer | None) -> Policy:
-    """The most restrictive combination of the two layers."""
+def merge(
+    deployment: PolicyLayer | None,
+    organization: PolicyLayer | None,
+    plan: PolicyLayer | None = None,
+) -> Policy:
+    """The most restrictive combination of the layers."""
     layers: tuple[tuple[Setter, PolicyLayer], ...] = tuple(
         (setter, layer)
-        for setter, layer in (("deployment", deployment), ("organization", organization))
+        for setter, layer in (
+            ("deployment", deployment),
+            ("plan", plan),
+            ("organization", organization),
+        )
         if layer is not None
     )
     if not layers:
@@ -264,7 +284,7 @@ def policy_denied(
             "message": message,
             "type": POLICY_DENIED,
             "rule": rule,
-            "set_by": setter,
+            "set_by": wire_setter(setter),
             **extra,
         },
     )

@@ -16,16 +16,25 @@ server's that waits on one of these never waits on itself.
 
 from __future__ import annotations
 
+import asyncio
 import hmac
 import logging
 import os
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict
 
 from src.packs.accounts import notify, orgs, store
-from src.packs.accounts.plans import Plan, plans
+from src.packs.accounts.plans import (
+    ALL_MODELS,
+    Plan,
+    manifest_models,
+    plans,
+    valid_daily_queries,
+    valid_model_list,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -79,9 +88,11 @@ async def _body(request: Request) -> dict[str, Any]:
 @router.post("/api/auth/validate")
 async def validate(request: Request) -> dict[str, Any]:
     """The user's plan, as ``platform_client.call_validate`` and
-    ``membership`` read it, with the ``quota`` block for ``check_quota``, and
-    the organization blocks for the account contract the server declares
-    (``X-Account-Contract``, sent once it reads organizations at all).
+    ``membership`` read it, with the ``quota`` block for ``check_quota``
+    (for ``chat``, a refusal once the user has started the plan's turns for
+    the day), the models the plan runs (``models``, left out for every
+    model), and the organization blocks for the account contract the server
+    declares (``X-Account-Contract``, sent once it reads organizations at all).
 
     A personal access token (``X-Api-Key`` and no service token) is never
     valid: this service issues none.
@@ -91,7 +102,7 @@ async def validate(request: Request) -> dict[str, Any]:
     require_service(request)
     user_id = _user_header(request)
     body = await _body(request)
-    plan = await store.current_plan(user_id)
+    plan = await store.plan_in_force(user_id)
     answer: dict[str, Any] = {
         "valid": True,
         "user_id": user_id,
@@ -100,8 +111,13 @@ async def validate(request: Request) -> dict[str, Any]:
         "plan_display_name": plan.display_name,
         "scopes": list(plan.scopes),
     }
+    if plan.models is not None:
+        answer["models"] = list(plan.models)
     check = body.get("check_quota")
     quota = plan.quota(check if isinstance(check, str) else None)
+    # A turn on the user's own key is not counted, so it is not refused.
+    if quota is None and check == "chat" and body.get("byok") is not True:
+        quota = await _daily_turns(user_id, plan)
     if quota is not None:
         answer["quota"] = quota
     contract = _declared_contract(request)
@@ -117,6 +133,45 @@ def _declared_contract(request: Request) -> int | None:
         return int(request.headers.get("X-Account-Contract", ""))
     except ValueError:
         return None
+
+
+def _day_bounds(now: datetime) -> tuple[datetime, datetime]:
+    """The UTC day ``now`` is in: its start and the next day's."""
+    start = now.astimezone(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+    return start, start + timedelta(days=1)
+
+
+def _in_words(seconds: int) -> str:
+    hours, minutes = divmod(max(seconds, 60) // 60, 60)
+    return f"{hours} h {minutes} min" if hours else f"{minutes} min"
+
+
+async def _daily_turns(user_id: str, plan: Plan) -> dict[str, Any] | None:
+    """The ``chat`` refusal of a user who has started the plan's turns for the
+    UTC day; None while they have turns left or the plan sets no limit.
+
+    Counted from the rows the server writes per turn, not from these calls,
+    which a turn may make more than once (``store.turns_since``)."""
+    limit = plan.daily_queries
+    if limit is None:
+        return None
+    start, resets = _day_bounds(datetime.now(UTC))
+    used = await store.turns_since(user_id, start)
+    if used < limit:
+        return None
+    wait = int((resets - datetime.now(UTC)).total_seconds()) + 1
+    return {
+        "allowed": False,
+        "limit_type": "daily_query_limit",
+        "message": (
+            f"You have used today's {limit} queries on the {plan.display_name} plan. "
+            f"They reset at 00:00 UTC, in {_in_words(wait)}."
+        ),
+        "retry_after": wait,
+        "resets_at": resets.isoformat(),
+        "used": used,
+        "limit": limit,
+    }
 
 
 # -- the other calls the server makes ------------------------------------------
@@ -240,13 +295,29 @@ async def report_withdraw(report_id: str, request: Request) -> dict[str, str]:
 # -- the operator's: plans and who is on which ---------------------------------
 
 
-def _plan_json(plan: Plan) -> dict[str, Any]:
+def _models_json(models: object) -> list[str] | str:
+    return ALL_MODELS if models is None else list(models)
+
+
+def _plan_json(plan: Plan, row: dict[str, Any] | None = None) -> dict[str, Any]:
+    """A plan as the file defines it, with what the operator set over it
+    (``settings``: who and when, None where the file's defaults stand)."""
+    if row is not None:
+        plan = plan.with_settings(row["models"], row["daily_queries"])
     return {
         "id": plan.id,
         "display_name": plan.display_name,
         "access_tier": plan.access_tier,
         "scopes": list(plan.scopes),
         "quotas": dict(plan.quotas),
+        "models": _models_json(plan.models),
+        "daily_queries": plan.daily_queries,
+        "settings": None
+        if row is None
+        else {
+            "updated_by": row["updated_by"],
+            "updated_at": row["updated_at"].isoformat() if row["updated_at"] else None,
+        },
     }
 
 
@@ -256,9 +327,10 @@ async def list_plans() -> dict[str, Any]:
     ``default``."""
     defined = plans()
     rows = await store.assignments()
+    settings = await store.plan_settings()
     return {
         "default": defined.default,
-        "plans": [_plan_json(p) for p in defined.ordered],
+        "plans": [_plan_json(p, settings.get(p.id)) for p in defined.ordered],
         "assignments": {
             uid: {
                 **row,
@@ -297,3 +369,74 @@ async def change_plan(user_id: str, body: PlanChange) -> dict[str, Any]:
         notified,
     )
     return {"user_id": user_id, "plan": body.plan, "notified": notified}
+
+
+class PlanSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    #: ``"all"``, or the manifest's names of the models the plan runs, in the
+    #: order a user's default is picked from.
+    models: list[str] | str
+    #: Agent turns a UTC day; None for no limit.
+    daily_queries: int | None = None
+    by: str | None = None
+
+
+#: How many membership notices go out at once after a plan's settings change.
+_NOTICES_AT_ONCE = 8
+
+
+@router.put(
+    "/api/auth/plans/{plan_id}/settings", dependencies=[Depends(require_service)]
+)
+async def change_plan_settings(plan_id: str, body: PlanSettings) -> dict[str, Any]:
+    """Set a plan's models and daily turns, then tell the server about every
+    user on the plan, so the change shows on each one's next request. A
+    notice that fails leaves that user on the old settings for up to five
+    minutes (the membership cache), never the change unsaved."""
+    defined = plans()
+    if plan_id not in defined.by_id:
+        raise HTTPException(status_code=400, detail=f"No such plan: {plan_id}")
+    if body.models == ALL_MODELS:
+        models = None
+    elif isinstance(body.models, list) and valid_model_list(body.models):
+        unknown = sorted(set(body.models) - manifest_models())
+        if unknown:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Not in the model catalog: {', '.join(unknown)}",
+            )
+        models = list(dict.fromkeys(body.models))
+    else:
+        raise HTTPException(
+            status_code=400, detail='models is "all" or a list of model names'
+        )
+    if not valid_daily_queries(body.daily_queries):
+        raise HTTPException(
+            status_code=400, detail="daily_queries is empty or 0 or more"
+        )
+    await store.set_plan_settings(plan_id, models, body.daily_queries, by=body.by)
+    users = await store.users_on(plan_id)
+    gate = asyncio.Semaphore(_NOTICES_AT_ONCE)
+
+    async def announce(user_id: str) -> bool:
+        async with gate:
+            return await notify.membership_changed(user_id)
+
+    notified = sum(await asyncio.gather(*(announce(u) for u in users)))
+    logger.info(
+        "accounts: plan %s set to models=%s daily_queries=%s by %s (%d of %d users notified)",
+        plan_id,
+        _models_json(models),
+        body.daily_queries,
+        body.by,
+        notified,
+        len(users),
+    )
+    return {
+        "plan": plan_id,
+        "models": _models_json(models),
+        "daily_queries": body.daily_queries,
+        "users": len(users),
+        "notified": notified,
+    }

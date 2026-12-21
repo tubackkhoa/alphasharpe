@@ -9,6 +9,8 @@ teams and the roster are in ``test_orgs.py``.
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import httpx
 import pytest
 from fastapi import FastAPI
@@ -54,11 +56,37 @@ def plans_on_record(monkeypatch):
         changed.append(user_id)
         return True
 
+    async def settings_of(plan_id):
+        return settings.get(plan_id)
+
+    async def plan_settings():
+        return {
+            plan_id: {**row, "updated_by": "test", "updated_at": None}
+            for plan_id, row in settings.items()
+        }
+
+    async def set_plan_settings(plan_id, models, daily_queries, *, by):
+        settings[plan_id] = {"models": models, "daily_queries": daily_queries}
+
+    async def users_on(plan_id):
+        on = [uid for uid, plan in rows.items() if plan == plan_id]
+        return on + (["user-with-no-row"] if plan_id == "free" else [])
+
+    async def turns_since(user_id, since):
+        return turns.get(user_id, 0)
+
+    settings: dict[str, dict] = {}
+    turns: dict[str, int] = {}
+    monkeypatch.setattr(store, "settings_of", settings_of)
+    monkeypatch.setattr(store, "plan_settings", plan_settings)
+    monkeypatch.setattr(store, "set_plan_settings", set_plan_settings)
+    monkeypatch.setattr(store, "users_on", users_on)
+    monkeypatch.setattr(store, "turns_since", turns_since)
     monkeypatch.setattr(store, "plan_of", plan_of)
     monkeypatch.setattr(store, "set_plan", set_plan)
     monkeypatch.setattr(store, "assignments", assignments)
     monkeypatch.setattr(notify, "membership_changed", membership_changed)
-    return rows, changed
+    return SimpleNamespace(rows=rows, changed=changed, settings=settings, turns=turns)
 
 
 @pytest.fixture
@@ -127,7 +155,7 @@ def _headers(user_id: str | None = USER, token: str | None = TOKEN) -> dict[str,
 async def test_validate_answers_the_users_plan(
     service, plans_on_record, plan, tier, name
 ):
-    rows, _ = plans_on_record
+    rows = plans_on_record.rows
     if plan:
         rows[USER] = plan
     answer = await platform_client.call_validate(USER)
@@ -144,7 +172,7 @@ async def test_a_user_with_no_row_and_one_unknown_to_the_app_are_on_free(service
 
 
 async def test_a_plan_no_longer_defined_reads_as_free(service, plans_on_record):
-    plans_on_record[0][USER] = "gold"
+    plans_on_record.rows[USER] = "gold"
     assert (await platform_client.call_validate(USER))["access_tier"] == 0
 
 
@@ -270,7 +298,7 @@ async def test_no_data_token_is_minted_and_a_revocation_settles(service):
 async def test_an_outside_apps_consent_stays_active_with_the_plans_scopes(
     service, plans_on_record
 ):
-    plans_on_record[0][USER] = "retail"
+    plans_on_record.rows[USER] = "retail"
     decision = await oauth_resource._ask_platform(USER, "sid-1", "client-1", "aud")
     assert decision["active"] is True
     assert {"agent:read", "agent:run", "drive:read"} <= set(decision["scopes"])
@@ -317,7 +345,7 @@ async def test_every_call_but_the_pat_check_and_credential_needs_the_service_tok
 
 
 async def test_a_plan_change_is_recorded_and_announced(service, plans_on_record):
-    rows, changed = plans_on_record
+    rows, changed = plans_on_record.rows, plans_on_record.changed
     resp = await service.put(
         f"{URL}/api/auth/plans/users/{USER}",
         json={"plan": "enterprise", "by": "admin:ops"},
@@ -339,7 +367,7 @@ async def test_a_plan_change_is_recorded_and_announced(service, plans_on_record)
 async def test_an_unknown_plan_or_user_is_refused_and_nothing_announced(
     service, plans_on_record
 ):
-    _, changed = plans_on_record
+    changed = plans_on_record.changed
     bad_plan = await service.put(
         f"{URL}/api/auth/plans/users/{USER}",
         json={"plan": "gold"},
@@ -391,3 +419,159 @@ async def test_a_notice_that_fails_says_so(monkeypatch):
     assert await notify.membership_changed(USER) is False
     monkeypatch.delenv("INTERNAL_SERVICE_TOKEN")
     assert await notify.membership_changed(USER) is False
+
+
+# -- a plan's models and daily turns -------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("plan", "models"),
+    [(None, ["deepseek-flash"]), ("retail", ["deepseek-flash"]), ("enterprise", None)],
+)
+async def test_validate_names_the_models_a_plan_runs(
+    service, plans_on_record, plan, models
+):
+    if plan:
+        plans_on_record.rows[USER] = plan
+    answer = await platform_client.call_validate(USER)
+    assert answer.get("models") == models
+
+
+async def test_a_day_of_turns_under_the_limit_is_admitted(service, plans_on_record):
+    plans_on_record.turns[USER] = 19
+    await usage_limits.enforce_credit_limit(USER)
+
+
+@pytest.mark.parametrize(("plan", "limit"), [(None, 20), ("retail", 200)])
+async def test_the_days_last_turn_is_the_gates_429_until_midnight_utc(
+    service, plans_on_record, plan, limit
+):
+    from fastapi import HTTPException
+
+    if plan:
+        plans_on_record.rows[USER] = plan
+    plans_on_record.turns[USER] = limit
+    with pytest.raises(HTTPException) as caught:
+        await usage_limits.enforce_credit_limit(USER)
+    detail = caught.value.detail
+    assert caught.value.status_code == 429
+    assert detail["type"] == "daily_query_limit"
+    assert f"today's {limit} queries" in detail["message"]
+    assert "00:00 UTC" in detail["message"]
+    assert 0 < detail["retry_after"] <= 86401
+    assert caught.value.headers["Retry-After"] == str(detail["retry_after"])
+
+
+async def test_a_turn_on_the_users_own_key_is_neither_counted_nor_refused(
+    service, plans_on_record
+):
+    plans_on_record.turns[USER] = 20
+    await usage_limits.enforce_credit_limit(USER, byok=True)
+
+
+async def test_a_plan_with_no_limit_admits_any_number(service, plans_on_record):
+    plans_on_record.rows[USER] = "enterprise"
+    plans_on_record.turns[USER] = 10_000
+    await usage_limits.enforce_credit_limit(USER)
+
+
+async def test_only_the_chat_check_counts_turns(service, plans_on_record):
+    plans_on_record.turns[USER] = 1_000
+    answer = await platform_client.call_validate(
+        USER, check_quota="workspace", strict=True
+    )
+    assert answer.get("quota") is None
+
+
+async def test_the_operator_sets_a_plans_models_and_turns_and_every_user_on_it_is_told(
+    service, plans_on_record
+):
+    plans_on_record.rows["retail-user"] = "retail"
+    plans_on_record.rows["free-user"] = "free"
+    resp = await service.put(
+        f"{URL}/api/auth/plans/free/settings",
+        json={
+            "models": ["deepseek-flash", "glm-5.3"],
+            "daily_queries": 2,
+            "by": "admin:test",
+        },
+        headers={"X-Service-Token": TOKEN},
+    )
+    assert resp.status_code == 200
+    assert resp.json() == {
+        "plan": "free",
+        "models": ["deepseek-flash", "glm-5.3"],
+        "daily_queries": 2,
+        "users": 2,
+        "notified": 2,
+    }
+    # Those put on it and, as the default, those with no plan on record.
+    assert sorted(plans_on_record.changed) == ["free-user", "user-with-no-row"]
+    answer = await platform_client.call_validate(USER)
+    assert answer["models"] == ["deepseek-flash", "glm-5.3"]
+    plans_on_record.turns[USER] = 2
+    from fastapi import HTTPException
+
+    with pytest.raises(HTTPException):
+        await usage_limits.enforce_credit_limit(USER)
+    listed = (
+        await service.get(f"{URL}/api/auth/plans", headers={"X-Service-Token": TOKEN})
+    ).json()
+    free = next(p for p in listed["plans"] if p["id"] == "free")
+    assert (free["models"], free["daily_queries"]) == (["deepseek-flash", "glm-5.3"], 2)
+    assert free["settings"]["updated_by"] == "test"
+    enterprise = next(p for p in listed["plans"] if p["id"] == "enterprise")
+    assert (
+        enterprise["models"],
+        enterprise["daily_queries"],
+        enterprise["settings"],
+    ) == (
+        "all",
+        None,
+        None,
+    )
+
+
+async def test_all_models_and_no_limit_are_stored_as_none(service, plans_on_record):
+    resp = await service.put(
+        f"{URL}/api/auth/plans/free/settings",
+        json={"models": "all", "daily_queries": None},
+        headers={"X-Service-Token": TOKEN},
+    )
+    assert resp.status_code == 200
+    assert plans_on_record.settings["free"] == {"models": None, "daily_queries": None}
+    assert "models" not in await platform_client.call_validate(USER)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"models": ["no-such-model"], "daily_queries": 1},
+        {"models": "some", "daily_queries": 1},
+        {"models": "all", "daily_queries": -1},
+    ],
+)
+async def test_a_setting_the_catalog_or_the_counts_refuse_writes_nothing(
+    service, plans_on_record, body
+):
+    resp = await service.put(
+        f"{URL}/api/auth/plans/free/settings",
+        json=body,
+        headers={"X-Service-Token": TOKEN},
+    )
+    assert resp.status_code == 400
+    assert plans_on_record.settings == {}
+    assert plans_on_record.changed == []
+
+
+async def test_settings_for_no_such_plan_or_without_the_token_are_refused(service):
+    resp = await service.put(
+        f"{URL}/api/auth/plans/gold/settings",
+        json={"models": "all"},
+        headers={"X-Service-Token": TOKEN},
+    )
+    assert resp.status_code == 400
+    resp = await service.put(
+        f"{URL}/api/auth/plans/free/settings", json={"models": "all"}
+    )
+    assert resp.status_code == 401

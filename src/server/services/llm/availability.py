@@ -66,11 +66,12 @@ def raise_model_required(model_name: str) -> NoReturn:
     )
 
 
-def raise_byok_key_required(model_name: str) -> None:
+def raise_byok_key_required(model_name: str, *, custom: bool = True) -> None:
     """Raise a user-facing HTTPException pointing the user to Settings.
 
     Used when a custom model is selected but no usable API key can be found
-    (BYOK disabled, or BYOK enabled but no key stored). Mirrors the
+    (BYOK disabled, or BYOK enabled but no key stored), and, ``custom=False``,
+    for a catalog model this server holds no key for. Mirrors the
     ``oauth_required`` error shape so the chat UI renders a single banner with
     a clickable CTA.
     """
@@ -82,6 +83,10 @@ def raise_byok_key_required(model_name: str) -> None:
             "message": (
                 f"API key required for custom model '{model_name}'. "
                 "Enable BYOK and add the key in Settings."
+                if custom
+                # Not "add your key": a deployment may refuse own keys.
+                else f"Model '{model_name}' can't run here: this server has no API "
+                "key for its provider. Pick another model."
             ),
             "type": "byok_key_required",
             "link": {"url": "/settings?tab=model", "label": "Open Settings"},
@@ -259,6 +264,30 @@ def drop_models(
     return live, dropped
 
 
+def on_deployment_key(model: str) -> bool:
+    """Whether the deployment's own credential can run a catalog model: a key
+    for the provider its system route takes, or a local server or a provider
+    that needs none, as the client built with no key of the user's reads it
+    (``LLM._resolve_api_key``). The plan pays only for what this serves. True
+    for a name the catalog does not list, which no deployment key runs."""
+    import os
+
+    from src.llms.llm import LLM as LLMFactory
+
+    mc = LLMFactory.get_model_config()
+    entry = mc.get_model_config(model)
+    if not entry:
+        return True
+    info = mc.get_provider_info(entry.get("system_provider") or entry.get("provider") or "")
+    env_key = info.get("env_key")
+    return not env_key or info.get("access_type") == "local" or bool(os.getenv(env_key))
+
+
+async def _plan_pays(model: str, entry: Mapping, permits: TierPermits) -> bool:
+    tier = entry.get("tier")
+    return isinstance(tier, int) and on_deployment_key(model) and await permits(tier)
+
+
 async def model_on_plan(
     user_id: str,
     model: str,
@@ -273,7 +302,8 @@ async def model_on_plan(
     A provider the user holds a key or a subscription for is never gated by
     plan, so a free-plan user who pins a model to their own key keeps it. A
     model with no tier is one no plan includes, which the list offers only to
-    such a user.
+    such a user, and so is one the deployment holds no key for
+    (``on_deployment_key``): its plan cannot pay for what nothing serves.
     """
     from src.server.services.platform_client import platform_gating_active
 
@@ -301,12 +331,10 @@ async def model_on_plan(
             )
             if key:
                 return True
-        tier = shadowed.get("tier")
-        return isinstance(tier, int) and await permits(tier)
+        return await _plan_pays(model, shadowed, permits)
     if source != user_models.ModelSource.SYSTEM:
         return True
-    tier = entry.get("tier")
-    if isinstance(tier, int) and await permits(tier):
+    if await _plan_pays(model, entry, permits):
         return True
 
     provider = entry.get("provider")

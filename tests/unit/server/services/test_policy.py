@@ -92,24 +92,85 @@ def test_one_layer_setting_a_list_is_the_list():
     assert ALLOW_ALL.unrestricted
 
 
+def _door_shut(host_mode: str, cache, client):
+    stack = ExitStack()
+    for target, value in (
+        (f"{ACCOUNT}.is_feature_enabled_system", lambda key: False),
+        ("src.server.services.membership.is_feature_enabled_system", lambda key: False),
+        ("src.server.dependencies.usage_limits.HOST_MODE", host_mode),
+        ("src.server.services.platform_client.HOST_MODE", host_mode),
+        ("src.server.dependencies.usage_limits.PLATFORM_SERVICE_URL", "http://auth"),
+        ("src.server.services.platform_client.PLATFORM_SERVICE_URL", "http://auth"),
+    ):
+        stack.enter_context(patch(target, value))
+    stack.enter_context(patch(f"{ACCOUNT}.deployment_policy", return_value=None))
+    stack.enter_context(
+        patch("src.server.services.platform_client.get_http_client", return_value=client)
+    )
+    stack.enter_context(patch("src.utils.cache.redis_cache.get_cache_client", return_value=cache))
+    return stack
+
+
 @pytest.mark.asyncio
 async def test_nothing_configured_reads_and_asks_nothing():
-    """No deployment policy and the teams flag off: no cache read, no request."""
+    """No deployment policy and no auth service: no cache read, no request."""
     cache, client = MagicMock(), AsyncMock()
-    with (
-        patch(f"{ACCOUNT}.is_feature_enabled_system", lambda key: False),
-        patch("src.server.services.membership.is_feature_enabled_system", lambda key: False),
-        patch("src.server.dependencies.usage_limits.HOST_MODE", "platform"),
-        patch("src.server.services.platform_client.HOST_MODE", "platform"),
-        patch("src.server.dependencies.usage_limits.PLATFORM_SERVICE_URL", "http://auth"),
-        patch("src.server.services.platform_client.PLATFORM_SERVICE_URL", "http://auth"),
-        patch("src.server.services.platform_client.get_http_client", return_value=client),
-        patch("src.utils.cache.redis_cache.get_cache_client", return_value=cache),
-        patch("src.server.services.account.deployment_policy", return_value=None),
-    ):
+    with _door_shut("oss", cache, client):
         assert await policy_for("u") is ALLOW_ALL
     assert not cache.method_calls
     client.post.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_with_the_teams_flag_off_the_policy_reads_only_the_plans_models():
+    """Behind a shut door the policy reads the membership the plan gates
+    read, for the plan's model list alone; no list allows every model."""
+    cache, client = MagicMock(), AsyncMock()
+    read = AsyncMock(return_value={"access_tier": 0, "plan_display_name": "Free"})
+    with (
+        _door_shut("platform", cache, client),
+        patch("src.server.services.membership.read_membership", read),
+    ):
+        assert await policy_for("u") is ALLOW_ALL
+    read.assert_awaited_once_with("u", recheck=False, answered_only=False)
+    assert not cache.method_calls
+    client.post.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_a_plans_model_list_narrows_the_models_and_is_named_as_the_plans():
+    answer = {"access_tier": 0, "plan_display_name": "Free", "models": ["m-1", "m-2"]}
+    deployment = _layer(models={"allowed": ["m-2", "m-1", "m-3"]})
+    with (
+        _door_shut("platform", MagicMock(), AsyncMock()),
+        patch(f"{ACCOUNT}.deployment_policy", return_value=deployment),
+        patch("src.server.services.membership.read_membership", AsyncMock(return_value=answer)),
+    ):
+        policy = await policy_for("u")
+    assert policy.models_allowed == frozenset({"m-1", "m-2"})
+    # The plan's order picks the default where the deployment's is refused.
+    assert policy.allowed_in_order == ("m-1", "m-2")
+    assert policy.set_by(MODELS_ALLOWED, "m-3") == "plan"
+    with pytest.raises(HTTPException) as refused:
+        raise_model_denied(policy, MODELS_ALLOWED, "m-3")
+    # A client words no third setter: the plan's list is the deployment's to it.
+    assert refused.value.detail["set_by"] == "deployment"
+    assert policy.for_client()["set_by"] == {MODELS_ALLOWED: "deployment"}
+    assert "your plan limits which models" in refused.value.detail["message"]
+
+
+@pytest.mark.asyncio
+async def test_a_check_of_the_suspension_alone_reads_nothing_behind_a_shut_door():
+    from src.server.services.account import read_standing
+
+    read = AsyncMock()
+    with (
+        _door_shut("platform", MagicMock(), AsyncMock()),
+        patch("src.server.services.membership.read_membership", read),
+    ):
+        standing = await read_standing("u", unknown_on_cache_error=True)
+    assert standing.plan is None
+    read.assert_not_awaited()
 
 
 @pytest.mark.asyncio
