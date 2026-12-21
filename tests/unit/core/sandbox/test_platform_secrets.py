@@ -575,6 +575,34 @@ def test_ungated_modes_keep_current_plaintext_behavior(
     assert env_vars["FMP_API_KEY"] == "real-fmp-value"
 
 
+def test_a_server_offered_to_some_users_puts_no_env_on_any_computer(monkeypatch):
+    # The env is the whole computer's, set before anyone asks whom the
+    # audience admits, so the server reads a person's keys from their vault.
+    from harness.core.sandbox.sandbox import Sandbox
+
+    monkeypatch.setattr("src.config.env.HOST_MODE", "oss")
+    config = _config(provider="docker", namespace="", platform_secrets=())
+    config.mcp.servers.append(
+        MCPServerConfig(
+            name="licensed",
+            env={"LICENSED_CLIENT_SECRET": "operator-secret"},
+            audience={"users": ["user-1"]},
+        )
+    )
+    monkeypatch.setenv("FMP_API_KEY", "real-fmp-value")
+    with patch(
+        "harness.core.sandbox.sandbox.create_provider",
+        return_value=fake_provider("docker"),
+    ):
+        sandbox = Sandbox(config)
+
+    env_vars = sandbox._build_sandbox_env_vars({})
+
+    assert "LICENSED_CLIENT_SECRET" not in env_vars
+    assert "operator-secret" not in env_vars.values()
+    assert env_vars["FMP_API_KEY"] == "real-fmp-value"
+
+
 @pytest.mark.parametrize("trusted", [False, True])
 def test_an_ssh_machine_gets_server_env_only_when_the_deployment_trusts_it(
     monkeypatch, trusted

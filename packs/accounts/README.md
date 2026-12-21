@@ -68,6 +68,28 @@ sets them). The server's own caps stay the ceiling, and apply with no plan.
   `await store.current_plan(user_id)` returns the `Plan`
   (`id`, `display_name`, `access_tier`, `scopes`, `quotas`).
 
+### Connectors by plan
+
+The pack declares the audience source `accounts_plan` (`audience.py`): each
+user holds one role, their plan's id. A built-in MCP server whose `audience`
+names it is offered only to users on the plans it lists, for example
+
+```yaml
+# agent_config.<env>.yaml
+mcp:
+  servers:
+    - name: bloomberg
+      audience: {roles: [enterprise], role_source: accounts_plan}
+```
+
+(`packs/institutional/README.md` has the setting for its three connectors).
+The source reads `account_plans` at each ask, never `membership`'s cache, so
+the relay refuses a user's next call once they leave the plan. `set_plan`
+moves the MCP config version of each of the user's workspaces in the same
+transaction, so their computers drop or gain the server's tools and skills
+on their next turn. A config naming `accounts_plan` where this pack does not
+run stops the load, so the setting goes only where it runs.
+
 ## Routes
 
 All under `/accounts`, so `PLATFORM_SERVICE_URL` is the server's own address
@@ -90,7 +112,7 @@ that waits on one of them never waits on itself.
 | `POST /api/auth/connect/verify` | `auth/oauth_resource.py` | active, with the user's plan's scopes (only with `OAUTH_RESOURCE_*` set) |
 | `POST /api/auth/reports`, `.../{id}/replies`, `.../{id}/withdraw` | `services/reports.py` | accepted; written to the server log as `accounts: report …` |
 | `GET /api/auth/plans` | the admin dashboard | `{default, plans: [...], assignments: {user_id: {plan, updated_by, updated_at}}}` |
-| `PUT /api/auth/plans/users/{user_id}` `{plan, by}` | the admin dashboard | records the plan, then posts the server's `POST /api/v1/users/me/membership-changed` for the user, so their next request reads it; `{user_id, plan, notified}` |
+| `PUT /api/auth/plans/users/{user_id}` `{plan, by}` | the admin dashboard | records the plan (moving the user's workspaces' MCP config version with it), then posts the server's `POST /api/v1/users/me/membership-changed` for the user, so their next request reads it; `{user_id, plan, notified}` |
 | `GET /api/auth/orgs` | the admin dashboard | `{orgs: [{id, name, created_by, created_at, members: [{user_id, email, name, role, added_by, added_at}], teams: [{id, name, created_by, created_at, members: [{user_id, role}]}]}]}` |
 | `POST /api/auth/orgs` `{name, by}` | the admin dashboard | 201, the organization; 409 for a name taken (case ignored) |
 | `DELETE /api/auth/orgs/{org_id}?by=` | the admin dashboard | deletes an organization with no members, and its teams; 409 while it has members |
@@ -241,6 +263,5 @@ Free (tier 0):
 ## Not here
 
 Payment, credits and metering by plan; the limits by plan, which live in
-`config.yaml` (above); connectors by plan (SPEC-008); invitations (SPEC-010);
-an organization's suspension, policy layer, groups and connectors; renaming an
-organization or a team.
+`config.yaml` (above); invitations (SPEC-010); an organization's suspension,
+policy layer, groups and connectors; renaming an organization or a team.

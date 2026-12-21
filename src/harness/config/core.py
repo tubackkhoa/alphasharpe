@@ -481,7 +481,13 @@ class MCPAudience(BaseModel):
     written. Anyone else, and anyone the source cannot answer for, gets none
     of the server's tools, wrappers, docs or prompt text, does not find it in
     the built-in list, the plugin cards, the vault's suggested secrets or
-    the subagent settings, and is refused every call to it by the relay. Its
+    the subagent settings, and is refused every call to it by the relay. A
+    built-in stdio server, which no relay carries, is held where the user's
+    servers are resolved: a computer of theirs is not given its wrappers or
+    its file, and one given them before loses them when their workspaces'
+    MCP config version moves. Its ``env`` is never set on any computer, since
+    a computer's environment is set once for all its workspaces, so it reads
+    a person's own keys from their vault. Its
     name stays reserved, so a route that takes any server's name still
     knows it. A shared workspace's computer, whose calls are made for no
     person, goes without it.
@@ -623,8 +629,12 @@ class MCPServerConfig(BaseModel):
     # every user. Only for a built-in http server the relay dials with a
     # credential of the deployment's, as ``host_arguments``: the relay is
     # where the audience holds, and without a credential anyone who learnt
-    # its url could call it around the relay. The skills of its bundle go
-    # with it, so a limited server wants a bundle of its own.
+    # its url could call it around the relay. Or for a built-in stdio
+    # server, which has no url: it runs only on a computer given it, so the
+    # audience holds where the user's servers are resolved, and the
+    # deployment's values of its ``env`` reach no computer at all (the
+    # server reads a person's own keys from their vault). The skills of its
+    # bundle go with it, so a limited server wants a bundle of its own.
     audience: MCPAudience | None = None
     # Headers the relay sends with every request to this server saying who
     # it is for, by header name (``X-`` and a token without ``_``), each with
@@ -764,7 +774,12 @@ class MCPServerConfig(BaseModel):
 
     @model_validator(mode="after")
     def _audience_needs_a_credentialed_relayed_builtin(self) -> Self:
-        if self.audience is not None:
+        # A built-in stdio server has no url to call around the relay: it
+        # runs only where a computer is given it, from the user's resolved
+        # set, which an audience that does not admit them leaves it out of.
+        if self.audience is not None and not (
+            self.source == "builtin" and self.transport == "stdio"
+        ):
             self._needs_a_credentialed_relayed_builtin("audience", "whoever they are")
         return self
 

@@ -99,24 +99,56 @@ connector's licence allows is the operator's to match:
   reads under a firm's entitlement that isn't theirs.
 - **J.P. Morgan DataQuery and Bloomberg** sign in with the deployment's
   credentials, which are a firm's licence. Offer them only to the people it
-  covers, with an `audience` (everyone else gets none of the server's tools,
-  prompt text or skills, and the relay refuses their calls):
+  covers, with an `audience` (below).
 
-  ```yaml
-  # agent_config.<env>.yaml
-  mcp:
-    servers:
-      - name: jpm_dataquery
-        audience:
-          users: ["<user id>", "<user id>"]
-      - name: bloomberg
-        audience:
-          users: ["<the Terminal's user>"]
-  ```
+A firm that wants its data and its licences kept wholly apart runs a
+deployment of its own (`deploy/k8s/`), with its credentials in that
+deployment's environment.
 
-  A firm that wants its data and its licences kept wholly apart runs a
-  deployment of its own (`deploy/k8s/`), with its credentials in that
-  deployment's environment.
+## Enterprise plan only
+
+With the `accounts` pack running, the three connectors can be offered to
+users on the enterprise plan alone. The accounts pack's audience source
+`accounts_plan` says which plan each user is on (their role is the plan's
+id), and one setting names it on each server:
+
+```yaml
+# agent_config.<env>.yaml; lists replace, so keep your own servers in it too
+mcp:
+  servers:
+    - name: gs_marquee
+      audience: {roles: [enterprise], role_source: accounts_plan}
+    - name: jpm_dataquery
+      audience: {roles: [enterprise], role_source: accounts_plan}
+    - name: bloomberg
+      audience: {roles: [enterprise], role_source: accounts_plan}
+```
+
+Then a user on another plan (and anyone the plan cannot be read for) is
+offered none of them: not in the connector list or the plugin cards, not in
+their turns' tools, prompt text or vault suggestions, and not their skills
+(`goldman-marquee`, `jpm-dataquery`); the relay refuses their calls to
+DataQuery and Bloomberg. Moving someone to or from enterprise (the admin
+page, or `PUT /accounts/api/auth/plans/users/{id}`) takes effect without a
+restart: the relay asks at each call, and their computers drop or gain the
+tools on their next turn (a turn within 30 seconds of the last one on that
+workspace may still run on the set before). `roles: [retail, enterprise]`
+opens a connector to two plans; `users: [...]` beside `roles` adds people by
+id on any plan.
+
+The setting lives in the deployment's config rather than in the bundles: a
+bundle naming `accounts_plan` would lose its server wherever the accounts
+pack does not run, and this pack runs without it as before. There, name the
+people a connector is for by id instead: `audience: {users: ["<user id>"]}`.
+
+**Marquee** runs on the computer, not through the relay, so an audience on
+it also keeps the deployment's `GS_MARQUEE_CLIENT_ID`/`_SECRET` off every
+computer (a computer's environment is set once, for whoever it serves
+later): an enterprise user reads Marquee with their own keys in their vault.
+Two cases still reach it outside the audience, so leave them out on a
+plan-gated deployment: a platform secret for `idfs.gs.com` (Daytona, E2B),
+which every sandbox carries, and a computer created before the audience
+was set, whose environment keeps the keys until it is created again.
 
 ## J.P. Morgan DataQuery
 

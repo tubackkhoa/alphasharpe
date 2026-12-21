@@ -42,7 +42,8 @@ def withheld_from_holder(server: Any) -> bool:
     names the caller to the vendor (``identity_headers``, ``user_id``
     included): the holder's grant makes the holder the caller, not the
     member who spoke, and the holder has no value and no role of its own,
-    and is never named to an outside service. A word nothing running
+    and is never named to an outside service. An ``audience`` withholds a
+    built-in stdio server too, which no relay carries. A word nothing running
     declares is withheld. Its grant, tools, wording and bundle
     skills go with it (``mcp_audience``), and the relay refuses a holder's
     grant to it that is left.
@@ -50,14 +51,11 @@ def withheld_from_holder(server: Any) -> bool:
     from harness.config.core import DATA_TOKEN_AUTH
     from src.server.services.egress.builtin_parts import credential_kinds
 
+    if getattr(server, "audience", None) is not None:
+        return True
     if not server.relay_bound:
         return False
-    if (
-        server.source != "builtin"
-        or server.host_arguments
-        or server.audience is not None
-        or server.identity_headers
-    ):
+    if server.source != "builtin" or server.host_arguments or server.identity_headers:
         return True
     if server.auth in (None, DATA_TOKEN_AUTH):
         return False

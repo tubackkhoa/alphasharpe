@@ -524,7 +524,8 @@ class Sandbox:
         """Resolve MCP server env vars (${VAR} placeholders from host) so
         they're available to all sandbox processes.
         Vars named in ``platform_secret_bindings`` are excluded: the provider
-        delivers those as managed Secrets.
+        delivers those as managed Secrets. So are those of a server with an
+        ``audience``, whose values would reach users it does not admit.
 
         Where platform secrets are required, a credential-named built-in var
         with no binding is dropped with an error rather than failing the
@@ -561,6 +562,12 @@ class Sandbox:
             # transport, and injecting that would hand its vendor key to
             # every sandbox the remote server exists to keep it out of.
             if server.transport != "stdio":
+                continue
+            # One offered only to some users (``audience``): this env is the
+            # whole computer's, set before anyone asks whom it admits and
+            # kept after they leave it, so its server reads a person's own
+            # keys from their vault and never the deployment's.
+            if getattr(server, "audience", None) is not None:
                 continue
             if hasattr(server, "env") and server.env:
                 for key, value in server.env.items():

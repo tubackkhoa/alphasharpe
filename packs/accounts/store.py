@@ -8,7 +8,8 @@ from typing import Any
 from psycopg.rows import dict_row
 
 from src.packs.accounts.plans import Plan, plans
-from src.server.pack_api.db import get_db_connection
+from src.server.pack_api.db import get_db_connection, lock_user_writes
+from src.server.pack_api.mcp_catalog import bump_user_versions
 
 
 async def plan_of(user_id: str) -> str | None:
@@ -47,8 +48,15 @@ async def assignments() -> dict[str, dict[str, Any]]:
 
 async def set_plan(user_id: str, plan_id: str, *, by: str | None) -> datetime | None:
     """Put the user on ``plan_id``; when it was written, or None for a user
-    the app has no row for."""
+    the app has no row for.
+
+    In the same transaction it moves the MCP config version of each of the
+    user's workspaces, since a built-in may be offered by plan
+    (``audience.py``): a computer rebuilds its tools only when it moves."""
     async with get_db_connection() as conn, conn.transaction(), conn.cursor() as cur:
+        # Before the bump, as every bump takes it: a workspace inserted
+        # after the bump's snapshot would otherwise keep the old version.
+        await lock_user_writes(cur, user_id)
         await cur.execute(
             """
             INSERT INTO account_plans (user_id, plan, updated_by, updated_at)
@@ -62,4 +70,6 @@ async def set_plan(user_id: str, plan_id: str, *, by: str | None) -> datetime | 
             (plan_id, by, user_id),
         )
         row = await cur.fetchone()
+        if row:
+            await bump_user_versions(cur, user_id)
     return row[0] if row else None
