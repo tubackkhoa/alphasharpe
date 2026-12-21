@@ -62,6 +62,28 @@ What tells the plans apart today is the tier alone: anything that reads
   `await store.current_plan(user_id)` returns the `Plan`
   (`id`, `display_name`, `access_tier`, `scopes`, `quotas`).
 
+### Connectors by plan
+
+The pack declares the audience source `accounts_plan` (`audience.py`): each
+user holds one role, their plan's id. A built-in MCP server whose `audience`
+names it is offered only to users on the plans it lists, for example
+
+```yaml
+# agent_config.<env>.yaml
+mcp:
+  servers:
+    - name: bloomberg
+      audience: {roles: [enterprise], role_source: accounts_plan}
+```
+
+(`packs/institutional/README.md` has the setting for its three connectors).
+The source reads `account_plans` at each ask, never `membership`'s cache, so
+the relay refuses a user's next call once they leave the plan. `set_plan`
+moves the MCP config version of each of the user's workspaces in the same
+transaction, so their computers drop or gain the server's tools and skills
+on their next turn. A config naming `accounts_plan` where this pack does not
+run stops the load, so the setting goes only where it runs.
+
 ## Routes
 
 All under `/accounts`, so `PLATFORM_SERVICE_URL` is the server's own address
@@ -84,7 +106,7 @@ that waits on one of them never waits on itself.
 | `POST /api/auth/connect/verify` | `auth/oauth_resource.py` | active, with the user's plan's scopes (only with `OAUTH_RESOURCE_*` set) |
 | `POST /api/auth/reports`, `.../{id}/replies`, `.../{id}/withdraw` | `services/reports.py` | accepted; written to the server log as `accounts: report …` |
 | `GET /api/auth/plans` | the admin dashboard | `{default, plans: [...], assignments: {user_id: {plan, updated_by, updated_at}}}` |
-| `PUT /api/auth/plans/users/{user_id}` `{plan, by}` | the admin dashboard | records the plan, then posts the server's `POST /api/v1/users/me/membership-changed` for the user, so their next request reads it; `{user_id, plan, notified}` |
+| `PUT /api/auth/plans/users/{user_id}` `{plan, by}` | the admin dashboard | records the plan (moving the user's workspaces' MCP config version with it), then posts the server's `POST /api/v1/users/me/membership-changed` for the user, so their next request reads it; `{user_id, plan, notified}` |
 
 The notice goes to the server's own listener (`SERVER_LOOPBACK_URL`, else the
 address `server.py` started on). If it fails, the change is saved and shows
@@ -145,5 +167,5 @@ Free (tier 0):
 ## Not here
 
 Payment, credits and metering by plan; limits on skills, connectors and
-subagents (SPEC-007); connectors by plan (SPEC-008); organizations, teams and
+subagents (SPEC-007); organizations, teams and
 invitations (SPEC-009, SPEC-010), for which `validate` sends no organization.

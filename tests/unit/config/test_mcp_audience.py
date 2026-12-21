@@ -1,10 +1,12 @@
 """Declaring who a built-in is offered to (``audience``).
 
 Only a server the relay dials with a credential of the deployment's may have
-one, since the relay is where it holds. An audience names users, or roles
-with the source that says who holds them; one that admits no one, or whose
-source no running part declares, stops the load naming the key. Such a
-server needs a person, so a shared workspace's holder goes without it.
+one, since the relay is where it holds, or a built-in stdio server, which
+runs only on a computer the user's resolved set gives it to. An audience
+names users, or roles with the source that says who holds them; one that
+admits no one, or whose source no running part declares, stops the load
+naming the key. Such a server needs a person, so a shared workspace's holder
+goes without it.
 """
 
 from __future__ import annotations
@@ -116,17 +118,31 @@ def test_an_audience_without_credential_refused_at_load(deploy):
         create_mcp_config(_section(_pictures(headers={})))
 
 
-@pytest.mark.parametrize(
-    "fields",
-    [
-        {"relay": False},
-        {"transport": "stdio", "url": None, "command": "pictures", "relay": False},
-    ],
-    ids=["not relayed", "stdio"],
-)
-def test_an_audience_needs_a_relayed_http_builtin(fields):
+def test_an_audience_needs_a_relayed_http_builtin():
     with pytest.raises(ConfigRefused, match="audience needs a built-in http server"):
-        create_mcp_config(_section(_pictures(**fields)))
+        create_mcp_config(_section(_pictures(relay=False)))
+
+
+def _stdio(**overrides) -> dict:
+    return {
+        "name": "pictures", "transport": "stdio", "command": "uv",
+        "args": ["run", "python", "pictures_server.py"], "env": {"PICTURES_KEY": "operator-key"},
+        "audience": {"users": ["user-1"]}, **overrides,
+    }
+
+
+def test_a_stdio_builtin_may_have_one():
+    # No url to call around the relay: it runs only on a computer given it,
+    # which the user's resolved set decides.
+    (server,) = create_mcp_config(_section(_stdio())).servers
+
+    assert server.audience.users == ["user-1"]
+    assert withheld_from_holder(server) is True
+
+
+def test_a_users_stdio_server_cannot_have_one():
+    with pytest.raises(ValidationError, match="audience needs a built-in"):
+        MCPServerConfig(**_stdio(source="user"))
 
 
 @pytest.mark.parametrize(
