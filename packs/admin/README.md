@@ -83,6 +83,29 @@ same figure the usage page shows.
 
 While either value is unset, every `/admin` route answers 404.
 
+### On a host of its own
+
+The page reads `/admin/...` by absolute path and its cookie is scoped to
+`/admin`, so a subdomain needs only the proxy: on that host, rewrite every
+path outside `/admin` to `/admin{uri}` (keeping the favicon), and send the main
+domain's `/admin` to the subdomain. With Caddy:
+
+```
+@adminHost host admin.example.com
+@adminRewrite {
+	host admin.example.com
+	not path /admin /admin/* /logo-favicon-dark.svg
+}
+rewrite @adminRewrite /admin{uri}
+@adminOnApp {
+	host example.com
+	path /admin /admin/*
+}
+redir @adminOnApp https://admin.example.com/ 301
+```
+
+The page then links "Open app" to the parent domain.
+
 ## Background model
 
 The panel above the users picks the deployment's Background model (the shared

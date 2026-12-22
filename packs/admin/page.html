@@ -188,7 +188,7 @@
     <div class="spacer"></div>
     <span class="muted hide-sm" id="updated"></span>
     <button class="ghost" id="refresh" type="button">Refresh</button>
-    <a class="ghost hide-sm" href="/" style="text-decoration:none">Open app</a>
+    <a class="ghost hide-sm" id="openApp" href="/" style="text-decoration:none">Open app</a>
     <button class="ghost" id="logout" type="button">Sign out</button>
   </header>
   <main>
@@ -254,6 +254,11 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
+  // On a host of its own (admin.example.com, mapped onto /admin by the proxy)
+  // the app is the parent domain, not this host's root.
+  if (!location.pathname.startsWith("/admin") && location.hostname.startsWith("admin.")) {
+    $("openApp").href = location.protocol + "//" + location.hostname.slice(6) + "/";
+  }
   const DAY = 864e5;
   const state = { data: null, server: null, plans: null, orgs: null, q: "", filter: "all", sort: "seen", dir: -1, open: new Set(), timer: null };
 
