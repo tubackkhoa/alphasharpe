@@ -1,5 +1,6 @@
 """The product a deployment is: what people read as its name, the agent's
-first sentence about itself, and where its pages are.
+first sentence about itself, what its agent in Home is called, and where its
+pages are.
 
 Read from ``config.yaml``'s ``product`` block, beside ``packs``. A block that
 keeps LangAlpha's name takes LangAlpha's value for every key it leaves out, so
@@ -22,6 +23,9 @@ NAME = "LangAlpha"
 IDENTITY = "You are LangAlpha Agent, created by Ginlix AI."
 DOCS = "https://docs.langalpha.ai"
 DOWNLOAD = "https://langalpha.ai/download"
+#: What the agent in Home is called, by the user and by the agents: the one
+#: that answers across workspaces and hands work to their analysts.
+HOME_AGENT = "Chief of Staff"
 
 
 class ProductError(ValueError):
@@ -40,12 +44,13 @@ class ProductLinks:
 class Product:
     name: str = NAME
     identity: str = IDENTITY
+    home_agent: str = HOME_AGENT
     links: ProductLinks = field(default_factory=ProductLinks)
     # The app's path to open on, or None for the one its packs choose.
     opening: str | None = None
 
 
-_TEXT = ("name", "identity")
+_TEXT = ("name", "identity", "home_agent")
 _LINKS = tuple(ProductLinks.__dataclass_fields__)
 #: Characters a name may not hold: it is filled into ``str.format``
 #: templates and written into a shell script and a systemd unit.
@@ -84,8 +89,9 @@ def product_listed(config: Mapping[str, Any]) -> Product:
                     f"config.yaml's product.{key} is a non-empty string, not {value!r}"
                 )
             values[key] = value
-    if "name" in values:
-        _check_name(values["name"])
+    for key in ("name", "home_agent"):
+        if key in values:
+            _check_name(values[key], key)
     another = values.get("name", NAME) != NAME
     if another and "identity" not in values:
         raise ProductError(
@@ -111,10 +117,10 @@ def product_listed(config: Mapping[str, Any]) -> Product:
     return Product(**values)
 
 
-def _check_name(name: str) -> None:
+def _check_name(name: str, key: str = "name") -> None:
     for char in name:
         if char in _NAME_REFUSED or unicodedata.category(char) == "Cc":
-            raise ProductError(f"config.yaml's product.name may not hold {char!r}")
+            raise ProductError(f"config.yaml's product.{key} may not hold {char!r}")
 
 
 def _links(block: Any, another: bool) -> ProductLinks:

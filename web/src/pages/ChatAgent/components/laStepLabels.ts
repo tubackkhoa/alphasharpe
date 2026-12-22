@@ -7,6 +7,7 @@
 import type { TFn } from '@/lib/elapsed';
 import { workspaceLabel } from '@/hooks/useWorkspaceLabel';
 import { laLookupId, type LaLookup, type LaStep, type LaStepKind } from '../utils/laCommand';
+import { HOME_AGENT_NAME } from '@/config/brand';
 
 /** Names the app already holds, under `laNameKey`. A miss is absent, never a guess. */
 export type LaNames = ReadonlyMap<string, string>;
@@ -51,7 +52,7 @@ export function laActiveLabel(step: LaStep, t?: TFn): string {
  */
 export function laStepObject(step: LaStep, t?: TFn, names?: LaNames): string | null {
   const ref = step.target?.type === 'workspace' ? step.target.ref : null;
-  if (ref && 'home' in ref) return t ? workspaceLabel(t, { is_home: true }) : 'Chief of Staff';
+  if (ref && 'home' in ref) return t ? workspaceLabel(t, { is_home: true }) : HOME_AGENT_NAME;
   if (ref && 'name' in ref) return ref.name;
   const lookup = laLookupId(step);
   return (lookup && names?.get(laNameKey(lookup))) || null;

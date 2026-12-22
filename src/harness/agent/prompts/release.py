@@ -116,6 +116,7 @@ def _source_digest(parts: tuple[AgentPart, ...]) -> str:
     for key in sorted(feature_catalog()):
         digest.update(repr((key, *system_flag(key))).encode())
     digest.update(repr(("product.identity", product.get_product().identity)).encode())
+    digest.update(repr(("product.home_agent", product.get_product().home_agent)).encode())
     return digest.hexdigest()
 
 

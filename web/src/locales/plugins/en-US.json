@@ -1125,9 +1125,9 @@
     },
     "audience": {
       "analyst": "Workspace analyst",
-      "chiefOfStaff": "Chief of Staff (Home)",
+      "chiefOfStaff": "{{homeAgent}} (Home)",
       "analystFact": "Workspace analyst",
-      "chiefOfStaffFact": "Chief of Staff"
+      "chiefOfStaffFact": "{{homeAgent}}"
     },
     "source": {
       "custom": "Added by you",

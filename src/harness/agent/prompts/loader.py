@@ -173,6 +173,7 @@ class PromptLoader:
             taken={
                 **dict.fromkeys(self._config.get("defaults", {}), "prompts.yaml"),
                 "product_identity": "the product",
+                "home_agent": "the product",
             },
         )
         if focus:
@@ -227,6 +228,7 @@ class PromptLoader:
             # Read here rather than given by a part, so an agent built with
             # none installed still speaks as the deployment's product.
             "product_identity": get_product().identity,
+            "home_agent": get_product().home_agent,
             **self._config.get("defaults", {}),
             **rendering.defaults,
             **kwargs,  # User can override date if needed

@@ -14,6 +14,8 @@ from typing import Literal
 
 from langchain_core.messages import AnyMessage, HumanMessage
 
+from src.config.product import get_product
+
 HumanKind = Literal[
     "plain",
     "steering",
@@ -83,7 +85,6 @@ REENTRY_TRIGGERS: Mapping[str, str] = MappingProxyType(
 )
 _NOTICE_TRIGGERS = frozenset(REENTRY_TRIGGERS.values())
 _TRIGGER_TAIL = " sent additional instructions."
-_TRIGGER_NAMES = {"user": "User", "chief_of_staff": "Chief of Staff"}
 
 
 def reentry_trigger(senders: list[str]) -> str:
@@ -99,8 +100,9 @@ def reentry_trigger(senders: list[str]) -> str:
 
 def steering_trigger(senders: list[str]) -> str:
     """The trigger naming who sent the steers waiting, in the order given."""
+    known = {"user": "User", "chief_of_staff": get_product().home_agent}
     names = [
-        _TRIGGER_NAMES.get(sender) or sender.replace("_", " ").title()
+        known.get(sender) or sender.replace("_", " ").title()
         for sender in dict.fromkeys(senders or ["user"])
     ]
     return " and ".join(names) + _TRIGGER_TAIL

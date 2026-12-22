@@ -2,11 +2,11 @@
   "chat": {
     "modes": {
       "title": "Hai cách làm việc",
-      "body": "Chọn một không gian làm việc và Analyst của nó sẽ làm việc ở đó, với các tệp của không gian làm việc đó. Chọn Chief of Staff và nó sẽ lo phần còn lại: tự trả lời các câu hỏi nhanh và giao việc chuyên sâu cho Analyst phù hợp."
+      "body": "Chọn một không gian làm việc và Analyst của nó sẽ làm việc ở đó, với các tệp của không gian làm việc đó. Chọn {{homeAgent}} và nó sẽ lo phần còn lại: tự trả lời các câu hỏi nhanh và giao việc chuyên sâu cho Analyst phù hợp."
     },
     "chiefOfStaff": {
-      "title": "Chief of Staff của bạn: hỏi bất cứ điều gì",
-      "body": "Chỉ cần nói điều bạn cần, tại đây hoặc từ ứng dụng chat như Slack hoặc iMessage. Chief of Staff của bạn trả lời câu hỏi nhanh, tạo không gian làm việc, giao việc chuyên sâu cho các Analyst của chúng và báo cáo lại nơi bạn đã hỏi, đồng thời quản lý các tự động hóa của bạn. Các cuộc trò chuyện của nó được liệt kê dưới Chief of Staff, và các tệp riêng của nó nằm trong Home."
+      "title": "{{homeAgent}} của bạn: hỏi bất cứ điều gì",
+      "body": "Chỉ cần nói điều bạn cần, tại đây hoặc từ ứng dụng chat như Slack hoặc iMessage. {{homeAgent}} của bạn trả lời câu hỏi nhanh, tạo không gian làm việc, giao việc chuyên sâu cho các Analyst của chúng và báo cáo lại nơi bạn đã hỏi, đồng thời quản lý các tự động hóa của bạn. Các cuộc trò chuyện của nó được liệt kê dưới {{homeAgent}}, và các tệp riêng của nó nằm trong Home."
     },
     "analyst": {
       "title": "Một không gian làm việc: Analyst của nó làm việc",
@@ -18,7 +18,7 @@
     },
     "create": {
       "title": "Giao cho mỗi nhiệm vụ thực sự không gian làm việc riêng",
-      "body": "Nếu công việc liên quan đến xử lý dữ liệu hoặc tạo ra sản phẩm cuối, hãy giao cho nó một không gian làm việc: nhấn \"New workspace\" và đặt tên theo nhiệm vụ, hoặc nhờ Chief of Staff thiết lập một cái."
+      "body": "Nếu công việc liên quan đến xử lý dữ liệu hoặc tạo ra sản phẩm cuối, hãy giao cho nó một không gian làm việc: nhấn \"New workspace\" và đặt tên theo nhiệm vụ, hoặc nhờ {{homeAgent}} thiết lập một cái."
     }
   },
   "thread": {

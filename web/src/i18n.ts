@@ -1,7 +1,7 @@
 import i18n, { type BackendModule, type Resource, type ResourceKey } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import packNamespaces from 'virtual:packs/locales';
-import { BRAND_NAME } from './config/brand';
+import { BRAND_NAME, HOME_AGENT_NAME } from './config/brand';
 import { detectLocale, isSupported, type Locale } from './lib/locale';
 
 // Locale resolution (cookie → browser language → English) lives in ./lib/locale,
@@ -101,7 +101,7 @@ export async function initI18n(resources?: Resource): Promise<void> {
       // `{{brand}}` resolves in every string without each call passing it, and
       // a call's own variables still win (react-i18next's <Trans> reverses
       // that, so no call passes `brand`).
-      interpolation: { escapeValue: false, defaultVariables: { brand: BRAND_NAME } },
+      interpolation: { escapeValue: false, defaultVariables: { brand: BRAND_NAME, homeAgent: HOME_AGENT_NAME } },
       maxRetries: 0,
       // The default reads ten namespaces at a time, and the chat page alone
       // loads twelve, so the rest waited a round trip behind the first ten.

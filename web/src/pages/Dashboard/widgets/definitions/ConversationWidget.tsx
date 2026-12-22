@@ -21,6 +21,7 @@ import type { WidgetRenderProps } from '../types';
 import './ConversationWidget.css';
 import { STAGGER } from '@/lib/motion';
 import { draftKeys } from '@/lib/composerDrafts';
+import { HOME_AGENT_NAME } from '@/config/brand';
 
 type ConversationConfig = Record<string, never>;
 
@@ -89,7 +90,7 @@ function ConversationWidget({ instance }: WidgetRenderProps<ConversationConfig>)
       const workspaceId = inAllWorkspaces ? null : selectedWorkspaceId;
       const workspaceName = inAllWorkspaces ? t('agents.chiefOfStaff') : selectedWs?.name;
       const workspaceLine = inAllWorkspaces
-        ? 'Workspace: Chief of Staff (Home)'
+        ? `Workspace: ${HOME_AGENT_NAME} (Home)`
         : `Workspace: ${selectedWs?.name ?? '(none)'} (${selectedWorkspaceId ?? 'unset'})`;
       const lines: string[] = [workspaceLine];
       if (recentThreads.length) {

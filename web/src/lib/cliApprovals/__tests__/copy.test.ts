@@ -51,7 +51,7 @@ describe('cliApprovals copy', () => {
   it('words each requester in Chinese', () => {
     const t = i18n.getFixedT('zh-CN');
     expect(approvalTitle(t, base)).toBe('删除工作区“Research”？');
-    expect(requestSentenceText(t, base)).toBe('CoS Agent 在“Morning brief”中请求删除这个工作区及其中的对话和文件。');
+    expect(requestSentenceText(t, base)).toBe('Chief of Staff 在“Morning brief”中请求删除这个工作区及其中的对话和文件。');
     const analyst = { ...base, requester: { ...base.requester, kind: 'analyst' as const, workspace_name: 'NVDA' } };
     expect(requestSentenceText(t, analyst)).toBe('“NVDA”的分析师在“Morning brief”中请求删除这个工作区及其中的对话和文件。');
     const command: CliApproval = {
@@ -162,8 +162,8 @@ describe('cliApprovals copy', () => {
     expect(approvalTitle(zh, send)).toBe('向对话“Q3 prep”发送消息？');
     expect(requestSentenceText(zh, send)).toBe('“NVDA”的分析师在“Earnings prep”中请求在“Laptop”上向这个对话发送消息。');
     expect(approvalTitle(zh, retry)).toBe('重试对话“Q3 prep”中失败的一轮？');
-    expect(approvalTitle(zh, home)).toBe('与 CoS Agent 新建对话？');
-    expect(requestSentenceText(zh, home)).toBe('“NVDA”的分析师在“Earnings prep”中请求在“Laptop”上与 CoS Agent 新建对话。');
+    expect(approvalTitle(zh, home)).toBe('与 Chief of Staff 新建对话？');
+    expect(requestSentenceText(zh, home)).toBe('“NVDA”的分析师在“Earnings prep”中请求在“Laptop”上与 Chief of Staff 新建对话。');
     expect(approvalTitle(zh, create)).toBe('创建自动化“Morning brief”？');
     expect(requestSentenceText(zh, create)).toBe(
       '“NVDA”的分析师在“Earnings prep”中请求创建这个自动化，它将在“Laptop”上的“AMD”中运行。',
@@ -173,7 +173,7 @@ describe('cliApprovals copy', () => {
       '“NVDA”的分析师在“Earnings prep”中请求继续这个自动化，它在“Laptop”上的“AMD”中运行。',
     );
     expect(requestSentenceText(zh, trigger)).toBe(
-      '“NVDA”的分析师在“Earnings prep”中请求立即由 CoS Agent 在“Laptop”上运行这个自动化。',
+      '“NVDA”的分析师在“Earnings prep”中请求立即由 Chief of Staff 在“Laptop”上运行这个自动化。',
     );
   });
 

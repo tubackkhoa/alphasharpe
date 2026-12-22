@@ -79,7 +79,7 @@ _REMOVAL_REFUSALS: dict[Retirement, str] = {
     ),
     Retirement.HAS_WORKSPACES: "Delete the workspaces on this computer first.",
     Retirement.HANDBACK_OWED: (
-        "What Home's Chief of Staff wrote here while your own computer was away "
+        "What your agent in Home wrote here while your own computer was away "
         "isn't in Home yet. It is copied there once that computer is back; "
         "remove this one after that."
     ),

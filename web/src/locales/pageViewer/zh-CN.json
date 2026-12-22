@@ -110,7 +110,7 @@
     "sentAll": "已发送：{{parts}}",
     "sentShort": "已发送",
     "notSentCount": "{{count}} 条未发送",
-    "newChiefOfStaff": "CoS Agent 的新对话",
+    "newChiefOfStaff": "{{homeAgent}} 的新对话",
     "loadFailed": "评论加载失败。",
     "loadFailedLabel": "评论加载失败",
     "emptyOpenOn": "{{timeframe}} 周期没有未解决的评论。",

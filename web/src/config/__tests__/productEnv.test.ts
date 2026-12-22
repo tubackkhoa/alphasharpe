@@ -51,6 +51,7 @@ describe('product-env.mjs', () => {
     expect(printed(committed)).toBe(
       [
         'VITE_BRAND_NAME=LangAlpha',
+        'VITE_HOME_AGENT_NAME="Chief of Staff"',
         'VITE_DOCS_URL=https://docs.langalpha.ai',
         'VITE_DOWNLOAD_URL=https://langalpha.ai/download',
         'VITE_PACKS=finance',
@@ -67,6 +68,7 @@ describe('product-env.mjs', () => {
       'product:',
       '  name: Sample Desk',
       '  identity: "You are Sample Desk."',
+      '  home_agent: Portfolio Manager',
       '  links:',
       '    docs: https://example.com/docs  # its own site',
       '  opening: /chat',
@@ -74,6 +76,7 @@ describe('product-env.mjs', () => {
     expect(printed(config)).toBe(
       [
         'VITE_BRAND_NAME="Sample Desk"',
+        'VITE_HOME_AGENT_NAME="Portfolio Manager"',
         'VITE_DOCS_URL=https://example.com/docs',
         // Another product has only the pages its links list.
         'VITE_DOWNLOAD_URL=',

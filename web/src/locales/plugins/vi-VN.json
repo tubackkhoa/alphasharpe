@@ -1125,9 +1125,9 @@
     },
     "audience": {
       "analyst": "Chuyên viên phân tích không gian làm việc",
-      "chiefOfStaff": "Chief of Staff (Home)",
+      "chiefOfStaff": "{{homeAgent}} (Home)",
       "analystFact": "Chuyên viên phân tích không gian làm việc",
-      "chiefOfStaffFact": "Chief of Staff"
+      "chiefOfStaffFact": "{{homeAgent}}"
     },
     "source": {
       "custom": "Do bạn thêm",

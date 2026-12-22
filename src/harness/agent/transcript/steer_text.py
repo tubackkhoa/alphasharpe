@@ -17,12 +17,12 @@ from typing import Any
 from langchain_core.messages import HumanMessage
 
 from harness.agent.transcript.classify import STEERING_MARKERS
+from src.config.product import get_product
 from harness.agent.transcript.sender import MemberSender, escape_unrecorded
 
 #: Who sent a steer, named mid-sentence.
 SENDER_NAMES = {
     "user": "the user",
-    "chief_of_staff": "the Chief of Staff",
     # No longer a sender, but compaction still names it in steers delivered
     # before it retired.
     "flash": "Flash",
@@ -43,6 +43,8 @@ _LEGACY_STEER_OPEN = "[Steering from "
 
 def sender_name(sender: str | None) -> str:
     sender = sender or "user"
+    if sender == "chief_of_staff":
+        return f"the {get_product().home_agent}"
     return SENDER_NAMES.get(sender) or f"the {sender.replace('_', ' ')}"
 
 

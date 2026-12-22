@@ -182,7 +182,7 @@ class TestTheListing:
     async def test_analysts_are_listed_on_a_chief_of_staff_turn_only(self, db):
         message = await _call(type="analyst")
 
-        assert message.content == "Analysts are listed on a Chief of Staff turn only."
+        assert message.content == "Analysts are listed on a turn in Home only."
 
     @pytest.mark.asyncio
     async def test_an_analyst_listed_by_its_thread_id_has_a_detail(self, db):

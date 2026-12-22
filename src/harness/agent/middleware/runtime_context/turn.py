@@ -51,6 +51,7 @@ from langgraph.config import get_config
 from langgraph.types import Command
 
 from harness.agent.limits import REFUSAL_KEY
+from src.config.product import get_product
 from harness.agent.middleware.runtime_context import clock
 from harness.agent.middleware.runtime_context.durable import (
     DurableUpdate,
@@ -731,7 +732,7 @@ def _withdrawn(state: Any, stamp: str, now: datetime) -> dict[str, Any] | None:
 # -- the run line -----------------------------------------------------------
 
 #: Agents that start a turn for the user, as the run line names them.
-_FOR_THE_USER = {"chief_of_staff": "the Chief of Staff"}
+_FOR_THE_USER = frozenset({"chief_of_staff"})
 
 
 def started_by(origin: str | None, agent: str | None) -> str | None:
@@ -739,7 +740,7 @@ def started_by(origin: str | None, agent: str | None) -> str | None:
     user is named as doing so, since the analyst otherwise reads its hand-off
     as the user's own words."""
     if origin == "agent" and agent in _FOR_THE_USER:
-        return f"{_FOR_THE_USER[agent]}, on the user's behalf"
+        return f"the {get_product().home_agent}, on the user's behalf"
     return origin
 
 

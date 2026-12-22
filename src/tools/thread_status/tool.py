@@ -266,7 +266,7 @@ class _Reader:
     ) -> tuple[str, dict[str, Any] | None]:
         picked = [s for s in sources if type_ is None or s.type == type_]
         if not picked:
-            return "Analysts are listed on a Chief of Staff turn only.", None
+            return "Analysts are listed on a turn in Home only.", None
         results = await asyncio.gather(*(s.items() for s in picked), return_exceptions=True)
         items: list[Item] = []
         unread: list[ItemType] = []

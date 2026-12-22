@@ -117,7 +117,7 @@
     "sentAll": "Sent {{parts}}",
     "sentShort": "Sent",
     "notSentCount": "{{count}} not sent",
-    "newChiefOfStaff": "New Chief of Staff chat",
+    "newChiefOfStaff": "New {{homeAgent}} chat",
     "loadFailed": "Couldn't load the comments.",
     "loadFailedLabel": "Comments couldn't load",
     "emptyOpenOn": "No open comments on {{timeframe}}.",

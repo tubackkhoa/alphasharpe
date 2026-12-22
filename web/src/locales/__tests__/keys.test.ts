@@ -209,7 +209,7 @@ describe('locale interpolation (src-wide)', () => {
 
   it('finds call sites to check (sanity check)', () => {
     expect(sites.filter((s) => s.passed.size > 0).length).toBeGreaterThan(50);
-    expect([...FILLED]).toEqual(['brand']);
+    expect([...FILLED]).toEqual(['brand', 'homeAgent']);
   });
 
   it('every {{variable}} in a key is passed where the key is used', () => {
@@ -418,18 +418,40 @@ describe('zh-CN house rules', () => {
     expect(values.filter(([, v]) => TOUCHING.test(v)).map(([k]) => k)).toEqual([]);
   });
 
-  it('never translates Agent or Chief of Staff', () => {
+  it('never translates Agent or the agent in Home', () => {
     expect(values.filter(([, v]) => /智能体|幕僚长/.test(v)).map(([k]) => k)).toEqual([]);
+  });
+});
+
+// ── The agent in Home ─────────────────────────────────────
+//
+// Its name is the product's (`VITE_HOME_AGENT_NAME`, "Chief of Staff" unless a
+// build names it), so copy in every language says `{{homeAgent}}`, never a
+// spelling of its own, and says it wherever English does.
+describe('the agent in Home', () => {
+  const SPELLED = /Chief of Staff|CoS Agent|幕僚长|Chánh văn phòng|Tham mưu trưởng/i;
+  const catalogs = { 'en-US': enUS, 'zh-CN': zhCN, 'vi-VN': viVN } as const;
+
+  it.each(Object.keys(catalogs) as (keyof typeof catalogs)[])('%s names it only as {{homeAgent}}', (lng) => {
+    const catalog = catalogs[lng];
+    expect(leaves(catalog).filter((key) => SPELLED.test(String(lookup(catalog, key))))).toEqual([]);
+  });
+
+  it.each(['zh-CN', 'vi-VN'] as const)('%s names it wherever English does', (lng) => {
+    const named = (catalog: Record<string, unknown>) =>
+      new Set(leaves(catalog).filter((key) => String(lookup(catalog, key)).includes('{{homeAgent}}')));
+    const other = named(catalogs[lng]);
+    expect([...named(enUS)].filter((key) => !other.has(key))).toEqual([]);
   });
 });
 
 // ── vi-VN house rules ─────────────────────────────────────
 //
-// "Chief of Staff" is a product name, left in English as zh-CN leaves it.
+// The agent in Home is named as {{homeAgent}} (see above), never translated.
 describe('vi-VN house rules', () => {
   const values = leaves(viVN).map((key) => [key, String(lookup(viVN, key))] as const);
 
-  it('never translates Chief of Staff', () => {
+  it('never translates the agent in Home', () => {
     expect(values.filter(([, v]) => /Chánh văn phòng|Trưởng ban|Tham mưu trưởng/i.test(v)).map(([k]) => k)).toEqual([]);
   });
 });
