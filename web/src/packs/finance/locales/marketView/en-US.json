@@ -92,6 +92,8 @@
     "modeLabel": "Mode",
     "light": "Light",
     "advanced": "Advanced",
+    "advancedUnavailable": "TradingView has no chart to embed for this symbol",
+    "advancedSpot": "TradingView shows the spot market here, so its price differs from the future's",
     "log": "Log",
     "more": "More",
     "fourHourNeedsProvider": "4H data requires FMP or LangAlpha Data provider",

@@ -37,6 +37,7 @@ import {
 import type { ChartDataPoint as ChartConstDataPoint } from '../utils/chartConstants';
 import { ExtendedHoursBgPrimitive } from '../utils/extendedHoursBg';
 import { PaneLabelPrimitive } from '../utils/paneLabelPrimitive';
+import { isFuture, tradingViewSymbol } from '../utils/tradingViewSymbol';
 import { selectToolbarTier, type ToolbarTier } from '../utils/toolbarTiers';
 import { useTheme } from '@/contexts/ThemeContext';
 import { Loader } from '@/components/ui/loader';
@@ -277,7 +278,10 @@ const MarketChart = React.memo(function MarketChart({
   // `chartMode` (and its toggle/pref) is preserved for the desktop switcher.
   const isMobile = useIsMobile();
   const showModeSwitch = !isMobile && modeSwitcher;
-  const effectiveChartMode = showModeSwitch ? chartMode : 'custom';
+  // A symbol TradingView's embed cannot draw stays on the Light chart too, and
+  // the choice is kept for the next one it can.
+  const tvSymbol = tradingViewSymbol(symbol);
+  const effectiveChartMode = showModeSwitch && tvSymbol ? chartMode : 'custom';
 
   // Chart feature toggles (persisted)
   const [priceScaleMode, setPriceScaleMode] = useState<number>(() => loadPref('priceScaleMode', PriceScaleMode.Normal));
@@ -1872,7 +1876,9 @@ const MarketChart = React.memo(function MarketChart({
       <button
         type="button"
         data-bracket="chip"
-        className={`interval-btn open-style:control-voice${isTV ? ' interval-btn-active' : ''}`}
+        className={`interval-btn open-style:control-voice${isTV ? ' interval-btn-active' : ''}${tvSymbol ? '' : ' interval-btn-disabled'}`}
+        disabled={!tvSymbol}
+        title={!tvSymbol ? t('marketView:chart.advancedUnavailable') : isFuture(symbol) ? t('marketView:chart.advancedSpot') : undefined}
         onClick={() => { setChartMode('tradingview'); setIndicatorsOpen(false); setToolsOpen(false); setViewOpen(false); }}
       >
         {t('marketView:chart.advanced')}
@@ -2196,9 +2202,9 @@ const MarketChart = React.memo(function MarketChart({
         </div>
 
         {/* TradingView Advanced Chart (only mounted when active) */}
-        {isTV && (
+        {isTV && tvSymbol && (
           <div className="charts-container" style={{ flex: 1, minHeight: 0 }}>
-            <TradingViewWidget symbol={symbol} interval={interval} />
+            <TradingViewWidget symbol={tvSymbol} interval={interval} />
           </div>
         )}
       </div>
