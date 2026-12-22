@@ -121,16 +121,16 @@ html {
   --color-bg-page: hsl(var(--background));
   --color-bg-canvas: var(--color-bg-page);
   --color-bg-card: hsl(var(--card));
-  --color-bg-card-hover: hsl(220 4% 17%);
-  --color-bg-tool-card: #232426;
-  --color-bg-elevated: #2A2B2E;
+  --color-bg-card-hover: #142521;
+  --color-bg-tool-card: #11201C;
+  --color-bg-elevated: #172A25;
   --color-bg-input: hsl(var(--input));
   --color-bg-popover: hsl(var(--popover));
-  --color-bg-tag: #2A2B2E;
-  --color-bg-code: #1E1F21;
-  --color-bg-surface: rgba(255, 255, 255, 0.06);
-  --color-bg-hover: rgba(255, 255, 255, 0.05);
-  --color-bg-subtle: rgba(255, 255, 255, 0.03);
+  --color-bg-tag: #172A25;
+  --color-bg-code: #0D1815;
+  --color-bg-surface: rgba(170, 220, 205, 0.06);
+  --color-bg-hover: rgba(170, 220, 205, 0.05);
+  --color-bg-subtle: rgba(170, 220, 205, 0.03);
   --color-bg-chart-placeholder: #FFFFFF;
   /* Spreadsheet grid (ExcelViewer, CsvViewer). Deliberately theme-invariant,
      like a printed page: a workbook's own fills and font colours were chosen
@@ -142,16 +142,16 @@ html {
   --color-bg-overlay: rgba(0, 0, 0, 0.6);
   --color-bg-overlay-strong: rgba(0, 0, 0, 0.8);
 
-  --color-border-muted: rgba(255, 255, 255, 0.08);
-  --color-border-default: #2E3033;
-  --color-border-elevated: #34363A;
-  --color-border-subtle: #26282B;
-  --color-border-input: #34363A;
+  --color-border-muted: rgba(170, 220, 205, 0.09);
+  --color-border-default: #1F332E;
+  --color-border-elevated: #2A443D;
+  --color-border-subtle: #182925;
+  --color-border-input: #2A443D;
   /* The edge of a chosen option card. The borders above are hairlines that
      vanish on bg-elevated, the dialog fill; this one has to read on every
      fill, so it is a step up from all of them. Neutral: a selection never
      takes the accent. */
-  --color-border-strong: rgba(230, 230, 228, 0.32);
+  --color-border-strong: rgba(230, 241, 238, 0.32);
 
   /* Text kept marked once the real selection has moved away. The system colour
      alone is opaque and pale, which the theme's text cannot be read on; thinned,
@@ -162,22 +162,22 @@ html {
      by its edge, the rules inside it a step quieter. Light is cool against
      the gray page, so a number reads as data, not as chrome; the
      cards are the only cool surface. */
-  --color-term-edge: #3A3C40;
-  --color-term-edge-hover: #5C5F65;
-  --color-term-rule: #2E3033;
-  --color-term-text: #E6E6E4;
-  --color-term-text-secondary: #9B9FA6;
-  --color-term-text-tertiary: rgba(230, 230, 228, 0.62);
+  --color-term-edge: #2A443D;
+  --color-term-edge-hover: #4D6B63;
+  --color-term-rule: #1F332E;
+  --color-term-text: #E6F1EE;
+  --color-term-text-secondary: #8AA39C;
+  --color-term-text-tertiary: rgba(230, 241, 238, 0.62);
 
-  --color-text-primary: #E6E6E4;
-  --color-text-secondary: #9B9FA6;
-  --color-text-tertiary: rgba(230, 230, 228, 0.62);
-  --color-text-quaternary: rgba(230, 230, 228, 0.55);
-  --color-text-muted: #B9BDC2;
+  --color-text-primary: #E6F1EE;
+  --color-text-secondary: #8AA39C;
+  --color-text-tertiary: rgba(230, 241, 238, 0.62);
+  --color-text-quaternary: rgba(230, 241, 238, 0.55);
+  --color-text-muted: #B5C7C1;
   /* Ink, not white — the dark accent is a light ember, so white on it lands
      under 3:1. Anything painted on --color-accent-primary must use this. */
   --color-text-on-accent: #241505;
-  --color-icon-muted: #8A8F96;
+  --color-icon-muted: #7D958E;
 
   --Labels-Secondary: rgba(255, 255, 255, 0.5);
   --Labels-Tertiary: rgba(255, 255, 255, 0.45);
@@ -263,13 +263,13 @@ html {
   --color-status-modified-glow: rgba(216, 176, 76, 0.25);
 
   /* Dot-grid retired from work surfaces — kept barely-visible for empty states. */
-  --color-dot-grid: rgba(255, 255, 255, 0.05);
+  --color-dot-grid: rgba(170, 220, 205, 0.06);
 
   /* Machine drawings (Computers dialog, machineArt/). An illustration carries
      its own shading (DESIGN.md § Illustrations): lit from the upper left, a
      top and four side shades, hairlines in three weights, a soft contact
      shadow. Glass stays near black in both themes, as a screen does. */
-  --color-art-ground: #191919;
+  --color-art-ground: #0B1513;
   --color-art-top: #2A2A2A;
   --color-art-s3: #252525;
   --color-art-s2: #212121;
@@ -309,28 +309,28 @@ html {
   --color-identity-6-fg: hsl(275, 55%, 76%);
   --color-identity-7-bg: hsla(322, 55%, 60%, 0.16);
   --color-identity-7-fg: hsl(322, 50%, 72%);
-  --color-bg-card-gradient: rgba(255, 255, 255, 0.04);
-  --color-bg-card-border: rgba(255, 255, 255, 0.10);
+  --color-bg-card-gradient: rgba(170, 220, 205, 0.04);
+  --color-bg-card-border: rgba(170, 220, 205, 0.10);
 
   /* ---------- Tailwind/shadcn theme (HSL, no "hsl()" wrapper) ---------- */
-  --background: 0 0% 9.8%;
-  --foreground: 60 4% 90%;
-  --card: 220 4% 14.5%;
-  --card-foreground: 60 4% 90%;
-  --popover: 220 5% 12.4%;
-  --popover-foreground: 60 4% 90%;
+  --background: 168 31% 6.3%;
+  --foreground: 164 28% 92.4%;
+  --card: 166 29% 8.8%;
+  --card-foreground: 164 28% 92.4%;
+  --popover: 165 28% 10%;
+  --popover-foreground: 164 28% 92.4%;
   --primary: 28 78% 60%;
   --primary-foreground: 28 60% 8%;
-  --secondary: 225 5% 17%;
-  --secondary-foreground: 60 4% 90%;
-  --muted: 218 6% 63%;
-  --muted-foreground: 60 4% 90% / 0.62;
+  --secondary: 166 30% 11.2%;
+  --secondary-foreground: 164 28% 92.4%;
+  --muted: 163 12% 59%;
+  --muted-foreground: 164 28% 92.4% / 0.62;
   --accent: 28 78% 60%;
   --accent-foreground: 28 60% 8%;
   --destructive: 3 93% 63%;
   --destructive-foreground: 0 0% 98%;
-  --border: 0 0% 100% / 0.08;
-  --input: 220 4% 14.5%;
+  --border: 163 45% 80% / 0.09;
+  --input: 166 29% 8.8%;
   /* Focus ring is the primary text color, carrying no hue at all. Amber is the
      active/selected language here, so a ring painted in it reads as "selected"
      rather than "focused", and any other hue would be a color the product uses
@@ -344,20 +344,27 @@ html {
   --ring: var(--foreground);
   --radius: 0.5rem;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 16px rgba(0, 0, 0, 0.25);
+  /* The page ground's light: two wide, faint glows at the top of the content
+     column, teal from the left and sky from the right, the operator console's
+     (packs/admin/page.html). It is the one gradient in the product, painted
+     once by .app-main (App.css) under everything; surfaces on it stay flat. */
+  --page-glow:
+    radial-gradient(1200px 500px at 85% -10%, rgba(56, 189, 248, 0.07), transparent 60%),
+    radial-gradient(900px 500px at -10% 0%, rgba(45, 212, 167, 0.08), transparent 60%);
 
-  --bg-main: 0 0% 9.8%;
-  --bg-panel: 220 4% 12.4% / 0.85;
-  --border-light: 0 0% 100% / 0.08;
-  --border-card: 225 5% 17%;
+  --bg-main: 168 31% 6.3%;
+  --bg-panel: 166 29% 8.8% / 0.85;
+  --border-light: 163 45% 80% / 0.09;
+  --border-card: 166 30% 11.2%;
   --color-up: 128 49% 49%;
   --color-up-soft: 128 49% 49% / 0.16;
   --color-down: 3 93% 63%;
   --color-down-soft: 3 93% 63% / 0.16;
   --accent-fin: 28 78% 60%;
-  --sidebar-bg: 0 0% 12.5%;
-  --sidebar-border: 0 0% 100% / 0.08;
-  --sidebar-hover: 0 0% 100% / 0.06;
-  --sidebar-icon: 0 0% 100% / 0.60;
+  --sidebar-bg: 165 31% 7.5%;
+  --sidebar-border: 163 45% 80% / 0.08;
+  --sidebar-hover: 163 45% 80% / 0.06;
+  --sidebar-icon: 164 28% 92% / 0.60;
   /* Selection is two parts: the glyph darkens to -selected (that's the readable
      signal) and -indicator paints the edge bar. Split because the accent alone is
      under the 3:1 floor for a graphical indicator on the light rail. */
@@ -366,8 +373,9 @@ html {
 }
 
 /* ---------- Light theme overrides ---------- */
-/* Notion-paper: pure-white page, white cards separated by neutral hairline
-   borders (not tonal fills), near-neutral grays for text. The amber darkens a
+/* Paper: a white page carrying the dark theme's two glows faintly, white
+   cards separated by hairlines with a trace of the brand's green in them, and
+   near-neutral grays for text. The amber darkens a
    step from the dark theme (#E9954A → #D07D33) so it holds on white — see
    --login-ember in Login/LoginPage.css, which owns the auth surface and must
    stay in step. */
@@ -376,19 +384,19 @@ html {
      below (see the role table in :root) — they need no override here. */
   /* A plain gray ground so white cards read as raised surfaces instead of
      border-only outlines on the same white. */
-  --color-bg-canvas: #F4F4F4;
+  --color-bg-canvas: #F3F6F5;
   /* Filled surfaces in the chat (task cards, the subagent bar, the chart
      layer chip): the canvas fill, the inverse of the canvas pairing
      (on the orders page white cards sit on tinted canvas; here tinted cards
      sit on the white chat page). The data cards are unfilled frames, and the
      detail panel's chart canvases draw on a transparent ground, so neither
      reads this token. */
-  --color-bg-tool-card: #F4F4F4;
-  --color-bg-card-hover: #FAFAFA;
-  --color-bg-elevated: #F6F6F6;
-  --color-bg-tag: #EEEEEE;
-  --color-bg-code: #F4F4F4;
-  --color-bg-surface: #F4F4F4;
+  --color-bg-tool-card: #F3F6F5;
+  --color-bg-card-hover: #F8FAF9;
+  --color-bg-elevated: #F5F8F7;
+  --color-bg-tag: #ECF1EF;
+  --color-bg-code: #F3F6F5;
+  --color-bg-surface: #F3F6F5;
   --color-bg-hover: rgba(0, 0, 0, 0.04);
   --color-bg-subtle: rgba(0, 0, 0, 0.02);
   --color-bg-chart-placeholder: #FFFFFF;
@@ -399,10 +407,10 @@ html {
   --color-bg-overlay-strong: rgba(0, 0, 0, 0.45);
 
   --color-border-muted: rgba(31, 31, 30, 0.08);
-  --color-border-default: #E6E6E6;
-  --color-border-elevated: #E6E6E6;
-  --color-border-subtle: #EFEFEF;
-  --color-border-input: #E6E6E6;
+  --color-border-default: #E2E8E6;
+  --color-border-elevated: #E2E8E6;
+  --color-border-subtle: #EDF1F0;
+  --color-border-input: #E2E8E6;
   --color-border-strong: rgba(31, 31, 30, 0.3);
   --color-quote-highlight: color-mix(in srgb, Highlight 73%, transparent);
 
@@ -529,7 +537,7 @@ html {
   /* Solid white tile + crisp system hairline — the 75%-white wash the dark
      theme uses for glass is invisible against the white page. */
   --color-bg-card-gradient: #ffffff;
-  --color-bg-card-border: #E6E6E6;
+  --color-bg-card-border: #E2E8E6;
 
   /* Tailwind/shadcn HSL — white page, white bordered cards, burnished amber */
   --background: 0 0% 100%;
@@ -540,7 +548,7 @@ html {
   --popover-foreground: 60 2% 12%;
   --primary: 28 63% 51%;
   --primary-foreground: 28 60% 8%;
-  --secondary: 0 0% 94%;
+  --secondary: 160 12% 94%;
   --secondary-foreground: 60 2% 20%;
   --muted: 48 2% 54%;
   --muted-foreground: 60 2% 12% / 0.55;
@@ -556,17 +564,20 @@ html {
      JumpToLatestPill) rely on this to separate from
      a now-pure-white page — the workspace cards carry their own border. */
   --shadow-card: 0 1px 2px rgba(31, 29, 26, 0.04), 0 2px 8px rgba(31, 29, 26, 0.05);
+  --page-glow:
+    radial-gradient(1200px 500px at 85% -10%, rgba(56, 189, 248, 0.06), transparent 60%),
+    radial-gradient(900px 500px at -10% 0%, rgba(45, 212, 167, 0.07), transparent 60%);
 
   --bg-main: 0 0% 100%;
   --bg-panel: 0 0% 100% / 0.92;
   --border-light: 60 2% 12% / 0.08;
-  --border-card: 0 0% 90%;
+  --border-card: 160 12% 89%;
   --color-up: 137 66% 30%;
   --color-up-soft: 137 66% 30% / 0.08;
   --color-down: 356 72% 47%;
   --color-down-soft: 356 72% 47% / 0.08;
   --accent-fin: 28 63% 51%;
-  --sidebar-bg: 0 0% 97.3%;
+  --sidebar-bg: 160 16% 97%;
   --sidebar-border: 60 2% 12% / 0.07;
   --sidebar-hover: 60 2% 12% / 0.04;
   --sidebar-icon: 60 2% 12% / 0.50;

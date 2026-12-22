@@ -271,6 +271,16 @@ html.desktop-mac .sidebar-history {
   flex-shrink: 0;
 }
 
+/* The workspace tree under the nav keeps the nav's column: rows inset as far
+   as .sidebar-panel-nav's, a workspace's 16px glyph centred on the nav's 18px
+   icons, its name starting where their labels do. */
+.sidebar .nav-panel-row {
+  --nav-row-inset: 10px;
+}
+.sidebar .nav-panel-ws-row {
+  gap: 11px;
+}
+
 /* As tall as the Workspaces header with its 24px action buttons, so a group
    with no actions (shared workspaces) starts as far under its title. */
 .sidebar-section-header {

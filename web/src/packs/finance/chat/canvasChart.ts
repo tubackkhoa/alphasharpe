@@ -43,7 +43,7 @@ const CANVAS_SOURCES: Record<'dark' | 'light', CanvasTheme> = {
 /** Literal mirror of the tokens above — the jsdom / pre-stamp path. */
 const CANVAS_FALLBACKS: Record<'dark' | 'light', CanvasTheme> = {
   dark: {
-    grid: '#2E3033', edge: '#3A3C40', text: 'rgba(230, 230, 228, 0.62)', ink: '#E6E6E4', ma: '#9B9FA6',
+    grid: '#1F332E', edge: '#2A443D', text: 'rgba(230, 241, 238, 0.62)', ink: '#E6F1EE', ma: '#8AA39C',
     up: '#0FEDBE', down: '#F85149', upA: 'rgba(15, 237, 190, 0.3)', downA: 'rgba(248, 81, 73, 0.3)',
   },
   light: {

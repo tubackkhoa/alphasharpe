@@ -50,9 +50,9 @@ describe('text tokens hold 4.5:1', () => {
     expect(ratio(lightToken(name), canvas)).toBeGreaterThanOrEqual(4.5);
   });
 
-  // hsl(220 4% 14.5%), the dark card, is the lightest ground text sits on there.
-  it.each(['--color-text-secondary', '--color-text-tertiary', '--color-text-quaternary', '--color-text-muted'])('%s on the dark card', (name) => {
-    const card: Rgb = [35, 36, 38];
+  // #172A25, the elevated fill (menus, tooltips), is the lightest ground text sits on there.
+  it.each(['--color-text-secondary', '--color-text-tertiary', '--color-text-quaternary', '--color-text-muted'])('%s on the dark elevated fill', (name) => {
+    const card: Rgb = [23, 42, 37];
     expect(ratio(darkTextOn(name, card), card)).toBeGreaterThanOrEqual(4.5);
   });
 });

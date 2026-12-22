@@ -1,6 +1,6 @@
 # AlphaSharpe Web Design System — "Quiet Workspace"
 
-The visual language of the web app (`web/`): a quiet, charcoal-and-paper research
+The visual language of the web app (`web/`): a quiet, ink-and-paper research
 workspace where **content is the interface** and color is reserved for meaning.
 Tokens are the single source of truth — every value below lives in
 `web/src/styles/tokens.css`, and every `var(--color-*)` referenced anywhere must
@@ -8,10 +8,18 @@ be declared there (enforced by `web/src/styles/__tests__/tokenRefs.test.ts`).
 
 ## Identity
 
-- **Temperature**: dark charcoal layers / light plain gray, no tint. No decorative
-  gradients anywhere (`--color-accent-gradient` is intentionally flat).
+- **Temperature**: dark ink layers, near-black with a faint green-teal cast
+  (the admin console's ground, `#0B1513`), and a white page with cool gray-green
+  hairlines in light. A trading terminal's ground: long sessions, numbers first.
+- **One light, nothing else**: the page carries `--page-glow`, two wide, faint
+  radial washes (sky top right, teal top left) fixed at the top of `.app-main`.
+  It is the only sanctioned gradient. Surfaces, buttons, cards and charts stay
+  flat (`--color-accent-gradient` is intentionally flat), and a surface that
+  covers the page paints its own fill over the glow rather than a second one.
 - **Accent**: burnished amber — `#E9954A` (dark) / `#D07D33` (light). It is an
-  **annotation color, not a brand fill** (see Accent discipline).
+  **annotation color, not a brand fill** (see Accent discipline). It stays amber
+  on the ink ground, not the admin console's teal: on a trading page a teal mark
+  reads as the profit green, and amber on near-black is the terminal's own cue.
 - **Radius**: soft, growing with the element. Pick from the scale, never a new value:
   4px inline code · 6px thumbnails · 8px (`--radius`) the default for rows, tables
   and most surfaces, and the user's avatar up to 36px · 12px transcript file cards
@@ -34,12 +42,13 @@ be declared there (enforced by `web/src/styles/__tests__/tokenRefs.test.ts`).
 
 | Role | Dark | Light |
 |---|---|---|
-| Page ground | `hsl(var(--background))` charcoal ~#191919 | white |
-| Canvas for recessed wells (the PDF viewer); every page sits on the page ground | = page | `#F4F4F4` plain gray |
-| Cards | `hsl(var(--card))` ~#202020 | white + `#E6E6E6` hairline |
-| Elevated (menus, tooltips) | `#2A2B2E` | `#F6F6F6` |
-| Primary text | `#E6E6E4` | `#1F1F1E` |
-| Secondary, tertiary, quaternary text (each holds 4.5:1) | `#9B9FA6`, 62%, 55% of primary | `#5F5E5A`, `#716F6B`, `#767571` |
+| Page ground | `hsl(var(--background))` ink `#0B1513`, under `--page-glow` | white, under a fainter `--page-glow` |
+| Canvas for recessed wells (the PDF viewer); every page sits on the page ground | = page | `#F3F6F5` |
+| Cards | `hsl(var(--card))` `#101D1A`, hover `#142521` | white + `#E2E8E6` hairline |
+| Elevated (menus, tooltips) | `#172A25` | `#F5F8F7` |
+| Hairlines (default / elevated) | `#1F332E` / `#2A443D` | `#E2E8E6` |
+| Primary text | `#E6F1EE` | `#1F1F1E` |
+| Secondary, tertiary, quaternary text (each holds 4.5:1) | `#8AA39C`, 62%, 55% of primary | `#5F5E5A`, `#716F6B`, `#767571` |
 | Focus ring | = primary text | = primary text |
 | Accent (annotation) | `#E9954A` | `#D07D33` |
 | Primary button | `#ECECEA` bg / `#1A1B1D` text | `#1F1D1A` bg / `#FAF9F7` text |

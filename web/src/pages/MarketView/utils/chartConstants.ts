@@ -71,7 +71,7 @@ const CHART_SOURCES: Record<'dark' | 'light', ChartThemeColors> = {
     extBgPost: 'rgba(59,130,246,0.10)',      // dark blue after-hours
     extVolumeUp: 'rgba(63,185,80,0.15)',
     extVolumeDown: 'rgba(248,81,73,0.15)',
-    watermark: 'rgba(230,230,228,0.05)',
+    watermark: 'rgba(230,241,238,0.05)',
     rsiLine: '--color-accent-primary',
     rsiTop: 'rgba(233,149,74,0.2)',
     rsiBottom: 'rgba(233,149,74,0.02)',
@@ -110,9 +110,9 @@ const CHART_SOURCES: Record<'dark' | 'light', ChartThemeColors> = {
 /** Literal mirror of CHART_SOURCES — the jsdom / pre-stamp path. */
 export const CHART_THEME: Record<'dark' | 'light', ChartThemeColors> = {
   dark: {
-    bg: '#232426',
-    text: '#9B9FA6',
-    grid: '#2E3033',
+    bg: '#101D1A',
+    text: '#8AA39C',
+    grid: '#1F332E',
     upColor: '#3FB950',
     downColor: '#F85149',
     volumeUp: 'rgba(63,185,80,0.3)',
@@ -121,7 +121,7 @@ export const CHART_THEME: Record<'dark' | 'light', ChartThemeColors> = {
     extBgPost: 'rgba(59,130,246,0.10)',      // dark blue after-hours
     extVolumeUp: 'rgba(63,185,80,0.15)',
     extVolumeDown: 'rgba(248,81,73,0.15)',
-    watermark: 'rgba(230,230,228,0.05)',
+    watermark: 'rgba(230,241,238,0.05)',
     rsiLine: '#E9954A',
     rsiTop: 'rgba(233,149,74,0.2)',
     rsiBottom: 'rgba(233,149,74,0.02)',

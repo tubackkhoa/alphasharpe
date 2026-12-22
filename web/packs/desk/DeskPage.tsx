@@ -82,8 +82,9 @@ export default function DeskPage() {
         </div>
       </div>
 
-      <main className="mx-auto flex w-full max-w-[1080px] flex-col gap-5 px-4 py-6 sm:px-6 sm:py-8">
-        <p className="text-sm leading-6" style={{ color: 'var(--color-text-tertiary)' }}>
+      {/* Starts under the bar's title, as a terminal's panes do, rather than centring. */}
+      <main className="flex w-full max-w-[1200px] flex-col gap-5 px-4 py-6 sm:px-6">
+        <p className="max-w-[72ch] text-sm leading-6" style={{ color: 'var(--color-text-tertiary)' }}>
           {t(LEAD[tab] ?? 'desk:lead')}
         </p>
 
