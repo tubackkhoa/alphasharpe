@@ -24,6 +24,9 @@ const shell: ShellPart = {
     // The agent recorded what an official said, or a follow changed elsewhere.
     'desk.officials_changed': (_event, { queryClient }) =>
       queryClient.invalidateQueries({ queryKey: deskKeys.officials() }),
+    // A backtest was saved by the agent's code, or deleted elsewhere. Saved runs never change, so only the list is read again.
+    'desk.backtests_changed': (_event, { queryClient }) =>
+      queryClient.invalidateQueries({ queryKey: deskKeys.backtests(), exact: true }),
   },
 };
 

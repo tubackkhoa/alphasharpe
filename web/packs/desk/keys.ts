@@ -11,5 +11,8 @@ export const deskKeys = {
   /** The roster with follows; its items sit under it, so one key refreshes both. */
   officials: () => [...deskKeys.all, 'officials'] as const,
   officialItems: () => [...deskKeys.officials(), 'items'] as const,
+  /** The list; one run sits under it, so one key refreshes both. */
+  backtests: () => [...deskKeys.all, 'backtests'] as const,
+  backtest: (id: string) => [...deskKeys.backtests(), id] as const,
   prices: (symbols: readonly string[]) => [...deskKeys.all, 'prices', ...symbols] as const,
 };

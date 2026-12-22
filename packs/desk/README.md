@@ -6,7 +6,7 @@ here in structure through the `TrackPlan` tool, and shown on the Desk page
 same market replaces the open one.
 
 - **Server** (`packs/desk/`): the `desk_plans` table (migrations `0001`,
-  `0002`; `0003` adds forecast memory and `0004` the central bank watch, below), routes under `/api/v1/desk/*`, the `TrackPlan` tool and its routing
+  `0002`; `0003` adds forecast memory and `0004` the central bank watch and `0005` backtests, below), routes under `/api/v1/desk/*`, the `TrackPlan` tool and its routing
   line. `plans.py` refuses levels that contradict their own side and computes
   every R from the middle of the entry zone.
 - **Web** (`web/packs/desk/`): the Desk page, a card under each `TrackPlan`
@@ -75,6 +75,35 @@ records what they said there.
 - **Web**: the Central banks tab lists the roster by bank with this year's
   voters marked, a follow toggle per official and per bank, and the recorded
   items newest first, narrowed by bank. `desk.officials_changed` refreshes it.
+
+## Backtests
+
+The agent tests a trading rule on past prices, built on technical indicators,
+macro series or both, and keeps the run on the Desk's Backtests tab.
+
+- **Engine** (`plugins/backtesting/skills/backtest/scripts/backtest.py`,
+  carried by the `backtest` skill): runs on the agent's computer beside the
+  data, on pandas alone. A signal is read at a bar's close and filled at the
+  next open, with fees, slippage, financing, stops and targets; a bar that
+  touches both counts as stopped. It re-runs the strategy on shortened
+  histories and refuses one whose past signals move. `as_of` places a macro
+  value on the first bar that closes after its release. Given several
+  instruments it runs them as one account: the strategy returns target weights,
+  traded back to on a schedule, and the run records what each holding added and
+  how they moved together.
+- **Prices** come from whatever the agent can read (Yahoo needs no key).
+  TradingView has no data API and its terms bar automated collection, so its
+  data enters as the CSV a user exports from their own chart.
+- **Saving**: the engine publishes a `desk_backtest` record to the job's
+  outbox. `backtests.py` checks it (its profit must match its own trades and
+  equity) and stores it in `desk_backtests` (migration `0005`) for the
+  workspace's owner: `save_from_call` for a call that saw its job end,
+  `BacktestOutbox` for a command that ran past its call. A shared workspace's
+  runs are saved for no one, and the agent is told.
+- **Web**: `BacktestsTab.tsx` lists the runs side by side and draws the picked
+  one: key figures, equity against buy and hold, drawdown, price with trades,
+  monthly returns, results by regime and out of sample, the parameter sets
+  tried, and every trade. `desk.backtests_changed` refreshes the list.
 
 ## Monitors
 

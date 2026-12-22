@@ -1,6 +1,6 @@
 """The Desk page's routes: the user's tracked plans, their forecasts of
-recurring events and the reasoning maps kept from them, and the central bank
-officials they follow with what those officials said."""
+recurring events and the reasoning maps kept from them, the central bank
+officials they follow with what those officials said, and their backtests."""
 
 from __future__ import annotations
 
@@ -11,7 +11,8 @@ from typing import Any, Literal
 from fastapi import APIRouter, Query, Response
 from pydantic import BaseModel
 
-from src.packs.desk import forecast_store, official_store, store
+from src.packs.desk import backtest_store, forecast_store, official_store, store
+from src.packs.desk.backtests import BACKTESTS_CHANGED
 from src.packs.desk.forecast_tools import FORECASTS_CHANGED
 from src.packs.desk.forecasts import uniform_brier
 from src.packs.desk.official_tools import OFFICIALS_CHANGED
@@ -324,3 +325,53 @@ async def list_official_items(
             for r in rows
         ]
     )
+
+
+class BacktestSummary(BaseModel):
+    backtest_id: str
+    workspace_id: str | None
+    name: str
+    symbol: str
+    timeframe: str
+    start_date: date
+    end_date: date
+    inputs: list[dict[str, Any]]
+    metrics: dict[str, Any]
+    created_at: datetime
+
+
+class BacktestsResponse(BaseModel):
+    backtests: list[BacktestSummary]
+
+
+class BacktestResponse(BacktestSummary):
+    #: The run as its engine recorded it (``backtests.BacktestIn``).
+    report: dict[str, Any]
+
+
+@router.get("/backtests", response_model=BacktestsResponse)
+async def list_backtests(
+    user_id: CurrentUserId, limit: int = Query(100, ge=1, le=300)
+) -> BacktestsResponse:
+    return BacktestsResponse(
+        backtests=[
+            BacktestSummary(**{**r, "backtest_id": str(r["backtest_id"])})
+            for r in await backtest_store.list_runs(user_id, limit=limit)
+        ]
+    )
+
+
+@router.get("/backtests/{backtest_id}", response_model=BacktestResponse)
+async def get_backtest(backtest_id: str, user_id: CurrentUserId) -> BacktestResponse:
+    row = await backtest_store.get_run(user_id, _row_id(backtest_id, "backtest"))
+    if row is None:
+        raise pack_refusal(PACK, "not_found", "No such backtest.", status_code=404)
+    return BacktestResponse(**{**row, "backtest_id": str(row["backtest_id"])})
+
+
+@router.delete("/backtests/{backtest_id}", status_code=204)
+async def delete_backtest(backtest_id: str, user_id: CurrentUserId) -> Response:
+    if not await backtest_store.delete_run(user_id, _row_id(backtest_id, "backtest")):
+        raise pack_refusal(PACK, "not_found", "No such backtest.", status_code=404)
+    await publish_pack_event(user_id, PACK, BACKTESTS_CHANGED, change="deleted")
+    return Response(status_code=204)
