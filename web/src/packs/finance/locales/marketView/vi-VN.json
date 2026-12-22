@@ -92,6 +92,8 @@
     "modeLabel": "Chế độ",
     "light": "Nhẹ",
     "advanced": "Nâng cao",
+    "advancedUnavailable": "TradingView không có biểu đồ nhúng cho mã này",
+    "advancedSpot": "TradingView hiển thị thị trường giao ngay ở đây, nên giá khác với hợp đồng tương lai",
     "log": "Nhật ký",
     "more": "Thêm",
     "fourHourNeedsProvider": "Dữ liệu 4H cần nhà cung cấp FMP hoặc LangAlpha Data",

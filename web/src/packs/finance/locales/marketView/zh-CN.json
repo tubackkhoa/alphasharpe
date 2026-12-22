@@ -92,6 +92,8 @@
     "modeLabel": "模式",
     "light": "简版",
     "advanced": "高级",
+    "advancedUnavailable": "TradingView 没有可嵌入的该代码图表",
+    "advancedSpot": "TradingView 在此显示现货市场，价格与期货不同",
     "log": "对数",
     "more": "更多",
     "fourHourNeedsProvider": "4 小时数据需要 FMP 或 LangAlpha Data 数据源",
