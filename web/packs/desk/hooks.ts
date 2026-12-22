@@ -11,10 +11,13 @@ import {
 } from '@/pages/Automations/utils/api';
 import type { Automation, AutomationUpdatePayload } from '@/types/automation';
 import {
+  deleteBacktest,
   deleteForecast,
   deleteMap,
   deletePlan,
   fetchPrices,
+  getBacktest,
+  listBacktests,
   listEconomicEvents,
   listForecasts,
   listOfficialItems,
@@ -114,6 +117,29 @@ export function useSetFollow() {
   return useMutation({
     mutationFn: ({ key, follow }: { key: string; follow: boolean }) => setFollow(key, follow),
     onSettled: () => queryClient.invalidateQueries({ queryKey: deskKeys.officials() }),
+  });
+}
+
+/** The user's saved backtests, newest first, without their reports. */
+export function useBacktests() {
+  return useQuery({ queryKey: deskKeys.backtests(), queryFn: listBacktests, staleTime: 30_000 });
+}
+
+/** One backtest with its report. A saved run never changes, so it is read once. */
+export function useBacktest(id: string | null) {
+  return useQuery({
+    queryKey: deskKeys.backtest(id ?? ''),
+    queryFn: () => getBacktest(id ?? ''),
+    enabled: !!id,
+    staleTime: Infinity,
+  });
+}
+
+export function useDeleteBacktest() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deleteBacktest(id),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: deskKeys.backtests(), exact: true }),
   });
 }
 

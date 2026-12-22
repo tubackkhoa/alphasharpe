@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "backtesting",
+  "version": "1.0.0",
+  "description": "Backtests of trading rules on technical indicators and macro data, with costs, a look-ahead check and out-of-sample results, reported on the user's Desk.",
+  "license": "Apache-2.0",
+  "keywords": [
+    "backtest",
+    "trading",
+    "strategy",
+    "macro",
+    "technical-analysis"
+  ],
+  "extensions": {
+    "ai.langalpha": {
+      "skills": {
+        "backtest": {
+          "needs_own_data": true
+        }
+      }
+    }
+  }
+}

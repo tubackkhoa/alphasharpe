@@ -8,7 +8,8 @@
     "closed": "已结束",
     "forecasts": "预测",
     "calendar": "日历",
-    "banks": "央行"
+    "banks": "央行",
+    "backtests": "回测"
   },
   "empty": {
     "title": "交易台上还没有计划",
@@ -306,6 +307,175 @@
       "failed": "上次运行失败，{{when}}。",
       "skipped": "上次运行已跳过，{{when}}。",
       "running": "正在运行。"
+    }
+  },
+  "backtests": {
+    "lead": "在聊天中让助手用历史价格检验交易规则，可基于技术指标、宏观数据或两者结合。每次回测的净值、回撤和交易都保存在这里。过往结果不代表未来表现。",
+    "loading": "正在加载回测",
+    "loadingRun": "正在加载报告",
+    "errors": {
+      "load": "无法加载回测，请稍后再试。",
+      "run": "无法加载这份报告，请稍后再试。"
+    },
+    "empty": {
+      "title": "还没有回测",
+      "body": "用日常语言描述规则。{{homeAgent}} 会写出策略，计入成本并避免使用未来数据进行检验，然后把报告保存在这里。"
+    },
+    "starters": {
+      "technical": "回测黄金 50/200 日均线交叉策略，止损 3 倍 ATR，时间跨度 15 年",
+      "macro": "回测仅在美国失业率低于其 12 个月均值时持有标普 500",
+      "both": "回测仅在 VIX 低于 25 时买入纳斯达克回调（RSI 低于 35 且高于 200 日均线）"
+    },
+    "kind": {
+      "technical": "技术",
+      "macro": "宏观"
+    },
+    "table": {
+      "label": "已保存的回测",
+      "name": "策略",
+      "market": "市场",
+      "period": "区间",
+      "return": "收益率",
+      "sharpe": "夏普",
+      "drawdown": "最大回撤",
+      "trades": "交易数",
+      "profitFactor": "盈利因子"
+    },
+    "views": {
+      "label": "报告栏目",
+      "overview": "概览",
+      "trades": "交易",
+      "tried": "参数优化",
+      "settings": "设置"
+    },
+    "meta": "{{symbol}} · {{timeframe}} · {{start}} 至 {{end}} · {{source}}",
+    "warnings": "注意事项",
+    "kpi": {
+      "label": "关键结果",
+      "net": "净利润",
+      "netSub": "本金 {{capital}}，收益 {{ret}}",
+      "sharpe": "夏普比率",
+      "sharpeSub": "可能区间 {{low}} 至 {{high}}",
+      "sharpeHelp": "每单位风险的年化收益。该区间是在现有历史长度下，真实值有 95% 概率所在的范围。",
+      "drawdown": "最大回撤",
+      "drawdownSub": "买入持有 {{value}}",
+      "win": "胜率",
+      "winSub_one": "{{count}} 笔交易",
+      "winSub_other": "{{count}} 笔交易",
+      "profitFactor": "盈利因子",
+      "profitFactorSub": "总盈利除以总亏损",
+      "cagr": "年化增长",
+      "cagrSub": "买入持有 {{value}}"
+    },
+    "chart": {
+      "label": "测试期间的净值、回撤和价格",
+      "strategy": "策略",
+      "benchmark": "买入持有",
+      "drawdown": "回撤",
+      "price": "价格",
+      "long": "买入",
+      "short": "做空",
+      "exit": "平仓"
+    },
+    "results": {
+      "title": "结果",
+      "net_profit": "净利润",
+      "gross_profit": "总盈利",
+      "gross_loss": "总亏损",
+      "costs": "交易成本",
+      "expectancy": "预期收益",
+      "recovery_factor": "恢复因子",
+      "sharpe": "夏普比率",
+      "sortino": "索提诺比率",
+      "volatility_pct": "年化波动率",
+      "max_drawdown": "最大回撤",
+      "longest_drawdown_days": "最长回撤（天）",
+      "time_in_market_pct": "持仓时间占比",
+      "average_win": "平均盈利",
+      "average_loss": "平均亏损",
+      "largest_win": "最大盈利",
+      "largest_loss": "最大亏损",
+      "max_wins_in_a_row": "最多连胜",
+      "max_losses_in_a_row": "最多连败",
+      "average_bars_held": "平均持仓K线数",
+      "long": "做多交易（胜率）",
+      "short": "做空交易（胜率）"
+    },
+    "periods": {
+      "title": "在未用于调参的数据上是否依然有效？",
+      "in_sample": "样本内",
+      "out_of_sample": "样本外",
+      "part": "部分"
+    },
+    "regimes": {
+      "title": "按市场状态",
+      "regime": "状态",
+      "time": "时间占比"
+    },
+    "monthly": {
+      "title": "月度收益",
+      "year": "年份",
+      "total": "合计"
+    },
+    "trades": {
+      "label": "交易",
+      "side": "方向",
+      "entry": "开仓",
+      "exit": "平仓",
+      "entryPrice": "开仓价",
+      "exitPrice": "平仓价",
+      "pnl": "盈亏",
+      "return": "收益率",
+      "reason": "平仓原因",
+      "long": "做多",
+      "short": "做空",
+      "none": "该规则没有产生交易。",
+      "more": "显示更多",
+      "newest": "最新的在前。",
+      "cut": "仅保留 {{total}} 笔交易中的最后 {{shown}} 笔。",
+      "reasons": {
+        "signal": "信号",
+        "stop": "止损",
+        "target": "止盈",
+        "end": "测试结束",
+        "ruin": "账户亏光"
+      }
+    },
+    "tried": {
+      "note_one": "共尝试 {{count}} 组参数，按样本内夏普比率排序。样本外数据用来检验选择，不应用来做选择。",
+      "note_other": "共尝试 {{count}} 组参数，按样本内夏普比率排序。样本外数据用来检验选择，不应用来做选择。",
+      "inSharpe": "夏普（样本内）",
+      "inReturn": "收益率（样本内）",
+      "inDrawdown": "最大回撤（样本内）",
+      "outSharpe": "夏普（样本外）",
+      "outReturn": "收益率（样本外）",
+      "chosen": "采用"
+    },
+    "settings": {
+      "rules": "规则",
+      "notes": "备注",
+      "inputs": "依据",
+      "params": "参数",
+      "none": "无",
+      "capital": "初始资金",
+      "exposure": "每笔仓位",
+      "exposureValue": "净值的 {{value}}",
+      "risk": "每笔风险",
+      "riskValue": "止损时亏损净值的 {{value}}",
+      "fee": "单边手续费",
+      "slippage": "单边滑点",
+      "bps": "{{value}} 基点",
+      "financing": "年化融资成本",
+      "riskFree": "无风险利率",
+      "data": "价格数据",
+      "bars": "测试K线数",
+      "file": "代码",
+      "fills": "信号在K线收盘时读取，在下一根K线开盘时成交。"
+    },
+    "actions": {
+      "improve": "在聊天中继续改进",
+      "improvePrompt": "看看我在 {{symbol}} 上的回测“{{name}}”。它在哪里赚钱、在哪里亏钱？接下来最值得测试的一项改动是什么？",
+      "delete": "删除"
     }
   }
 }

@@ -8,7 +8,8 @@
     "closed": "Past",
     "forecasts": "Forecasts",
     "calendar": "Calendar",
-    "banks": "Central banks"
+    "banks": "Central banks",
+    "backtests": "Backtests"
   },
   "empty": {
     "title": "No plans on the Desk yet",
@@ -306,6 +307,175 @@
       "failed": "Last run failed {{when}}. ",
       "skipped": "Last run skipped {{when}}. ",
       "running": "Running now. "
+    }
+  },
+  "backtests": {
+    "lead": "Ask in chat to test a trading rule on past prices, built on technical indicators, on macro data or on both. Each run is kept here with its equity, drawdown and trades. Past results do not promise future ones.",
+    "loading": "Loading your backtests",
+    "loadingRun": "Loading the report",
+    "errors": {
+      "load": "Your backtests couldn't be loaded. Try again in a moment.",
+      "run": "This report couldn't be loaded. Try again in a moment."
+    },
+    "empty": {
+      "title": "No backtests yet",
+      "body": "Describe a rule in plain words. {{homeAgent}} writes it, tests it with costs and without looking ahead, and saves the report here."
+    },
+    "starters": {
+      "technical": "Backtest gold with a 50/200-day moving average crossover and a 3 ATR stop, over 15 years",
+      "macro": "Backtest holding the S&P 500 only while US unemployment is below its 12-month average",
+      "both": "Backtest buying Nasdaq dips (RSI under 35, above the 200-day average) only while the VIX is under 25"
+    },
+    "kind": {
+      "technical": "Technical",
+      "macro": "Macro"
+    },
+    "table": {
+      "label": "Saved backtests",
+      "name": "Strategy",
+      "market": "Market",
+      "period": "Period",
+      "return": "Return",
+      "sharpe": "Sharpe",
+      "drawdown": "Max drawdown",
+      "trades": "Trades",
+      "profitFactor": "Profit factor"
+    },
+    "views": {
+      "label": "Report sections",
+      "overview": "Overview",
+      "trades": "Trades",
+      "tried": "Optimisation",
+      "settings": "Settings"
+    },
+    "meta": "{{symbol}} · {{timeframe}} · {{start}} to {{end}} · {{source}}",
+    "warnings": "Read with care",
+    "kpi": {
+      "label": "Key results",
+      "net": "Net profit",
+      "netSub": "{{ret}} on {{capital}}",
+      "sharpe": "Sharpe ratio",
+      "sharpeSub": "likely {{low}} to {{high}}",
+      "sharpeHelp": "Yearly return per unit of risk. The range is where the true value sits 95% of the time, given this much history.",
+      "drawdown": "Max drawdown",
+      "drawdownSub": "buy and hold {{value}}",
+      "win": "Win rate",
+      "winSub_one": "{{count}} trade",
+      "winSub_other": "{{count}} trades",
+      "profitFactor": "Profit factor",
+      "profitFactorSub": "gross profit over gross loss",
+      "cagr": "Yearly growth",
+      "cagrSub": "buy and hold {{value}}"
+    },
+    "chart": {
+      "label": "Equity, drawdown and price over the test",
+      "strategy": "Strategy",
+      "benchmark": "Buy and hold",
+      "drawdown": "Drawdown",
+      "price": "Price",
+      "long": "Buy",
+      "short": "Sell short",
+      "exit": "Exit"
+    },
+    "results": {
+      "title": "Results",
+      "net_profit": "Net profit",
+      "gross_profit": "Gross profit",
+      "gross_loss": "Gross loss",
+      "costs": "Costs paid",
+      "expectancy": "Expected payoff",
+      "recovery_factor": "Recovery factor",
+      "sharpe": "Sharpe ratio",
+      "sortino": "Sortino ratio",
+      "volatility_pct": "Yearly volatility",
+      "max_drawdown": "Max drawdown",
+      "longest_drawdown_days": "Longest drawdown (days)",
+      "time_in_market_pct": "Time in the market",
+      "average_win": "Average win",
+      "average_loss": "Average loss",
+      "largest_win": "Largest win",
+      "largest_loss": "Largest loss",
+      "max_wins_in_a_row": "Most wins in a row",
+      "max_losses_in_a_row": "Most losses in a row",
+      "average_bars_held": "Average bars held",
+      "long": "Long trades (won)",
+      "short": "Short trades (won)"
+    },
+    "periods": {
+      "title": "Did it hold up on data it was not tuned on?",
+      "in_sample": "In sample",
+      "out_of_sample": "Out of sample",
+      "part": "Part"
+    },
+    "regimes": {
+      "title": "By regime",
+      "regime": "Regime",
+      "time": "Share of time"
+    },
+    "monthly": {
+      "title": "Monthly returns",
+      "year": "Year",
+      "total": "Total"
+    },
+    "trades": {
+      "label": "Trades",
+      "side": "Side",
+      "entry": "Entry",
+      "exit": "Exit",
+      "entryPrice": "Entry price",
+      "exitPrice": "Exit price",
+      "pnl": "Profit",
+      "return": "Return",
+      "reason": "Closed by",
+      "long": "Long",
+      "short": "Short",
+      "none": "The rule never traded.",
+      "more": "Show more",
+      "newest": "Newest first.",
+      "cut": "The last {{shown}} of {{total}} trades are kept.",
+      "reasons": {
+        "signal": "Signal",
+        "stop": "Stop",
+        "target": "Target",
+        "end": "End of test",
+        "ruin": "Account wiped out"
+      }
+    },
+    "tried": {
+      "note_one": "{{count}} parameter set tried, ranked by its in-sample Sharpe ratio. Out-of-sample figures judge the choice; they should not make it.",
+      "note_other": "{{count}} parameter sets tried, ranked by in-sample Sharpe ratio. Out-of-sample figures judge the choice; they should not make it.",
+      "inSharpe": "Sharpe, in sample",
+      "inReturn": "Return, in sample",
+      "inDrawdown": "Max drawdown, in sample",
+      "outSharpe": "Sharpe, out of sample",
+      "outReturn": "Return, out of sample",
+      "chosen": "Used"
+    },
+    "settings": {
+      "rules": "Rules",
+      "notes": "Notes",
+      "inputs": "Built on",
+      "params": "Parameters",
+      "none": "None",
+      "capital": "Starting capital",
+      "exposure": "Size per trade",
+      "exposureValue": "{{value}} of equity",
+      "risk": "Risk per trade",
+      "riskValue": "{{value}} of equity to the stop",
+      "fee": "Fee per side",
+      "slippage": "Slippage per side",
+      "bps": "{{value}} bps",
+      "financing": "Yearly financing",
+      "riskFree": "Risk-free rate",
+      "data": "Price data",
+      "bars": "Bars tested",
+      "file": "Code",
+      "fills": "Signals are read at a bar's close and filled at the next bar's open."
+    },
+    "actions": {
+      "improve": "Work on it in chat",
+      "improvePrompt": "Look at my backtest \"{{name}}\" on {{symbol}}. Where does it make and lose its money, and what one change is worth testing next?",
+      "delete": "Delete"
     }
   }
 }

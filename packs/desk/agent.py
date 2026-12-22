@@ -1,6 +1,6 @@
 """What the desk pack adds to an agent: TrackPlan and its routing line,
-forecast memory behind the ``event-forecast`` skill, and the central bank
-watch behind ``central-bank-watch``."""
+forecast memory behind the ``event-forecast`` skill, the central bank watch
+behind ``central-bank-watch``, and backtests behind ``backtest``."""
 
 from __future__ import annotations
 
@@ -8,9 +8,27 @@ from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
-from harness.agent.parts import AgentPart, PlacedSkill, PromptBuild, ToolBuild, ToolSet
+from harness.agent.parts import (
+    AgentPart,
+    JobOutbox,
+    PlacedSkill,
+    PromptBuild,
+    ToolBuild,
+    ToolSet,
+)
 
 _PROMPTS = Path(__file__).parent / "prompts"
+
+
+BACKTEST_DESCRIPTION = (
+    "Testing a trading rule on past prices: technical indicators, macro data (FRED, "
+    "Goldman Marquee, rates, VIX) or both together, on stocks, ETFs, indices, FX, metals, "
+    "futures or crypto. Fees, stops, no look-ahead, out-of-sample split, parameter "
+    "sweeps, and a report on the user's Desk with equity, drawdown, Sharpe and trades. "
+    "Triggers on backtest, would this strategy have worked, test this signal or rule, "
+    "Sharpe or drawdown of a strategy, optimise parameters, a TradingView chart export "
+    "or Pine strategy to test."
+)
 
 
 def _tool_sets(build: ToolBuild) -> tuple[ToolSet, ...]:
@@ -91,12 +109,33 @@ def _skills() -> tuple[PlacedSkill, ...]:
             after=None,
             subagents=False,
         ),
+        PlacedSkill(
+            SkillDefinition(
+                name="backtest",
+                # Keep in sync with the `description:` in
+                # plugins/backtesting/skills/backtest/SKILL.md.
+                description=BACKTEST_DESCRIPTION,
+                tool_names=(),
+                skill_md_path="skills/backtest/SKILL.md",
+                command="backtest",
+            ),
+            after=None,
+            # The run is saved to the user's own Desk by the main agent's call.
+            subagents=False,
+        ),
     )
 
 
 def _bundles() -> tuple[str, ...]:
-    """The event-forecast and central-bank-watch skills."""
-    return ("desk-forecasting", "central-bank-watch")
+    """The event-forecast, central-bank-watch and backtest skills."""
+    return ("desk-forecasting", "central-bank-watch", "backtesting")
+
+
+def _job_outbox() -> Mapping[str, JobOutbox]:
+    """The backtests a call's code published, saved to the user's Desk."""
+    from src.packs.desk.backtests import KIND, save_from_call
+
+    return {KIND: save_from_call}
 
 
 def _prompt_defaults() -> Mapping[str, Any]:
@@ -124,4 +163,5 @@ AGENT = AgentPart(
     prompt_sources=_prompt_sources,
     skills=_skills,
     bundles=_bundles,
+    job_outbox=_job_outbox,
 )

@@ -7,6 +7,7 @@ import { TextShimmer } from '@/components/ui/text-shimmer';
 import { useNow } from '@/hooks/useNow';
 import type { PlanStatus } from './api';
 import { useAskInChat } from './components/askInChat';
+import { BacktestsTab } from './components/BacktestsTab';
 import { CalendarTab } from './components/CalendarTab';
 import { CentralBanksTab } from './components/CentralBanksTab';
 import { ForecastsTab } from './components/ForecastsTab';
@@ -14,10 +15,11 @@ import { PlanCard } from './components/PlanCard';
 import { useDeskPlans } from './hooks';
 
 const STARTERS = ['gold', 'stock', 'fx'] as const;
-const TABS = ['open', 'closed', 'forecasts', 'calendar', 'banks'] as const;
-type Tab = Extract<PlanStatus, 'open' | 'closed'> | 'forecasts' | 'calendar' | 'banks';
+const TABS = ['open', 'closed', 'forecasts', 'backtests', 'calendar', 'banks'] as const;
+type Tab = Extract<PlanStatus, 'open' | 'closed'> | 'forecasts' | 'backtests' | 'calendar' | 'banks';
 const LEAD: Partial<Record<Tab, string>> = {
   forecasts: 'desk:forecasts.lead',
+  backtests: 'desk:backtests.lead',
   calendar: 'desk:calendar.lead',
   banks: 'desk:banks.lead',
 };
@@ -37,7 +39,7 @@ function localDay(now: number): string {
 export default function DeskPage() {
   const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>('open');
-  // The forecasts, calendar and banks tabs read their own rows; the plans stay on the open list.
+  // The forecasts, backtests, calendar and banks tabs read their own rows; the plans stay on the open list.
   const plans = useDeskPlans(tab === 'closed' ? 'closed' : 'open');
   const today = localDay(useNow(60_000));
   const ask = useAskInChat();
@@ -45,7 +47,7 @@ export default function DeskPage() {
   return (
     <div className="flex h-full flex-col overflow-y-auto">
       <div
-        className="flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2 border-b px-4 py-2 sm:px-6"
+        className="flex min-h-14 shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b px-4 py-2 sm:px-6"
         style={{ borderColor: 'var(--color-border-muted)' }}
       >
         <div className="flex items-center gap-3">
@@ -55,7 +57,7 @@ export default function DeskPage() {
           </h1>
         </div>
         <span aria-hidden="true" className="hidden h-5 w-px sm:block" style={{ background: 'var(--color-border-muted)' }} />
-        <div role="tablist" aria-label={t('desk:tabs.label')} className="flex items-stretch gap-4 self-stretch">
+        <div role="tablist" aria-label={t('desk:tabs.label')} className="scrollbar-none -mb-2 flex max-w-full items-stretch gap-4 self-stretch overflow-x-auto pb-2">
           {TABS.map((value) => {
             const selected = tab === value;
             return (
@@ -65,7 +67,7 @@ export default function DeskPage() {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => setTab(value)}
-                className="tap-target relative text-sm transition-colors"
+                className="tap-target relative whitespace-nowrap text-sm transition-colors"
                 style={{ color: selected ? 'var(--color-text-primary)' : 'var(--color-text-tertiary)' }}
               >
                 {t(`desk:tabs.${value}`)}
@@ -90,6 +92,8 @@ export default function DeskPage() {
 
         {tab === 'forecasts' ? (
           <ForecastsTab today={today} />
+        ) : tab === 'backtests' ? (
+          <BacktestsTab />
         ) : tab === 'calendar' ? (
           <CalendarTab today={today} />
         ) : tab === 'banks' ? (

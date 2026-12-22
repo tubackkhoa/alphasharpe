@@ -8,7 +8,8 @@
     "closed": "Đã qua",
     "forecasts": "Dự báo",
     "calendar": "Lịch",
-    "banks": "Ngân hàng trung ương"
+    "banks": "Ngân hàng trung ương",
+    "backtests": "Backtest"
   },
   "empty": {
     "title": "Chưa có kế hoạch nào trên Desk",
@@ -306,6 +307,175 @@
       "failed": "Lần chạy cuối thất bại {{when}}. ",
       "skipped": "Lần chạy cuối bị bỏ qua {{when}}. ",
       "running": "Đang chạy. "
+    }
+  },
+  "backtests": {
+    "lead": "Hãy yêu cầu trong trò chuyện để kiểm thử một quy tắc giao dịch trên giá quá khứ, dựa trên chỉ báo kỹ thuật, dữ liệu vĩ mô hoặc cả hai. Mỗi lần chạy được lưu tại đây cùng đường vốn, mức sụt giảm và các giao dịch. Kết quả quá khứ không bảo đảm kết quả tương lai.",
+    "loading": "Đang tải các bài kiểm thử lại của bạn",
+    "loadingRun": "Đang tải báo cáo",
+    "errors": {
+      "load": "Không thể tải các bài kiểm thử lại của bạn. Hãy thử lại sau giây lát.",
+      "run": "Không thể tải báo cáo này. Hãy thử lại sau giây lát."
+    },
+    "empty": {
+      "title": "Chưa có backtest nào",
+      "body": "Mô tả quy tắc bằng ngôn ngữ thường. {{homeAgent}} sẽ viết quy tắc, kiểm thử có tính chi phí và không nhìn trước, rồi lưu báo cáo tại đây."
+    },
+    "starters": {
+      "technical": "Kiểm thử lại vàng với giao cắt đường trung bình động 50/200 ngày và dừng lỗ 3 ATR, trong 15 năm",
+      "macro": "Kiểm thử lại việc nắm giữ S&P 500 chỉ khi tỷ lệ thất nghiệp Mỹ thấp hơn mức trung bình 12 tháng",
+      "both": "Kiểm thử lại việc mua khi Nasdaq giảm (RSI dưới 35, trên đường trung bình 200 ngày) chỉ khi VIX dưới 25"
+    },
+    "kind": {
+      "technical": "Kỹ thuật",
+      "macro": "Vĩ mô"
+    },
+    "table": {
+      "label": "Bài kiểm thử lại đã lưu",
+      "name": "Chiến lược",
+      "market": "Thị trường",
+      "period": "Giai đoạn",
+      "return": "Tỷ suất",
+      "sharpe": "Sharpe",
+      "drawdown": "Sụt giảm tối đa",
+      "trades": "Giao dịch",
+      "profitFactor": "Hệ số lợi nhuận"
+    },
+    "views": {
+      "label": "Các phần báo cáo",
+      "overview": "Tổng quan",
+      "trades": "Giao dịch",
+      "tried": "Tối ưu hóa",
+      "settings": "Cài đặt"
+    },
+    "meta": "{{symbol}} · {{timeframe}} · {{start}} đến {{end}} · {{source}}",
+    "warnings": "Đọc một cách thận trọng",
+    "kpi": {
+      "label": "Kết quả chính",
+      "net": "Lợi nhuận ròng",
+      "netSub": "{{ret}} trên {{capital}}",
+      "sharpe": "Tỷ lệ Sharpe",
+      "sharpeSub": "có thể từ {{low}} đến {{high}}",
+      "sharpeHelp": "Lợi nhuận hằng năm trên mỗi đơn vị rủi ro. Khoảng này là nơi giá trị thật nằm 95% thời gian, với lượng lịch sử này.",
+      "drawdown": "Sụt giảm tối đa",
+      "drawdownSub": "mua và nắm giữ {{value}}",
+      "win": "Tỷ lệ thắng",
+      "winSub_one": "{{count}} giao dịch",
+      "winSub_other": "{{count}} giao dịch",
+      "profitFactor": "Hệ số lợi nhuận",
+      "profitFactorSub": "tổng lãi trên tổng lỗ",
+      "cagr": "Tăng trưởng hằng năm",
+      "cagrSub": "mua và nắm giữ {{value}}"
+    },
+    "chart": {
+      "label": "Đường vốn, mức sụt giảm và giá trong suốt bài kiểm thử",
+      "strategy": "Chiến lược",
+      "benchmark": "Mua và nắm giữ",
+      "drawdown": "Sụt giảm",
+      "price": "Giá",
+      "long": "Mua",
+      "short": "Bán khống",
+      "exit": "Thoát"
+    },
+    "results": {
+      "title": "Kết quả",
+      "net_profit": "Lợi nhuận ròng",
+      "gross_profit": "Tổng lãi",
+      "gross_loss": "Tổng lỗ",
+      "costs": "Chi phí đã trả",
+      "expectancy": "Lợi nhuận kỳ vọng",
+      "recovery_factor": "Hệ số phục hồi",
+      "sharpe": "Tỷ lệ Sharpe",
+      "sortino": "Tỷ lệ Sortino",
+      "volatility_pct": "Biến động hằng năm",
+      "max_drawdown": "Sụt giảm tối đa",
+      "longest_drawdown_days": "Đợt sụt giảm dài nhất (ngày)",
+      "time_in_market_pct": "Thời gian ở trong thị trường",
+      "average_win": "Lãi trung bình",
+      "average_loss": "Lỗ trung bình",
+      "largest_win": "Lãi lớn nhất",
+      "largest_loss": "Lỗ lớn nhất",
+      "max_wins_in_a_row": "Chuỗi thắng dài nhất",
+      "max_losses_in_a_row": "Chuỗi thua dài nhất",
+      "average_bars_held": "Số nến giữ trung bình",
+      "long": "Giao dịch mua (thắng)",
+      "short": "Giao dịch bán khống (thắng)"
+    },
+    "periods": {
+      "title": "Quy tắc có trụ vững trên dữ liệu không dùng để tinh chỉnh không?",
+      "in_sample": "Trong mẫu",
+      "out_of_sample": "Ngoài mẫu",
+      "part": "Phần"
+    },
+    "regimes": {
+      "title": "Theo chế độ",
+      "regime": "Chế độ",
+      "time": "Tỷ lệ thời gian"
+    },
+    "monthly": {
+      "title": "Lợi nhuận hằng tháng",
+      "year": "Năm",
+      "total": "Tổng"
+    },
+    "trades": {
+      "label": "Giao dịch",
+      "side": "Chiều",
+      "entry": "Vào",
+      "exit": "Thoát",
+      "entryPrice": "Giá vào",
+      "exitPrice": "Giá ra",
+      "pnl": "Lãi/lỗ",
+      "return": "Tỷ suất",
+      "reason": "Đóng bởi",
+      "long": "Mua",
+      "short": "Bán khống",
+      "none": "Quy tắc không hề giao dịch.",
+      "more": "Xem thêm",
+      "newest": "Mới nhất trước.",
+      "cut": "{{shown}} giao dịch gần nhất trong tổng số {{total}} được lưu.",
+      "reasons": {
+        "signal": "Tín hiệu",
+        "stop": "Dừng lỗ",
+        "target": "Mục tiêu",
+        "end": "Hết kỳ kiểm thử",
+        "ruin": "Cháy tài khoản"
+      }
+    },
+    "tried": {
+      "note_one": "Đã thử {{count}} bộ tham số, xếp hạng theo tỷ lệ Sharpe trong mẫu. Số liệu ngoài mẫu dùng để đánh giá lựa chọn; không nên dùng để chọn.",
+      "note_other": "Đã thử {{count}} bộ tham số, xếp hạng theo tỷ lệ Sharpe trong mẫu. Số liệu ngoài mẫu dùng để đánh giá lựa chọn; không nên dùng để chọn.",
+      "inSharpe": "Sharpe, trong mẫu",
+      "inReturn": "Lợi nhuận, trong mẫu",
+      "inDrawdown": "Mức sụt giảm tối đa, trong mẫu",
+      "outSharpe": "Sharpe, ngoài mẫu",
+      "outReturn": "Lợi nhuận, ngoài mẫu",
+      "chosen": "Đang dùng"
+    },
+    "settings": {
+      "rules": "Quy tắc",
+      "notes": "Ghi chú",
+      "inputs": "Xây dựng trên",
+      "params": "Tham số",
+      "none": "Không có",
+      "capital": "Vốn ban đầu",
+      "exposure": "Quy mô mỗi lệnh",
+      "exposureValue": "{{value}} vốn chủ sở hữu",
+      "risk": "Rủi ro mỗi lệnh",
+      "riskValue": "{{value}} vốn chủ sở hữu đến điểm dừng",
+      "fee": "Phí mỗi chiều",
+      "slippage": "Trượt giá mỗi chiều",
+      "bps": "{{value}} bps",
+      "financing": "Chi phí tài trợ hằng năm",
+      "riskFree": "Lãi suất phi rủi ro",
+      "data": "Dữ liệu giá",
+      "bars": "Số nến đã kiểm thử",
+      "file": "Mã",
+      "fills": "Tín hiệu được đọc tại giá đóng cửa của nến và khớp tại giá mở cửa của nến tiếp theo."
+    },
+    "actions": {
+      "improve": "Làm việc trong cuộc trò chuyện",
+      "improvePrompt": "Xem bài kiểm thử ngược \"{{name}}\" của tôi trên {{symbol}}. Nó kiếm và mất tiền ở đâu, và nên thử thay đổi một điều gì tiếp theo?",
+      "delete": "Xóa"
     }
   }
 }
