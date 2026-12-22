@@ -4,7 +4,7 @@ Which conversation a message the user sends on a channel (Slack, Discord, Telegr
 
 ## The rules every app shares
 
-- A conversation is one thread, and it runs in one place: All workspaces, where the Chief of Staff answers from Home, or one workspace, where its Analyst answers. It keeps that place for as long as it lasts.
+- A conversation is one thread, and it runs in one place: All workspaces, where the agent in Home answers, or one workspace, where its Analyst answers. It keeps that place for as long as it lasts.
 - A message that isn't a reply goes to the chat's current conversation, or starts a new one; each app below says which.
 - A reply goes to the conversation of the message it answers, not to the chat's current one. In Slack, Discord and Feishu a reply is a message in a thread or topic; in Telegram it is a message in a topic, or, in a chat without topics, a reply to one message; in iMessage it is an inline reply.
 - A message that starts with `/new` starts a new conversation and runs the rest of the message there, on every app, even where the app runs no `/new` command, as in a Slack thread. It never changes the place. In a Slack or Discord thread that isn't the user's it gets a lock, except that `/new <text>` typed in a thread nobody owns continues that thread's conversation.

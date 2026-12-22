@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import { render } from '@testing-library/react';
 import { Trans } from 'react-i18next';
 import i18n from '@/i18n';
-import { BRAND_NAME } from '@/config/brand';
+import { BRAND_NAME, HOME_AGENT_NAME } from '@/config/brand';
 import { kitStrings } from '@/lib/appBridge/hostContext';
 import { rewordCatalog } from '../../../scripts/vite-plugins/packLocales';
 
@@ -26,7 +26,7 @@ describe('the brand module', () => {
   });
 
   it('is what the app instance fills {{brand}} with', () => {
-    expect(filled()).toEqual({ brand: BRAND_NAME });
+    expect(filled()).toEqual({ brand: BRAND_NAME, homeAgent: HOME_AGENT_NAME });
   });
 });
 

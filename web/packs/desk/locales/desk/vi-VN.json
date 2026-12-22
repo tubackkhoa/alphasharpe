@@ -276,7 +276,7 @@
     },
     "zone": "Múi giờ",
     "workspace": "Chạy trong",
-    "home": "Home (Chief of Staff)",
+    "home": "Home ({{homeAgent}})",
     "otherWorkspace": "Không gian làm việc khác",
     "delivery": "Gửi kết quả đến",
     "deliveryNote": "Kết quả luôn được đưa vào cuộc trò chuyện của màn hình theo dõi và thành thông báo; ứng dụng trò chuyện được liên kết cũng có thể nhận được.",

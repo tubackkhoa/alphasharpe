@@ -302,7 +302,7 @@
     "noWorkspacesMatch": "没有与“{{query}}”匹配的工作区。",
     "clearSearch": "清除搜索",
     "emptyTitle": "还没有工作区",
-    "emptyDesc": "工作区把一个项目的对话、文件和计算机放在一起，并配有专属的分析师。CoS Agent 可以帮你创建，也可以在这里新建。",
+    "emptyDesc": "工作区把一个项目的对话、文件和计算机放在一起，并配有专属的分析师。{{homeAgent}} 可以帮你创建，也可以在这里新建。",
     "cosRecent": "最近",
     "cosTryAsking": "试着问问",
     "cosAllThreads": "全部对话",
@@ -392,7 +392,7 @@
     "primaryBadge": "默认",
     "primaryBadgeTitle": "新工作区会创建在这台计算机上",
     "standInBadge": "Home 备用",
-    "standInBadgeTitle": "默认计算机无法连接时，Chief of Staff Agent 会在这里工作，所以即使没有工作区，这台计算机也会保留。你仍然可以移除它。",
+    "standInBadgeTitle": "默认计算机无法连接时，{{homeAgent}} Agent 会在这里工作，所以即使没有工作区，这台计算机也会保留。你仍然可以移除它。",
     "badge": {
       "mac": "Mac",
       "ssh": "SSH"
@@ -401,9 +401,9 @@
       "button": "设为默认",
       "title": "将 {{name}} 设为默认？",
       "body": "新工作区将创建在 {{name}} 上。",
-      "bodyHomeMoves": "新工作区将创建在 {{name}} 上，Chief of Staff Agent 存放文件的 Home 也会一并迁移过去。",
-      "ownMachineStandIn": "新工作区将创建在 {{name}} 上，Home 也会迁移过去。{{name}} 无法连接时，Chief of Staff Agent 会在 {{cloud}} 上工作（必要时启动它），并在 {{name}} 恢复连接后把新写的文件复制回 Home。",
-      "ownMachineWaits": "新工作区将创建在 {{name}} 上，Home 也会迁移过去。{{name}} 无法连接时，Chief of Staff Agent 会等它恢复。",
+      "bodyHomeMoves": "新工作区将创建在 {{name}} 上，{{homeAgent}} Agent 存放文件的 Home 也会一并迁移过去。",
+      "ownMachineStandIn": "新工作区将创建在 {{name}} 上，Home 也会迁移过去。{{name}} 无法连接时，{{homeAgent}} Agent 会在 {{cloud}} 上工作（必要时启动它），并在 {{name}} 恢复连接后把新写的文件复制回 Home。",
+      "ownMachineWaits": "新工作区将创建在 {{name}} 上，Home 也会迁移过去。{{name}} 无法连接时，{{homeAgent}} Agent 会等它恢复。",
       "fromBackup": "{{from}} 无法连接，Home 将从最近一次备份恢复到 {{name}} 上。",
       "backupTitle": "为 {{name}} 开启备份？",
       "backupBody": "Home 将存放在这台计算机上。开启备份后，Home 丢失时也能恢复。",
@@ -1355,7 +1355,7 @@
       "stopFailed": "未能停止，请重试。"
     },
     "provenance": {
-      "fromChiefOfStaff": "来自 CoS Agent",
+      "fromChiefOfStaff": "来自 {{homeAgent}}",
       "fromAnotherThread": "来自另一个对话",
       "automation": "自动化",
       "automationNamed": "自动化 · {{name}}",
@@ -2092,7 +2092,7 @@
     },
     "chatApps": {
       "title": "也可以在聊天应用里提问",
-      "body": "Slack、Telegram、Discord、iMessage、飞书或电子邮件。同一个 Chief of Staff Agent，同样的对话。",
+      "body": "Slack、Telegram、Discord、iMessage、飞书或电子邮件。同一个 {{homeAgent}} Agent，同样的对话。",
       "notNow": "以后再说",
       "connect": "连接聊天应用"
     }
@@ -2107,10 +2107,10 @@
   "agents": {
     "chiefOfStaffHint": "统筹所有工作区的分析师，把每项任务交给合适的那一位。",
     "home": "Home",
-    "chiefOfStaff": "CoS Agent",
+    "chiefOfStaff": "{{homeAgent}}",
     "analyst": "分析师",
     "pickWhere": "选择 Agent 的工作范围",
-    "backToChiefOfStaff": "返回 CoS Agent",
+    "backToChiefOfStaff": "返回 {{homeAgent}}",
     "reportBackPending": "等待分析师汇报结果",
     "tray": {
       "waitingOn": "等待 {{name}}",
@@ -2121,7 +2121,7 @@
       "analystsHeading": "由此对话交办"
     },
     "inWorkspace": "在 {{workspace}} 中",
-    "workspaceRequired": "请选择 CoS Agent 或一个工作区。",
+    "workspaceRequired": "请选择 {{homeAgent}} 或一个工作区。",
     "widgets": {
       "chiefOfStaffDesc": "统筹所有工作区的分析师。在这里提问，它会把每项任务交给合适的分析师，并向你汇报。",
       "tagChiefOfStaff": "Home",
@@ -2138,14 +2138,14 @@
       "fallbackModelsDesc": "当默认模型或后台模型不可用时，按顺序依次尝试。请只添加你有权访问的模型。未选择时不使用备用模型。",
       "chooseYourModelsDesc": "为对话选择一个模型，并为后台任务选择一个更经济的模型。之后可随时更改。",
       "explainerTitle": "两个模型",
-      "explainerDefaultBody": "运行所有对话：跨所有工作区的 Chief of Staff Agent，以及各工作区的分析师。",
+      "explainerDefaultBody": "运行所有对话：跨所有工作区的 {{homeAgent}} Agent，以及各工作区的分析师。",
       "explainerBackgroundBody": "不运行任何对话，只处理对话周边的工作，因此更快、更便宜的模型通常就够用。",
       "defaultPlaceholder": "选择默认模型..."
     },
     "market": {
-      "missingThreadHint": "找不到对话？对话归属于 CoS Agent 或某个工作区。请试试 CoS Agent，或选择其他工作区。",
+      "missingThreadHint": "找不到对话？对话归属于 {{homeAgent}} 或某个工作区。请试试 {{homeAgent}}，或选择其他工作区。",
       "workspaceDisabledReason": "在 /chat 中创建工作区后即可在其中工作",
-      "noWorkspaceToast": "请先创建工作区，或直接问 CoS Agent。",
+      "noWorkspaceToast": "请先创建工作区，或直接问 {{homeAgent}}。",
       "setupFailed": "无法打开工作区，请重试。"
     },
     "tour": {
@@ -2157,8 +2157,8 @@
     }
   },
   "homePlacement": {
-    "onCloud": "{{mac}} 暂时无法连接，Chief of Staff Agent 目前在 {{cloud}} 上工作。它写的文件会在 {{mac}} 恢复后复制到那里的 Home。",
-    "waiting": "{{mac}} 暂时无法连接，Chief of Staff Agent 正在等它恢复，现在发送的消息不会运行。",
+    "onCloud": "{{mac}} 暂时无法连接，{{homeAgent}} Agent 目前在 {{cloud}} 上工作。它写的文件会在 {{mac}} 恢复后复制到那里的 Home。",
+    "waiting": "{{mac}} 暂时无法连接，{{homeAgent}} Agent 正在等它恢复，现在发送的消息不会运行。",
     "handedBack_one": "在 {{cloud}} 上写的 {{count}} 个文件已复制到 {{mac}} 的 Home/{{folder}}。",
     "handedBack_other": "在 {{cloud}} 上写的 {{count}} 个文件已复制到 {{mac}} 的 Home/{{folder}}。",
     "leftOnCloud": "以下文件太大，没有复制，仍留在 {{cloud}} 上：{{files}}。",
@@ -2458,8 +2458,8 @@
         "connected": {
           "title": "Claude Code 已可使用",
           "body": "它的模型已在模型选择器中。",
-          "cliOwn": "你的云端工作区和 Chief of Staff Agent 都在 {{name}} 上运行它。",
-          "cliHome": "你的 Chief of Staff Agent 在 {{name}} 上运行它。",
+          "cliOwn": "你的云端工作区和 {{homeAgent}} Agent 都在 {{name}} 上运行它。",
+          "cliHome": "你的 {{homeAgent}} Agent 在 {{name}} 上运行它。",
           "almostTitle": "Claude Code 即将就绪",
           "almostBody": "{{name}} 改为中型及以上后即可运行。",
           "startChat": "开始对话"
@@ -3482,7 +3482,7 @@
       "threadRetry": "重试对话“{{name}}”中失败的一轮？",
       "threadRetryUnnamed": "重试这个对话中失败的一轮？",
       "threadCreate": "在“{{name}}”中新建对话？",
-      "threadCreateHome": "与 CoS Agent 新建对话？",
+      "threadCreateHome": "与 {{homeAgent}} 新建对话？",
       "automationCreate": "创建自动化“{{name}}”？",
       "automationEdit": "修改自动化“{{name}}”？",
       "automationTrigger": "运行自动化“{{name}}”？",
@@ -3510,8 +3510,8 @@
       "threadRetryOn": "在“{{computer}}”上重新运行这个对话中失败的一轮",
       "threadCreate": "在这个工作区中新建对话",
       "threadCreateOn": "在“{{computer}}”上的这个工作区中新建对话",
-      "threadCreateHome": "与 CoS Agent 新建对话",
-      "threadCreateHomeOn": "在“{{computer}}”上与 CoS Agent 新建对话",
+      "threadCreateHome": "与 {{homeAgent}} 新建对话",
+      "threadCreateHomeOn": "在“{{computer}}”上与 {{homeAgent}} 新建对话",
       "automationCreate": "创建这个自动化",
       "automationCreateWhere": "创建这个自动化，它将{{where}}运行",
       "automationEdit": "修改这个自动化",
@@ -3529,13 +3529,13 @@
     "where": {
       "workspace": "在“{{workspace}}”中",
       "workspaceOn": "在“{{computer}}”上的“{{workspace}}”中",
-      "home": "由 CoS Agent ",
-      "homeOn": "由 CoS Agent 在“{{computer}}”上",
+      "home": "由 {{homeAgent}} ",
+      "homeOn": "由 {{homeAgent}} 在“{{computer}}”上",
       "on": "在“{{computer}}”上"
     },
     "from": {
-      "chiefOfStaff": "CoS Agent 请求{{ask}}。",
-      "chiefOfStaffInThread": "CoS Agent 在<thread>“{{thread}}”</thread>中请求{{ask}}。",
+      "chiefOfStaff": "{{homeAgent}} 请求{{ask}}。",
+      "chiefOfStaffInThread": "{{homeAgent}} 在<thread>“{{thread}}”</thread>中请求{{ask}}。",
       "analyst": "分析师请求{{ask}}。",
       "analystInThread": "分析师在<thread>“{{thread}}”</thread>中请求{{ask}}。",
       "analystOf": "“{{workspace}}”的分析师请求{{ask}}。",

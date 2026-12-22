@@ -13,7 +13,7 @@ export function NewThreadDraftRow({ preview, onOpen }: { preview: string; onOpen
       tabIndex={0}
       data-nav-key="new-draft"
       className="nav-panel-row group relative"
-      style={{ paddingLeft: 28 }}
+      style={{ paddingLeft: 'var(--nav-thread-indent, 28px)' }}
       onClick={onOpen}
       onKeyDown={(e) => {
         if (e.key !== 'Enter' && e.key !== ' ') return;

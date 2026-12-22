@@ -117,7 +117,7 @@
     "sentAll": "Đã gửi {{parts}}",
     "sentShort": "Đã gửi",
     "notSentCount": "{{count}} chưa gửi",
-    "newChiefOfStaff": "Cuộc trò chuyện Chief of Staff mới",
+    "newChiefOfStaff": "Cuộc trò chuyện {{homeAgent}} mới",
     "loadFailed": "Không thể tải bình luận.",
     "loadFailedLabel": "Không thể tải bình luận",
     "emptyOpenOn": "Không có bình luận đang mở trên {{timeframe}}.",

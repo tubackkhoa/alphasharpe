@@ -17,6 +17,7 @@ from src.config.product import (
 LANGALPHA = Product(
     name="LangAlpha",
     identity="You are LangAlpha Agent, created by Ginlix AI.",
+    home_agent="Chief of Staff",
     links=ProductLinks(
         docs="https://docs.langalpha.ai",
         download="https://langalpha.ai/download",
@@ -99,6 +100,19 @@ def test_a_malformed_block_is_refused(block):
 def test_a_name_that_breaks_where_it_is_filled_in_is_refused(char):
     with pytest.raises(ProductError, match="product.name may not hold"):
         product_listed({"product": {**SAMPLE, "name": f"Acme {char}Labs"}})
+
+
+def test_home_agent_is_named_by_any_product():
+    """The agent in Home keeps its own name under another product unless the
+    block gives one, and that name is checked as the product's is."""
+    other = {"name": "Acme", "identity": "You are Acme."}
+    assert product_listed({"product": other}).home_agent == "Chief of Staff"
+    named = product_listed({"product": {**other, "home_agent": "Portfolio Manager"}})
+    assert named.home_agent == "Portfolio Manager"
+    with pytest.raises(ProductError, match="home_agent"):
+        product_listed({"product": {"home_agent": "PM {x}"}})
+    with pytest.raises(ProductError, match="home_agent"):
+        product_listed({"product": {"home_agent": "  "}})
 
 
 def test_read_from_config_yaml_beside_packs(monkeypatch):

@@ -7,6 +7,13 @@
  */
 export const BRAND_NAME: string = import.meta.env.VITE_BRAND_NAME || 'LangAlpha';
 
+/**
+ * What the product calls the agent in Home, the one that answers across
+ * workspaces and hands work to their analysts: the build's copy of the
+ * server's `product.home_agent`. Copy reaches it as `{{homeAgent}}`.
+ */
+export const HOME_AGENT_NAME: string = import.meta.env.VITE_HOME_AGENT_NAME || 'Chief of Staff';
+
 /** The name as names spell it: lowercase, its words joined by hyphens. */
 const BRAND_SLUG = BRAND_NAME.toLowerCase()
   .replace(/[^a-z0-9]+/g, '-')

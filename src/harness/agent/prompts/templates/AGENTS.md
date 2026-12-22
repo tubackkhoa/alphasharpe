@@ -80,7 +80,9 @@ process installs them, so a fault below stops it there:
   adds its tools and slots without changing that line. The identity,
   `product_identity`, is the loader's own, read from the product
   (`src/config/product.py`), so no part sets it and an agent with no part
-  installed still opens with it.
+  installed still opens with it. So is `home_agent`, what the product calls
+  the agent in Home ("Chief of Staff" unless `product.home_agent` says
+  otherwise): a sentence naming that agent renders it, never the words.
 - **Release digest.** A file a part's prompt is made from goes in its
   `prompt_sources`, or a deploy that changes only that file does not read as
   one to a pinned thread (`../release.py`).

@@ -302,7 +302,7 @@
     "noWorkspacesMatch": "Không có không gian làm việc nào khớp với “{{query}}”.",
     "clearSearch": "Xóa tìm kiếm",
     "emptyTitle": "Chưa có không gian làm việc nào",
-    "emptyDesc": "Không gian làm việc gom các cuộc trò chuyện, tệp và máy tính của một dự án lại với nhau, kèm một Analyst riêng. Chief of Staff của bạn có thể tạo giúp bạn, hoặc bạn bắt đầu tại đây.",
+    "emptyDesc": "Không gian làm việc gom các cuộc trò chuyện, tệp và máy tính của một dự án lại với nhau, kèm một Analyst riêng. {{homeAgent}} của bạn có thể tạo giúp bạn, hoặc bạn bắt đầu tại đây.",
     "cosRecent": "Gần đây",
     "cosTryAsking": "Thử hỏi",
     "cosAllThreads": "Tất cả cuộc trò chuyện",
@@ -395,7 +395,7 @@
     "primaryBadge": "Chính",
     "primaryBadgeTitle": "Các không gian làm việc mới được tạo trên máy tính này",
     "standInBadge": "Thay thế cho Home",
-    "standInBadgeTitle": "Chief of Staff làm việc tại đây khi không thể truy cập máy tính chính của bạn, vì vậy máy tính này vẫn tồn tại dù không có không gian làm việc nào. Bạn vẫn có thể xóa nó.",
+    "standInBadgeTitle": "{{homeAgent}} làm việc tại đây khi không thể truy cập máy tính chính của bạn, vì vậy máy tính này vẫn tồn tại dù không có không gian làm việc nào. Bạn vẫn có thể xóa nó.",
     "badge": {
       "mac": "Mac",
       "ssh": "SSH"
@@ -404,9 +404,9 @@
       "button": "Đặt làm chính",
       "title": "Đặt {{name}} làm máy chính?",
       "body": "Các không gian làm việc mới sẽ được tạo trên {{name}}.",
-      "bodyHomeMoves": "Các không gian làm việc mới sẽ được tạo trên {{name}}, và Home, nơi Chief of Staff lưu tệp, cũng chuyển đến đó.",
-      "ownMachineStandIn": "Các không gian làm việc mới sẽ được tạo trên {{name}}, và Home cũng chuyển đến đó. Khi không thể truy cập {{name}}, Chief of Staff làm việc trên {{cloud}}, khởi động nó nếu đang dừng, và sao chép những gì nó ghi trở lại Home khi {{name}} trở lại.",
-      "ownMachineWaits": "Các không gian làm việc mới sẽ được tạo trên {{name}}, và Home cũng chuyển đến đó. Khi không thể truy cập {{name}}, Chief of Staff sẽ chờ nó.",
+      "bodyHomeMoves": "Các không gian làm việc mới sẽ được tạo trên {{name}}, và Home, nơi {{homeAgent}} lưu tệp, cũng chuyển đến đó.",
+      "ownMachineStandIn": "Các không gian làm việc mới sẽ được tạo trên {{name}}, và Home cũng chuyển đến đó. Khi không thể truy cập {{name}}, {{homeAgent}} làm việc trên {{cloud}}, khởi động nó nếu đang dừng, và sao chép những gì nó ghi trở lại Home khi {{name}} trở lại.",
+      "ownMachineWaits": "Các không gian làm việc mới sẽ được tạo trên {{name}}, và Home cũng chuyển đến đó. Khi không thể truy cập {{name}}, {{homeAgent}} sẽ chờ nó.",
       "fromBackup": "Không thể truy cập {{from}}, nên Home được khôi phục trên {{name}} từ bản sao lưu gần nhất.",
       "backupTitle": "Bật sao lưu cho {{name}}?",
       "backupBody": "Home sẽ nằm trên máy tính này. Khi bật sao lưu, Home có thể được khôi phục nếu bị mất.",
@@ -1368,7 +1368,7 @@
       "stopFailed": "Không thể dừng. Hãy thử lại."
     },
     "provenance": {
-      "fromChiefOfStaff": "Từ Chief of Staff",
+      "fromChiefOfStaff": "Từ {{homeAgent}}",
       "fromAnotherThread": "Từ cuộc trò chuyện khác",
       "automation": "Tự động hóa",
       "automationNamed": "Tự động hóa · {{name}}",
@@ -2112,7 +2112,7 @@
     },
     "chatApps": {
       "title": "Hỏi cả từ ứng dụng chat của bạn",
-      "body": "Slack, Telegram, Discord, iMessage, Feishu hoặc email. Cùng Chief of Staff, cùng cuộc trò chuyện.",
+      "body": "Slack, Telegram, Discord, iMessage, Feishu hoặc email. Cùng {{homeAgent}}, cùng cuộc trò chuyện.",
       "notNow": "Để sau",
       "connect": "Kết nối ứng dụng trò chuyện"
     }
@@ -2127,10 +2127,10 @@
   "agents": {
     "chiefOfStaffHint": "Điều phối các Analyst trong mọi không gian làm việc và giao mỗi nhiệm vụ cho đúng người.",
     "home": "Home",
-    "chiefOfStaff": "Chief of Staff",
+    "chiefOfStaff": "{{homeAgent}}",
     "analyst": "Chuyên viên phân tích",
     "pickWhere": "Chọn nơi agent làm việc",
-    "backToChiefOfStaff": "Quay lại Chief of Staff",
+    "backToChiefOfStaff": "Quay lại {{homeAgent}}",
     "reportBackPending": "Đang chờ Analyst báo cáo lại",
     "tray": {
       "waitingOn": "Đang chờ {{name}}",
@@ -2141,7 +2141,7 @@
       "analystsHeading": "Được chuyển từ cuộc trò chuyện này"
     },
     "inWorkspace": "Trong {{workspace}}",
-    "workspaceRequired": "Chọn Chief of Staff hoặc một không gian làm việc.",
+    "workspaceRequired": "Chọn {{homeAgent}} hoặc một không gian làm việc.",
     "widgets": {
       "chiefOfStaffDesc": "Điều phối các Analyst trong mọi không gian làm việc. Hỏi tại đây, nó sẽ giao từng nhiệm vụ cho đúng người rồi báo cáo lại.",
       "tagChiefOfStaff": "home",
@@ -2158,14 +2158,14 @@
       "fallbackModelsDesc": "Được thử theo thứ tự khi mô hình mặc định hoặc mô hình nền không khả dụng. Chỉ thêm các mô hình bạn có quyền truy cập. Nếu không chọn mô hình nào, sẽ không dùng dự phòng.",
       "chooseYourModelsDesc": "Chọn mô hình cho cuộc trò chuyện và một mô hình rẻ hơn cho công việc nền. Bạn có thể thay đổi bất cứ lúc nào.",
       "explainerTitle": "Hai mô hình",
-      "explainerDefaultBody": "Chạy mọi cuộc trò chuyện: Chief of Staff của bạn trên tất cả không gian làm việc, và Analyst của từng không gian làm việc.",
+      "explainerDefaultBody": "Chạy mọi cuộc trò chuyện: {{homeAgent}} của bạn trên tất cả không gian làm việc, và Analyst của từng không gian làm việc.",
       "explainerBackgroundBody": "Không bao giờ chạy cuộc trò chuyện, chỉ chạy công việc xung quanh, nên một mô hình nhanh và rẻ hơn thường là đủ.",
       "defaultPlaceholder": "Chọn mô hình mặc định..."
     },
     "market": {
-      "missingThreadHint": "Không thấy cuộc trò chuyện? Cuộc trò chuyện thuộc về Chief of Staff hoặc một không gian làm việc. Hãy thử Chief of Staff, hoặc chọn không gian làm việc khác.",
+      "missingThreadHint": "Không thấy cuộc trò chuyện? Cuộc trò chuyện thuộc về {{homeAgent}} hoặc một không gian làm việc. Hãy thử {{homeAgent}}, hoặc chọn không gian làm việc khác.",
       "workspaceDisabledReason": "Tạo không gian làm việc trong /chat để làm việc",
-      "noWorkspaceToast": "Tạo không gian làm việc trước, hoặc hỏi Chief of Staff.",
+      "noWorkspaceToast": "Tạo không gian làm việc trước, hoặc hỏi {{homeAgent}}.",
       "setupFailed": "Không thể mở không gian làm việc. Vui lòng thử lại."
     },
     "tour": {
@@ -2177,8 +2177,8 @@
     }
   },
   "homePlacement": {
-    "onCloud": "Không thể kết nối với {{mac}}, nên Chief of Staff đang làm việc trên {{cloud}} trong lúc này. Những gì nó viết sẽ được sao chép vào Home trên {{mac}} khi máy trở lại.",
-    "waiting": "Không thể kết nối với {{mac}}, nên Chief of Staff đang chờ máy. Tin nhắn gửi bây giờ sẽ không chạy.",
+    "onCloud": "Không thể kết nối với {{mac}}, nên {{homeAgent}} đang làm việc trên {{cloud}} trong lúc này. Những gì nó viết sẽ được sao chép vào Home trên {{mac}} khi máy trở lại.",
+    "waiting": "Không thể kết nối với {{mac}}, nên {{homeAgent}} đang chờ máy. Tin nhắn gửi bây giờ sẽ không chạy.",
     "handedBack_one": "{{count}} tệp được viết trên {{cloud}} hiện đã có trong Home/{{folder}} trên {{mac}}.",
     "handedBack_other": "{{count}} tệp được viết trên {{cloud}} hiện đã có trong Home/{{folder}} trên {{mac}}.",
     "leftOnCloud": "Quá lớn để sao chép, nên được giữ lại trên {{cloud}}: {{files}}.",
@@ -2478,8 +2478,8 @@
         "connected": {
           "title": "Claude Code đã sẵn sàng",
           "body": "Các model của nó đã có trong trình chọn model của bạn.",
-          "cliOwn": "Nó chạy trên {{name}} cho các không gian làm việc đám mây và Chief of Staff của bạn.",
-          "cliHome": "Chief of Staff của bạn chạy nó trên {{name}}.",
+          "cliOwn": "Nó chạy trên {{name}} cho các không gian làm việc đám mây và {{homeAgent}} của bạn.",
+          "cliHome": "{{homeAgent}} của bạn chạy nó trên {{name}}.",
           "almostTitle": "Claude Code gần sẵn sàng",
           "almostBody": "Nó chạy khi {{name}} là Medium hoặc lớn hơn.",
           "startChat": "Bắt đầu trò chuyện"
@@ -3505,7 +3505,7 @@
       "threadRetry": "Thử lại lượt bị lỗi trong “{{name}}”?",
       "threadRetryUnnamed": "Thử lại lượt bị lỗi trong cuộc trò chuyện này?",
       "threadCreate": "Bắt đầu cuộc trò chuyện trong “{{name}}”?",
-      "threadCreateHome": "Bắt đầu cuộc trò chuyện với Chief of Staff của bạn?",
+      "threadCreateHome": "Bắt đầu cuộc trò chuyện với {{homeAgent}} của bạn?",
       "automationCreate": "Tạo tự động hóa “{{name}}”?",
       "automationEdit": "Thay đổi tự động hóa “{{name}}”?",
       "automationTrigger": "Chạy tự động hóa “{{name}}”?",
@@ -3535,8 +3535,8 @@
       "threadRetryOn": "chạy lại lượt bị lỗi của cuộc trò chuyện này trên “{{computer}}”",
       "threadCreate": "bắt đầu cuộc trò chuyện trong không gian làm việc này",
       "threadCreateOn": "bắt đầu cuộc trò chuyện trong không gian làm việc này trên “{{computer}}”",
-      "threadCreateHome": "bắt đầu cuộc trò chuyện với Chief of Staff của bạn",
-      "threadCreateHomeOn": "bắt đầu cuộc trò chuyện với Chief of Staff của bạn trên “{{computer}}”",
+      "threadCreateHome": "bắt đầu cuộc trò chuyện với {{homeAgent}} của bạn",
+      "threadCreateHomeOn": "bắt đầu cuộc trò chuyện với {{homeAgent}} của bạn trên “{{computer}}”",
       "automationCreate": "tạo tự động hóa này",
       "automationCreateWhere": "tạo tự động hóa này, chạy {{where}}",
       "automationEdit": "thay đổi tự động hóa này",
@@ -3554,13 +3554,13 @@
     "where": {
       "workspace": "trong “{{workspace}}”",
       "workspaceOn": "trong “{{workspace}}” trên “{{computer}}”",
-      "home": "với Chief of Staff của bạn",
-      "homeOn": "với Chief of Staff của bạn trên “{{computer}}”",
+      "home": "với {{homeAgent}} của bạn",
+      "homeOn": "với {{homeAgent}} của bạn trên “{{computer}}”",
       "on": "trên “{{computer}}”"
     },
     "from": {
-      "chiefOfStaff": "Chief of Staff của bạn đã yêu cầu {{ask}}.",
-      "chiefOfStaffInThread": "Chief of Staff của bạn đã yêu cầu trong <thread>“{{thread}}”</thread> {{ask}}.",
+      "chiefOfStaff": "{{homeAgent}} của bạn đã yêu cầu {{ask}}.",
+      "chiefOfStaffInThread": "{{homeAgent}} của bạn đã yêu cầu trong <thread>“{{thread}}”</thread> {{ask}}.",
       "analyst": "Một chuyên viên phân tích đã yêu cầu {{ask}}.",
       "analystInThread": "Một chuyên viên phân tích đã yêu cầu trong <thread>“{{thread}}”</thread> {{ask}}.",
       "analystOf": "Chuyên viên phân tích trong “{{workspace}}” đã yêu cầu {{ask}}.",

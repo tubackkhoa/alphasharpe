@@ -276,7 +276,7 @@
     },
     "zone": "时区",
     "workspace": "运行位置",
-    "home": "Home（幕僚长）",
+    "home": "Home（{{homeAgent}}）",
     "otherWorkspace": "其他工作区",
     "delivery": "结果发送到",
     "deliveryNote": "结果总会出现在监控的对话中并发送通知；已关联的聊天应用也可以接收。",

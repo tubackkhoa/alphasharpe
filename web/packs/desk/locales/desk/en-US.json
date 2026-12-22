@@ -276,7 +276,7 @@
     },
     "zone": "Time zone",
     "workspace": "Runs in",
-    "home": "Home (Chief of Staff)",
+    "home": "Home ({{homeAgent}})",
     "otherWorkspace": "Another workspace",
     "delivery": "Send results to",
     "deliveryNote": "Results always land in the monitor's thread and as a notification; a linked chat app can receive them too.",

@@ -280,6 +280,11 @@ html.desktop-mac .sidebar-history {
 .sidebar .nav-panel-ws-row {
   gap: 11px;
 }
+/* A workspace's threads start under its name (10px pad + 16px glyph + 11px
+   gap), their run-state glyph under its icon. */
+.sidebar .nav-panel {
+  --nav-thread-indent: 37px;
+}
 
 /* As tall as the Workspaces header with its 24px action buttons, so a group
    with no actions (shared workspaces) starts as far under its title. */

@@ -33,16 +33,17 @@ import { pathToFileURL } from 'node:url';
  * @typedef {{ blockText: string }} BlockText
  * @typedef {{ [key: string]: YamlValue }} YamlMap
  * @typedef {{ indent: number, text: string }} Line
- * @typedef {{ name: string, docs: string | null, download: string | null, opening: string | null, packs: string[], packRoots: string[] }} Product
+ * @typedef {{ name: string, homeAgent: string, docs: string | null, download: string | null, opening: string | null, packs: string[], packRoots: string[] }} Product
  */
 
 const DEFAULTS = {
   name: 'LangAlpha',
+  homeAgent: 'Chief of Staff',
   docs: 'https://docs.langalpha.ai',
   download: 'https://langalpha.ai/download',
   packs: ['finance'],
 };
-const PRODUCT_KEYS = ['name', 'identity', 'links', 'opening'];
+const PRODUCT_KEYS = ['name', 'identity', 'home_agent', 'links', 'opening'];
 /** @type {('docs' | 'download')[]} */
 const LINK_KEYS = ['docs', 'download'];
 const READ = new Set(['product', 'packs', 'pack_roots']);
@@ -322,6 +323,16 @@ export function productOf(config, env = process.env, webDir = WEB) {
   const name = 'name' in product ? text(product.name, 'product.name', env) : DEFAULTS.name;
   const refused = NAME_REFUSED.exec(name);
   if (refused) throw new ProductEnvError(`config.yaml's product.name may not hold ${JSON.stringify(refused[0])}`);
+  // The agent in Home keeps its own name under any product unless the block gives one.
+  const homeAgent = 'home_agent' in product ? text(product.home_agent, 'product.home_agent', env) : DEFAULTS.homeAgent;
+  const refusedAgent = NAME_REFUSED.exec(homeAgent);
+  if (refusedAgent || !homeAgent.trim()) {
+    throw new ProductEnvError(
+      refusedAgent
+        ? `config.yaml's product.home_agent may not hold ${JSON.stringify(refusedAgent[0])}`
+        : "config.yaml's product.home_agent is a non-empty string",
+    );
+  }
   const another = name !== DEFAULTS.name;
   if ('identity' in product) {
     const identity = product.identity;
@@ -359,6 +370,7 @@ export function productOf(config, env = process.env, webDir = WEB) {
   }
   return {
     name,
+    homeAgent,
     docs: page('docs'),
     download: page('download'),
     opening,
@@ -391,6 +403,7 @@ export function productEnv(configText, overlayText, env = process.env, webDir = 
   const product = productOf(config, env, webDir);
   return [
     `VITE_BRAND_NAME=${envValue(product.name, 'VITE_BRAND_NAME')}`,
+    `VITE_HOME_AGENT_NAME=${envValue(product.homeAgent, 'VITE_HOME_AGENT_NAME')}`,
     // Empty for a page the product does not have.
     `VITE_DOCS_URL=${envValue(product.docs ?? '', 'VITE_DOCS_URL')}`,
     `VITE_DOWNLOAD_URL=${envValue(product.download ?? '', 'VITE_DOWNLOAD_URL')}`,

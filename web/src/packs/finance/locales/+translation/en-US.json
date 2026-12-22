@@ -17,7 +17,7 @@
       "chat": {
         "greeting": "Hi {{name}}.",
         "greetingNoName": "Hi there.",
-        "intro": "I'm your {{brand}} Chief of Staff. I research markets for you and turn ideas into trade plans with entries, stops and targets.",
+        "intro": "I'm your {{brand}} {{homeAgent}}. I research markets for you and turn ideas into trade plans with entries, stops and targets.",
         "introNext": "First, a few quick questions about how you trade.",
         "editIntro": "Here's your investing profile. Change any answer, then save.",
         "lead": {

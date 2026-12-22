@@ -17,7 +17,7 @@
       "chat": {
         "greeting": "Chào {{name}}.",
         "greetingNoName": "Xin chào.",
-        "intro": "Tôi là Chief of Staff của {{brand}}. Tôi nghiên cứu thị trường cho bạn và biến ý tưởng thành kế hoạch giao dịch với điểm vào, điểm cắt lỗ và mục tiêu.",
+        "intro": "Tôi là {{homeAgent}} của {{brand}}. Tôi nghiên cứu thị trường cho bạn và biến ý tưởng thành kế hoạch giao dịch với điểm vào, điểm cắt lỗ và mục tiêu.",
         "introNext": "Trước tiên, vài câu hỏi nhanh về cách bạn giao dịch.",
         "editIntro": "Đây là hồ sơ đầu tư của bạn. Hãy thay đổi câu trả lời nào bạn muốn, rồi lưu.",
         "lead": {

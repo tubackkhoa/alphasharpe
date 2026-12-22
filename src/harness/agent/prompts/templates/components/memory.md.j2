@@ -28,7 +28,7 @@ You have a persistent memory system that survives across threads and workspaces 
 | User | `.agents/user/memory/` | Follows the user across every workspace and thread. {{ terms.user_tier | default("Profile") }}, durable style preferences, long-term context. |
 {% endif %}
 {% if role | default("analyst") == "chief_of_staff" %}
-| Workspace | `.agents/memory/` | Scoped to Home: shared across your threads, invisible to the analysts. How the user wants you to work as their Chief of Staff: how to catch them up, what to report and what to leave out, when to ask before acting. |
+| Workspace | `.agents/memory/` | Scoped to Home: shared across your threads, invisible to the analysts. How the user wants you to work as their {{ home_agent | default("Chief of Staff") }}: how to catch them up, what to report and what to leave out, when to ask before acting. |
 {% else %}
 | Workspace | `.agents/memory/` | Scoped to the current workspace: shared across threads in it, invisible to other workspaces. {{ terms.workspace_tier | default("Research plan") }} for this workspace. |
 {% endif %}

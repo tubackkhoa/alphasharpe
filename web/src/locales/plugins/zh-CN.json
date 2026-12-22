@@ -1070,9 +1070,9 @@
     },
     "audience": {
       "analyst": "工作区分析师",
-      "chiefOfStaff": "Chief of Staff Agent（Home）",
+      "chiefOfStaff": "{{homeAgent}} Agent（Home）",
       "analystFact": "工作区分析师",
-      "chiefOfStaffFact": "CoS Agent"
+      "chiefOfStaffFact": "{{homeAgent}}"
     },
     "source": {
       "custom": "你添加的",

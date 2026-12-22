@@ -18,6 +18,7 @@ interface ImportMetaEnv {
   readonly VITE_SUPPORT_CONTACT_ENABLED?: string;
   readonly VITE_PRIVACY_URL?: string;
   readonly VITE_BRAND_NAME?: string;
+  readonly VITE_HOME_AGENT_NAME?: string;
   readonly VITE_DOCS_URL?: string;
   readonly VITE_DOWNLOAD_URL?: string;
   readonly VITE_OPENING?: string;

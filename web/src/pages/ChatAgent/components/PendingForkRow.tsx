@@ -13,7 +13,7 @@ export function PendingForkRow({ fork }: { fork: PendingFork }): React.ReactElem
   return (
     <div
       className="nav-panel-row relative cursor-default"
-      style={{ paddingLeft: 28 }}
+      style={{ paddingLeft: 'var(--nav-thread-indent, 28px)' }}
       title={t('nav.forkPreparingHint')}
       aria-busy
     >

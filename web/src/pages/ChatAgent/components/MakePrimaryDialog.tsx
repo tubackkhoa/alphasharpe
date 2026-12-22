@@ -147,19 +147,19 @@ function copyText(copy: MakePrimaryCopy, { name, placement }: { name: string; pl
     case 'ownMachineStandIn':
       return t(
         'computer.makePrimary.ownMachineStandIn',
-        "New workspaces will be created on {{name}}, and Home moves there too. While {{name}} can't be reached, the Chief of Staff works on {{cloud}}, starting it if it's stopped, and copies what it writes back into Home when {{name}} returns.",
+        "New workspaces will be created on {{name}}, and Home moves there too. While {{name}} can't be reached, the {{homeAgent}} works on {{cloud}}, starting it if it's stopped, and copies what it writes back into Home when {{name}} returns.",
         { name, cloud: placement?.stand_in?.name ?? '' },
       );
     case 'ownMachineWaits':
       return t(
         'computer.makePrimary.ownMachineWaits',
-        "New workspaces will be created on {{name}}, and Home moves there too. While {{name}} can't be reached, the Chief of Staff waits for it.",
+        "New workspaces will be created on {{name}}, and Home moves there too. While {{name}} can't be reached, the {{homeAgent}} waits for it.",
         { name },
       );
     default:
       return t(
         'computer.makePrimary.bodyHomeMoves',
-        'New workspaces will be created on {{name}}, and Home, where the Chief of Staff keeps its files, moves there too.',
+        'New workspaces will be created on {{name}}, and Home, where the {{homeAgent}} keeps its files, moves there too.',
         { name },
       );
   }

@@ -82,7 +82,7 @@ export function RolePills({ computer }: { computer: Computer }) {
           icon={Cloud}
           title={t(
             'computer.standInBadgeTitle',
-            "The Chief of Staff works here while your primary computer can't be reached, so this computer stays even with no workspaces. You can still remove it.",
+            "The {{homeAgent}} works here while your primary computer can't be reached, so this computer stays even with no workspaces. You can still remove it.",
           )}
         >
           {t('computer.standInBadge', 'Stands in for Home')}

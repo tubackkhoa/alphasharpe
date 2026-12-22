@@ -302,7 +302,7 @@
     "noWorkspacesMatch": "No workspaces match “{{query}}”.",
     "clearSearch": "Clear search",
     "emptyTitle": "No workspaces yet",
-    "emptyDesc": "A workspace keeps a project's threads, files and computer together, with an Analyst of its own. Your Chief of Staff can set one up for you, or start one here.",
+    "emptyDesc": "A workspace keeps a project's threads, files and computer together, with an Analyst of its own. Your {{homeAgent}} can set one up for you, or start one here.",
     "cosRecent": "Recent",
     "cosTryAsking": "Try asking",
     "cosAllThreads": "All threads",
@@ -395,7 +395,7 @@
     "primaryBadge": "Primary",
     "primaryBadgeTitle": "New workspaces are created on this computer",
     "standInBadge": "Stands in for Home",
-    "standInBadgeTitle": "The Chief of Staff works here while your primary computer can't be reached, so this computer stays even with no workspaces. You can still remove it.",
+    "standInBadgeTitle": "The {{homeAgent}} works here while your primary computer can't be reached, so this computer stays even with no workspaces. You can still remove it.",
     "badge": {
       "mac": "Mac",
       "ssh": "SSH"
@@ -404,9 +404,9 @@
       "button": "Make primary",
       "title": "Make {{name}} primary?",
       "body": "New workspaces will be created on {{name}}.",
-      "bodyHomeMoves": "New workspaces will be created on {{name}}, and Home, where the Chief of Staff keeps its files, moves there too.",
-      "ownMachineStandIn": "New workspaces will be created on {{name}}, and Home moves there too. While {{name}} can't be reached, the Chief of Staff works on {{cloud}}, starting it if it's stopped, and copies what it writes back into Home when {{name}} returns.",
-      "ownMachineWaits": "New workspaces will be created on {{name}}, and Home moves there too. While {{name}} can't be reached, the Chief of Staff waits for it.",
+      "bodyHomeMoves": "New workspaces will be created on {{name}}, and Home, where the {{homeAgent}} keeps its files, moves there too.",
+      "ownMachineStandIn": "New workspaces will be created on {{name}}, and Home moves there too. While {{name}} can't be reached, the {{homeAgent}} works on {{cloud}}, starting it if it's stopped, and copies what it writes back into Home when {{name}} returns.",
+      "ownMachineWaits": "New workspaces will be created on {{name}}, and Home moves there too. While {{name}} can't be reached, the {{homeAgent}} waits for it.",
       "fromBackup": "{{from}} can't be reached, so Home is restored on {{name}} from its last backup.",
       "backupTitle": "Turn on backup for {{name}}?",
       "backupBody": "Home will live on this computer. With backup on, Home can be restored if it's lost.",
@@ -1368,7 +1368,7 @@
       "stopFailed": "Couldn't stop it. Try again."
     },
     "provenance": {
-      "fromChiefOfStaff": "From Chief of Staff",
+      "fromChiefOfStaff": "From {{homeAgent}}",
       "fromAnotherThread": "From another thread",
       "automation": "Automation",
       "automationNamed": "Automation · {{name}}",
@@ -2112,7 +2112,7 @@
     },
     "chatApps": {
       "title": "Ask from your chat apps too",
-      "body": "Slack, Telegram, Discord, iMessage, Feishu or email. Same Chief of Staff, same threads.",
+      "body": "Slack, Telegram, Discord, iMessage, Feishu or email. Same {{homeAgent}}, same threads.",
       "notNow": "Not now",
       "connect": "Connect a chat app"
     }
@@ -2127,10 +2127,10 @@
   "agents": {
     "chiefOfStaffHint": "Coordinates the Analysts in every workspace and hands each task to the right one.",
     "home": "Home",
-    "chiefOfStaff": "Chief of Staff",
+    "chiefOfStaff": "{{homeAgent}}",
     "analyst": "Analyst",
     "pickWhere": "Choose where the agent works",
-    "backToChiefOfStaff": "Back to Chief of Staff",
+    "backToChiefOfStaff": "Back to {{homeAgent}}",
     "reportBackPending": "Waiting for the Analyst to report back",
     "tray": {
       "waitingOn": "Waiting on {{name}}",
@@ -2141,7 +2141,7 @@
       "analystsHeading": "Handed off from this thread"
     },
     "inWorkspace": "In {{workspace}}",
-    "workspaceRequired": "Choose your Chief of Staff or a workspace.",
+    "workspaceRequired": "Choose your {{homeAgent}} or a workspace.",
     "widgets": {
       "chiefOfStaffDesc": "Coordinates the Analysts in every workspace. Ask here and it hands each task to the right one, then reports back.",
       "tagChiefOfStaff": "home",
@@ -2158,14 +2158,14 @@
       "fallbackModelsDesc": "Tried in order when your default or background model is unavailable. Only add models you have access to. With none selected, no fallback is used.",
       "chooseYourModelsDesc": "Select the model for your conversations and a cheaper one for background work. You can change these anytime.",
       "explainerTitle": "Two models",
-      "explainerDefaultBody": "Runs every conversation: your Chief of Staff across all workspaces, and each workspace's Analyst.",
+      "explainerDefaultBody": "Runs every conversation: your {{homeAgent}} across all workspaces, and each workspace's Analyst.",
       "explainerBackgroundBody": "Never runs a conversation, only the work around one, so a faster, cheaper model is usually enough.",
       "defaultPlaceholder": "Select default model..."
     },
     "market": {
-      "missingThreadHint": "Don't see a thread? Threads belong to your Chief of Staff or to a workspace. Try your Chief of Staff, or pick a different workspace.",
+      "missingThreadHint": "Don't see a thread? Threads belong to your {{homeAgent}} or to a workspace. Try your {{homeAgent}}, or pick a different workspace.",
       "workspaceDisabledReason": "Create a workspace in /chat to work in one",
-      "noWorkspaceToast": "Create a workspace first, or ask your Chief of Staff.",
+      "noWorkspaceToast": "Create a workspace first, or ask your {{homeAgent}}.",
       "setupFailed": "Couldn't open the workspace. Please try again."
     },
     "tour": {
@@ -2177,8 +2177,8 @@
     }
   },
   "homePlacement": {
-    "onCloud": "{{mac}} can't be reached, so the Chief of Staff is working on {{cloud}} for now. What it writes is copied into Home on {{mac}} once it's back.",
-    "waiting": "{{mac}} can't be reached, so the Chief of Staff is waiting for it. Messages sent now won't run.",
+    "onCloud": "{{mac}} can't be reached, so the {{homeAgent}} is working on {{cloud}} for now. What it writes is copied into Home on {{mac}} once it's back.",
+    "waiting": "{{mac}} can't be reached, so the {{homeAgent}} is waiting for it. Messages sent now won't run.",
     "handedBack_one": "{{count}} file written on {{cloud}} is now in Home/{{folder}} on {{mac}}.",
     "handedBack_other": "{{count}} files written on {{cloud}} are now in Home/{{folder}} on {{mac}}.",
     "leftOnCloud": "Too large to copy, so left on {{cloud}}: {{files}}.",
@@ -2478,8 +2478,8 @@
         "connected": {
           "title": "Claude Code is ready",
           "body": "Its models are in your model picker.",
-          "cliOwn": "It runs on {{name}} for your cloud workspaces and Chief of Staff.",
-          "cliHome": "Your Chief of Staff runs it on {{name}}.",
+          "cliOwn": "It runs on {{name}} for your cloud workspaces and {{homeAgent}}.",
+          "cliHome": "Your {{homeAgent}} runs it on {{name}}.",
           "almostTitle": "Claude Code is almost ready",
           "almostBody": "It runs once {{name}} is Medium or larger.",
           "startChat": "Start a chat"
@@ -3505,7 +3505,7 @@
       "threadRetry": "Retry the failed turn in “{{name}}”?",
       "threadRetryUnnamed": "Retry the failed turn in this thread?",
       "threadCreate": "Start a thread in “{{name}}”?",
-      "threadCreateHome": "Start a thread with your Chief of Staff?",
+      "threadCreateHome": "Start a thread with your {{homeAgent}}?",
       "automationCreate": "Create automation “{{name}}”?",
       "automationEdit": "Change automation “{{name}}”?",
       "automationTrigger": "Run automation “{{name}}”?",
@@ -3535,8 +3535,8 @@
       "threadRetryOn": "run this thread's failed turn again on “{{computer}}”",
       "threadCreate": "start a thread in this workspace",
       "threadCreateOn": "start a thread in this workspace on “{{computer}}”",
-      "threadCreateHome": "start a thread with your Chief of Staff",
-      "threadCreateHomeOn": "start a thread with your Chief of Staff on “{{computer}}”",
+      "threadCreateHome": "start a thread with your {{homeAgent}}",
+      "threadCreateHomeOn": "start a thread with your {{homeAgent}} on “{{computer}}”",
       "automationCreate": "create this automation",
       "automationCreateWhere": "create this automation, which runs {{where}}",
       "automationEdit": "change this automation",
@@ -3554,13 +3554,13 @@
     "where": {
       "workspace": "in “{{workspace}}”",
       "workspaceOn": "in “{{workspace}}” on “{{computer}}”",
-      "home": "with your Chief of Staff",
-      "homeOn": "with your Chief of Staff on “{{computer}}”",
+      "home": "with your {{homeAgent}}",
+      "homeOn": "with your {{homeAgent}} on “{{computer}}”",
       "on": "on “{{computer}}”"
     },
     "from": {
-      "chiefOfStaff": "Your Chief of Staff asked to {{ask}}.",
-      "chiefOfStaffInThread": "Your Chief of Staff asked in <thread>“{{thread}}”</thread> to {{ask}}.",
+      "chiefOfStaff": "Your {{homeAgent}} asked to {{ask}}.",
+      "chiefOfStaffInThread": "Your {{homeAgent}} asked in <thread>“{{thread}}”</thread> to {{ask}}.",
       "analyst": "An analyst asked to {{ask}}.",
       "analystInThread": "An analyst asked in <thread>“{{thread}}”</thread> to {{ask}}.",
       "analystOf": "The analyst in “{{workspace}}” asked to {{ask}}.",

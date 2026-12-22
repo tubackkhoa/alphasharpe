@@ -172,14 +172,16 @@ packs:
 # pack_roots:
 #   - examples/packs
 
-# Product: the name people read, the agent's first sentence about itself, and
-# the product's pages. A block that leaves out name runs as LangAlpha, each key
+# Product: the name people read, the agent's first sentence about itself, what
+# the agent in Home is called, and the product's pages. A block that leaves out name runs as LangAlpha, each key
 # it leaves out taking LangAlpha's value, as leaving the block out does. A
 # block with another name gives its own identity and has only the pages its
 # links list. LangAlpha's values, for reference:
 # product:
 #   name: LangAlpha         # none of { } " \ $ ` or a control character
 #   identity: "You are LangAlpha Agent, created by Ginlix AI."
+#   home_agent: Chief of Staff  # the agent in Home, in the app and the prompts;
+#                           # kept under another name unless given
 #   links:                  # http:// or https:// URLs. null for no pages; a
 #                           # link null, or left out under another name, for
 #                           # a page the product does not have
