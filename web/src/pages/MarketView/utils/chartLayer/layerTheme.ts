@@ -52,11 +52,11 @@ const LAYER_SOURCES: Record<ThemeName, LayerTheme> = {
 /** Literal mirror of LAYER_SOURCES: the jsdom / pre-stamp path. */
 export const LAYER_FALLBACK: Record<ThemeName, LayerTheme> = {
   dark: {
-    chipBg: '#2A2B2E',
-    chipBorder: '#34363A',
-    ink: '#E6E6E4',
-    muted: '#9B9FA6',
-    halo: '#232426',
+    chipBg: '#172A25',
+    chipBorder: '#2A443D',
+    ink: '#E6F1EE',
+    muted: '#8AA39C',
+    halo: '#101D1A',
     shadow: 'rgba(0,0,0,0.4)',
     onFill: 'rgba(255,255,255,0.97)',
     neutral: '#6E9EF7',

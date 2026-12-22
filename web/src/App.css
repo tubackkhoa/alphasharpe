@@ -27,6 +27,11 @@ html[data-keyboard-open] .app-layout {
   height: 100%;
   padding-left: var(--sidebar-width);
   background-color: hsl(var(--bg-main));
+  /* The page's light (--page-glow, tokens.css). It holds still at the top of
+     the column as the page scrolls, since a scroll container's own background
+     does not travel with its content. */
+  background-image: var(--page-glow);
+  background-repeat: no-repeat;
   overflow: auto;
   box-sizing: border-box;
   /* Both offsets, since the column moves from one to the other as the top bar

@@ -782,7 +782,7 @@ function WorkspaceTreeRowImpl({
           <ContextMenuTrigger asChild disabled={!showWsMenu || isRenaming}>
             <div
               data-nav-key="header"
-              className={`nav-panel-row group${menuOpen ? ' is-menu-open' : ''}`}
+              className={`nav-panel-row nav-panel-ws-row group${menuOpen ? ' is-menu-open' : ''}`}
               style={{ paddingLeft: 10, position: 'relative' }}
               onClick={handleRowClick}
               {...(isRenaming ? {} : dragHandleProps)}
