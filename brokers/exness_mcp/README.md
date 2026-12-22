@@ -119,6 +119,11 @@ Add this to AlphaSharpe's `.env`:
 EXNESS_MCP_URL=https://<the public address>/mcp
 ```
 
+On a server, two more of AlphaSharpe's own settings must be there, or connecting fails only at the end:
+
+- `SERVER_BASE_URL`, the app's public address. Unset, Exness sends the person back to `http://localhost:8000`.
+- `EGRESS_RELAY_SECRET` (`openssl rand -hex 32`). Unset, the account connects but the agent gets none of its tools.
+
 Then:
 
 1. Run `make migrate` (`APP_ENV=dev uv run python -m src.packs.migrate upgrade` on a deployment with its own pack config). This applies migration 165, which frees the `exness` name.
