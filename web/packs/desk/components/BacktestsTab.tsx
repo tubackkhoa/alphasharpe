@@ -161,12 +161,22 @@ function Kpis({ report }: { report: BacktestReport }) {
         value={pct(m.max_drawdown_pct, locale)}
         sub={t('desk:backtests.kpi.drawdownSub', { name: against, value: pct(m.benchmark_max_drawdown_pct, locale) })}
       />
-      <Kpi
-        label={t('desk:backtests.kpi.win')}
-        value={pct(m.win_rate_pct, locale)}
-        sub={t('desk:backtests.kpi.winSub', { count: m.trades })}
-      />
-      <Kpi label={t('desk:backtests.kpi.profitFactor')} value={ratio(m.profit_factor, locale)} sub={t('desk:backtests.kpi.profitFactorSub')} />
+      {/* A portfolio held and rebalanced hardly closes a trade: a win rate would say nothing. */}
+      {report.holdings.length ? (
+        <>
+          <Kpi label={t('desk:backtests.results.volatility_pct')} value={pct(m.volatility_pct, locale)} sub={`${t('desk:backtests.results.sortino')} ${ratio(m.sortino, locale)}`} />
+          <Kpi label={t('desk:backtests.results.turnover_pct')} value={pct(m.turnover_pct ?? null, locale)} sub={`${t('desk:backtests.results.rebalances')} ${m.rebalances ?? 0}`} />
+        </>
+      ) : (
+        <>
+          <Kpi
+            label={t('desk:backtests.kpi.win')}
+            value={pct(m.win_rate_pct, locale)}
+            sub={t('desk:backtests.kpi.winSub', { count: m.trades })}
+          />
+          <Kpi label={t('desk:backtests.kpi.profitFactor')} value={ratio(m.profit_factor, locale)} sub={t('desk:backtests.kpi.profitFactorSub')} />
+        </>
+      )}
     </dl>
   );
 }

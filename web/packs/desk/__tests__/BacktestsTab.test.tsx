@@ -101,6 +101,7 @@ describe('the Desk backtests', () => {
     expect(screen.getByText('-2,000')).toBeInTheDocument();
     expect(screen.getAllByText('-0.31')).toHaveLength(2);
     expect(within(screen.getByLabelText('Key results')).getByText('SPY 20.0%')).toBeInTheDocument();
+    expect(within(screen.getByLabelText('Key results')).queryByText('Win rate')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('tab', { name: 'Settings' }));
     expect(screen.getByText('Monthly')).toBeInTheDocument();
   });

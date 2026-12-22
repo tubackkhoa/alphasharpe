@@ -96,6 +96,21 @@ Use a hostname of its own, e.g. `exness-mcp.example.com`. Then:
    ```
 2. Run `python -m brokers.exness_mcp` under systemd, with the three variables (and the optional key above) in its `Environment=` or an `EnvironmentFile=`.
 
+With no hostname to spare, serve it under a path of the app's own domain: set `EXNESS_MCP_PUBLIC_URL=https://app.example.com/exness` and `EXNESS_MCP_URL=https://app.example.com/exness/mcp`, and put these ahead of the app's own `handle`. OAuth discovery asks for its two documents at the root of the host, with the path at the end:
+
+```
+handle /.well-known/oauth-authorization-server/exness {
+    rewrite * /.well-known/oauth-authorization-server
+    reverse_proxy 127.0.0.1:8765
+}
+handle /.well-known/oauth-protected-resource/exness/mcp {
+    reverse_proxy 127.0.0.1:8765
+}
+handle_path /exness/* {
+    reverse_proxy 127.0.0.1:8765
+}
+```
+
 ## 3. Point AlphaSharpe at it
 
 Add this to AlphaSharpe's `.env`:
