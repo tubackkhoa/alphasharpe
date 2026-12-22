@@ -507,7 +507,7 @@ function ThreadTreeRowImpl({
             <ContextMenuTrigger asChild disabled={renaming}>
               <div
                 className={`nav-panel-row group relative ${isCurrentThread ? 'nav-panel-row-active' : ''}${menuOpen ? ' is-menu-open' : ''}`}
-                style={{ paddingLeft: 28 }}
+                style={{ paddingLeft: 'var(--nav-thread-indent, 28px)' }}
                 onClick={activateRow}
               >
                 <ThreadRowGlyph tid={tid} isCurrentThread={isCurrentThread} />
@@ -904,7 +904,7 @@ function WorkspaceTreeRowImpl({
           {!threadsLoading && threads.length === 0 && pendingForks.length === 0 && newDraft === null && (
             <div
               className="text-xs px-2 py-1"
-              style={{ paddingLeft: 34, color: 'var(--color-icon-muted)' }}
+              style={{ paddingLeft: 'calc(var(--nav-thread-indent, 28px) + 6px)', color: 'var(--color-icon-muted)' }}
             >
               {t('nav.noConversations')}
             </div>
@@ -945,7 +945,7 @@ function WorkspaceTreeRowImpl({
               type="button"
               data-nav-key="show-more"
               className="nav-panel-row"
-              style={{ paddingLeft: 44 }}
+              style={{ paddingLeft: 'calc(var(--nav-thread-indent, 28px) + 16px)' }}
               onClick={(e) => {
                 e.stopPropagation();
                 pressShowMore(e.currentTarget.closest('[data-ws-id]'));
