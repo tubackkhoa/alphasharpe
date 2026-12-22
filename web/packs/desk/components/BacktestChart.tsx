@@ -16,7 +16,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { useLocale } from '@/hooks/useLocale';
 import { createThemeResolver, useThemeTokens } from '@/lib/themeTokens';
 import type { BacktestReport } from '../api';
-import { drawdowns } from './backtests';
+import { benchmarkName, drawdowns } from './backtests';
 import { formatDay, money, pct, plainPrice } from './backtestNumbers';
 import { formatLevel } from './numbers';
 
@@ -59,7 +59,8 @@ function Key({ color, label, value, dashed }: { color: string; label: string; va
 
 /**
  * The run over time in three panes on one time axis: equity against buy and
- * hold, the drawdown, and the price with each trade on it. The legend reads
+ * hold, the drawdown, and the price with each trade on it (for a portfolio,
+ * the share of it invested). The legend reads
  * the bar under the pointer, and the last one otherwise.
  */
 export function BacktestChart({ report }: { report: BacktestReport }) {
@@ -69,6 +70,7 @@ export function BacktestChart({ report }: { report: BacktestReport }) {
   const colors = useThemeTokens(resolveColors, theme);
   const box = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<number | null>(null);
+  const portfolio = report.holdings.length > 0;
   const long = t('desk:backtests.chart.long');
   const short = t('desk:backtests.chart.short');
   const exit = t('desk:backtests.chart.exit');
@@ -130,12 +132,13 @@ export function BacktestChart({ report }: { report: BacktestReport }) {
         ...quiet,
         color: colors.text,
         lineWidth: 1,
-        priceFormat: { type: 'custom', minMove: 0.00001, formatter: (v: number) => formatLevel(v, decimals, locale) },
+        priceFormat: { type: 'custom', minMove: 0.00001, formatter: (v: number) => (portfolio ? pct(v, locale) : formatLevel(v, decimals, locale)) },
       },
       2,
     );
     price.setData(line(3));
-    if (trades.length <= MAX_MARKED) {
+    // A portfolio's trades are in many instruments, and its pane shows none of their prices.
+    if (!portfolio && trades.length <= MAX_MARKED) {
       // With room for them the arrows carry words; past a few dozen the shape and side of the line say it.
       const worded = trades.length <= 12;
       const markers: SeriesMarker<Time>[] = trades.flatMap((trade) => {
@@ -169,7 +172,7 @@ export function BacktestChart({ report }: { report: BacktestReport }) {
     const index = new Map(points.map((p, i) => [p[0], i]));
     chart.subscribeCrosshairMove((move) => setAt(move.time === undefined ? null : (index.get(Number(move.time)) ?? null)));
     return () => chart.remove();
-  }, [report, colors, locale, long, short, exit]);
+  }, [report, portfolio, colors, locale, long, short, exit]);
 
   const i = at !== null && at < report.points.length ? at : report.points.length - 1;
   const [time, equity, benchmark, price] = report.points[i];
@@ -182,9 +185,9 @@ export function BacktestChart({ report }: { report: BacktestReport }) {
       >
         <span className="tabular-nums">{formatDay(time, locale)}</span>
         <Key color={colors.strategy} label={t('desk:backtests.chart.strategy')} value={money(equity, locale)} />
-        <Key color={colors.benchmark} dashed label={t('desk:backtests.chart.benchmark')} value={money(benchmark, locale)} />
+        <Key color={colors.benchmark} dashed label={benchmarkName(report, t)} value={money(benchmark, locale)} />
         <Key color={colors.loss} label={t('desk:backtests.chart.drawdown')} value={pct(under, locale)} />
-        <Key color={colors.text} label={t('desk:backtests.chart.price')} value={plainPrice(price, locale)} />
+        <Key color={colors.text} label={t(portfolio ? 'desk:backtests.chart.invested' : 'desk:backtests.chart.price')} value={portfolio ? pct(price, locale) : plainPrice(price, locale)} />
       </figcaption>
       <div ref={box} role="img" aria-label={t('desk:backtests.chart.label')} style={{ height: HEIGHT }} />
     </figure>

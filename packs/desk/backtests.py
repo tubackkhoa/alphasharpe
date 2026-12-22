@@ -101,6 +101,9 @@ class Metrics(_Closed):
     benchmark_cagr_pct: Num | None
     benchmark_sharpe: Num | None
     benchmark_max_drawdown_pct: Num
+    #: A portfolio's alone.
+    rebalances: int | None = None
+    turnover_pct: Num | None = None
 
 
 class Period(_Closed):
@@ -130,7 +133,18 @@ class Tried(_Closed):
     out_return_pct: Num | None
 
 
+class Holding(_Closed):
+    symbol: Annotated[Text, Field(max_length=64)]
+    weight_pct: Num
+    profit: Num
+    return_pct: Num
+    volatility_pct: Num | None
+    trades: int
+
+
 class Trade(_Closed):
+    #: Named where the run holds several instruments.
+    symbol: Annotated[Text, Field(max_length=64)] | None = None
     side: Literal["long", "short"]
     entry_time: int
     entry_price: Num
@@ -151,12 +165,18 @@ class BacktestIn(_Closed):
     file_path: Annotated[str, Field(max_length=500)] | None = None
     symbol: Annotated[Text, Field(max_length=64)]
     source: Annotated[Text, Field(max_length=200)]
+    #: What it is measured against; None is holding the instrument itself.
+    benchmark: Annotated[str, Field(max_length=64)] | None = None
     timeframe: Annotated[Text, Field(max_length=16)]
     start: date
     end: date
     bars: Annotated[int, Field(gt=0)]
     params: Annotated[dict[str, Param], Field(max_length=30)]
-    inputs: Annotated[list[Input], Field(min_length=1, max_length=30)]
+    #: Empty for a portfolio of fixed weights, which reads no indicator.
+    inputs: Annotated[list[Input], Field(max_length=30)]
+    holdings: Annotated[list[Holding], Field(max_length=40)] = []
+    correlation: Annotated[list[list[Num | None]], Field(max_length=15)] = []
+    rebalance: Annotated[str, Field(max_length=16)] | None = None
     settings: SettingsIn
     metrics: Metrics
     split: Annotated[str, Field(max_length=40)] | None = None
@@ -166,7 +186,7 @@ class BacktestIn(_Closed):
     warnings: Annotated[
         list[Annotated[str, Field(max_length=300)]], Field(max_length=12)
     ]
-    #: Epoch seconds, equity, buy and hold, price.
+    #: Epoch seconds, equity, benchmark, and the price (a portfolio's invested percent).
     points: Annotated[
         list[tuple[int, Num, Num, Num]], Field(min_length=2, max_length=1500)
     ]

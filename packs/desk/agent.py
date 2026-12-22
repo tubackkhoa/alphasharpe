@@ -22,10 +22,11 @@ _PROMPTS = Path(__file__).parent / "prompts"
 
 BACKTEST_DESCRIPTION = (
     "Testing a trading rule on past prices: technical indicators, macro data (FRED, "
-    "Goldman Marquee, rates, VIX) or both together, on stocks, ETFs, indices, FX, metals, "
-    "futures or crypto. Fees, stops, no look-ahead, out-of-sample split, parameter "
+    "Goldman Marquee, rates, VIX) or both together, on one instrument or a whole "
+    "portfolio: stocks, ETFs, indices, FX, metals, futures, crypto. Fees, stops, rebalancing, no look-ahead, out-of-sample split, parameter "
     "sweeps, and a report on the user's Desk with equity, drawdown, Sharpe and trades. "
     "Triggers on backtest, would this strategy have worked, test this signal or rule, "
+    "how would my portfolio or this allocation have done, rotation or rebalancing rules, "
     "Sharpe or drawdown of a strategy, optimise parameters, a TradingView chart export "
     "or Pine strategy to test."
 )

@@ -223,6 +223,71 @@ def test_technical_and_macro_inputs_work_alone_and_together():
         bt.run(b, lambda b: {"signal": np.ones(len(b))})
 
 
+def _basket(n=700):
+    return {name: _walk(n, seed) for name, seed in (("AAA", 1), ("BBB", 2), ("CCC", 3))}
+
+
+def _fixed(**weights):
+    return lambda p: {"weights": weights}
+
+
+def test_a_portfolio_shares_one_account_and_returns_to_its_weights():
+    up = _bars([(10, 10, 10, 10), (10, 10, 10, 10), (20, 20, 20, 20), (20, 20, 20, 20)], start="2024-01-30")
+    flat = _bars([(10, 10, 10, 10)] * 4, start="2024-01-30")
+    r = bt.run({"UP": up, "FLAT": flat}, _fixed(UP=0.5, FLAT=0.5), capital=1000, rebalance="year", **FREE)
+    assert r.metrics["net_profit"] == pytest.approx(500)
+    # The month turns on the third bar: half the gain moves to the other holding.
+    r = bt.run({"UP": up, "FLAT": flat}, _fixed(UP=0.5, FLAT=0.5), capital=1000, rebalance="month", **FREE)
+    assert r.metrics["rebalances"] == 2 and r.metrics["net_profit"] == pytest.approx(500)
+    assert {h["symbol"]: h["profit"] for h in r.holdings} == {"UP": 500, "FLAT": 0}
+    r = bt.run({"UP": up, "FLAT": flat}, _fixed(UP=1), capital=1000, fee_bps=10, slippage_bps=0)
+    assert r.metrics["costs"] == pytest.approx(1 + 2, abs=0.01)
+
+
+def test_a_portfolios_parts_add_up_and_the_desk_takes_it():
+    def rotate(p, n=60):
+        gain = p.close / p.close.shift(n) - 1
+        best = gain.rank(axis=1, ascending=False) == 1
+        return {"weights": best.astype(float).where(gain.notna().all(axis=1), np.nan), "technical": {"Momentum": gain}}
+
+    data = _basket()
+    rows = bt.sweep(data, rotate, {"n": [40, 60]}, split="2021-03-01", rebalance="week", financing_pct=1)
+    r = bt.run(data, rotate, params=rows[0]["params"], tried=rows, split="2021-03-01", rebalance="week", financing_pct=1)
+    net = r.metrics["net_profit"]
+    assert sum(t["pnl"] for t in r.trades) == pytest.approx(net, abs=0.5)
+    assert sum(h["profit"] for h in r.holdings) == pytest.approx(net, abs=0.5)
+    assert np.diag(np.array(r.correlation, dtype=float)).tolist() == [1, 1, 1]
+    (run,) = backtests.check(_outbox(bt.record(r, name="Rotation", rules="The best of three, weekly."))).runs
+    assert [h.symbol for h in run.holdings] == ["AAA", "BBB", "CCC"] and run.trades[0].symbol
+
+
+def test_long_and_short_legs_pay_each_their_own_way():
+    data = _basket()
+    r = bt.run(data, _fixed(AAA=0.5, BBB=-0.5), **FREE)
+    assert {t["side"] for t in r.trades} == {"long", "short"}
+    assert sum(t["pnl"] for t in r.trades) == pytest.approx(r.metrics["net_profit"], abs=0.5)
+
+
+def test_a_portfolio_is_held_to_the_same_honesty():
+    data = _basket()
+    with pytest.raises(bt.LookAheadError):
+        bt.run(data, lambda p: {"weights": (p.close.shift(-1) > p.close).astype(float) / 3})
+    with pytest.raises(bt.BacktestError, match="above exposure"):
+        bt.run(data, _fixed(AAA=0.8, BBB=0.8))
+    with pytest.raises(bt.BacktestError, match="does not hold"):
+        bt.run(data, _fixed(ZZZ=1))
+    data["AAA"].attrs["currency"], data["BBB"].attrs["currency"] = "USD", "JPY"
+    assert any("JPY and USD" in w for w in bt.run(data, _fixed(AAA=0.5)).warnings)
+
+
+def test_a_benchmark_of_the_users_choice_is_measured_on_the_same_days():
+    index = _walk(900, 9)
+    index.attrs["symbol"] = "INDEX"
+    r = bt.run(_basket(), _fixed(AAA=1), benchmark=index)
+    assert r.benchmark_name == "INDEX"
+    assert r.metrics["benchmark_return_pct"] == pytest.approx(100 * (index.close.iloc[699] / index.close.iloc[0] - 1), abs=0.01)
+
+
 def test_near_keeps_the_event_bar_flat():
     index = pd.bdate_range("2024-01-01", periods=10)
     flat = bt.near(index, ["2024-01-04", "2030-01-01", "2020-01-01"], before=1, after=0)

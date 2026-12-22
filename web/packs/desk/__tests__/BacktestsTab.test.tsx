@@ -30,7 +30,7 @@ const REPORT: BacktestReport = {
   params: { fast: 50 },
   inputs: [{ kind: 'technical', name: 'SMA 50' }, { kind: 'macro', name: 'US unemployment' }],
   settings: { capital: 100000, exposure: 1, risk: null, fee_bps: 1, slippage_bps: 2, financing_pct: 0, risk_free_pct: 0 },
-  metrics: METRICS, split: '2025-01-01', periods: [], regimes: [],
+  metrics: METRICS, split: '2025-01-01', periods: [], regimes: [], benchmark: null, holdings: [], correlation: [], rebalance: null,
   tried: [20, 50].map((fast) => ({
     params: { fast }, trades: 2, in_sharpe: 1, in_return_pct: 4, in_max_drawdown_pct: 5, out_sharpe: 0.2, out_return_pct: 1,
   })),
@@ -48,11 +48,11 @@ const summary = (id: string, name: string) => ({
   end_date: '2025-12-30', inputs: REPORT.inputs, metrics: METRICS, created_at: '2026-12-22T00:00:00Z',
 });
 
-function answer(runs = [summary('b1', 'Trend with a macro filter'), summary('b2', 'Older run')]) {
+function answer(runs = [summary('b1', 'Trend with a macro filter'), summary('b2', 'Older run')], more: Partial<BacktestReport> = {}) {
   return vi.spyOn(api, 'get').mockImplementation(async (url: string) => {
     const id = url.split('/').pop()!;
     const run = runs.find((r) => r.backtest_id === id);
-    return { data: run ? { ...run, report: { ...REPORT, name: run.name } } : { backtests: runs }, status: 200, statusText: '', headers: {} };
+    return { data: run ? { ...run, report: { ...REPORT, ...more, name: run.name } } : { backtests: runs }, status: 200, statusText: '', headers: {} };
   });
 }
 
@@ -87,6 +87,24 @@ describe('the Desk backtests', () => {
     expect(screen.getByText('Used').closest('tr')).toHaveTextContent('50');
   });
 
+  it('shows what each holding of a portfolio added and how they moved together', async () => {
+    const holding = (symbol: string, profit: number) => ({ symbol, weight_pct: 50, profit, return_pct: 8, volatility_pct: 12, trades: 1 });
+    answer(undefined, {
+      benchmark: 'SPY',
+      holdings: [holding('AAPL', 7000), holding('TLT', -2000)],
+      correlation: [[1, -0.31], [-0.31, 1]],
+      rebalance: 'month',
+      trades: REPORT.trades.map((trade) => ({ ...trade, symbol: 'AAPL' })),
+    });
+    renderWithProviders(<BacktestsTab />);
+    expect(await screen.findByRole('heading', { name: 'Holdings' })).toBeInTheDocument();
+    expect(screen.getByText('-2,000')).toBeInTheDocument();
+    expect(screen.getAllByText('-0.31')).toHaveLength(2);
+    expect(within(screen.getByLabelText('Key results')).getByText('SPY 20.0%')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('tab', { name: 'Settings' }));
+    expect(screen.getByText('Monthly')).toBeInTheDocument();
+  });
+
   it('switches to a picked run and deletes through the route', async () => {
     answer();
     const del = vi.spyOn(api, 'delete').mockResolvedValue({ data: null, status: 204, statusText: '', headers: {} });
@@ -97,11 +115,11 @@ describe('the Desk backtests', () => {
     expect(del).toHaveBeenCalledWith('/api/v1/desk/backtests/b2');
   });
 
-  it('offers a technical, a macro and a combined test when there are none', async () => {
+  it('offers a technical, a macro, a combined and a portfolio test when there are none', async () => {
     answer([]);
     renderWithProviders(<BacktestsTab />);
     expect(await screen.findByText('No backtests yet')).toBeInTheDocument();
-    expect(screen.getAllByRole('button')).toHaveLength(3);
+    expect(screen.getAllByRole('button')).toHaveLength(4);
   });
 });
 

@@ -324,7 +324,8 @@
     "starters": {
       "technical": "Backtest gold with a 50/200-day moving average crossover and a 3 ATR stop, over 15 years",
       "macro": "Backtest holding the S&P 500 only while US unemployment is below its 12-month average",
-      "both": "Backtest buying Nasdaq dips (RSI under 35, above the 200-day average) only while the VIX is under 25"
+      "both": "Backtest buying Nasdaq dips (RSI under 35, above the 200-day average) only while the VIX is under 25",
+      "portfolio": "Backtest my portfolio as it stands, rebalanced monthly, against the S&P 500"
     },
     "kind": {
       "technical": "Technical",
@@ -358,14 +359,14 @@
       "sharpeSub": "likely {{low}} to {{high}}",
       "sharpeHelp": "Yearly return per unit of risk. The range is where the true value sits 95% of the time, given this much history.",
       "drawdown": "Max drawdown",
-      "drawdownSub": "buy and hold {{value}}",
+      "drawdownSub": "{{name}} {{value}}",
       "win": "Win rate",
       "winSub_one": "{{count}} trade",
       "winSub_other": "{{count}} trades",
       "profitFactor": "Profit factor",
       "profitFactorSub": "gross profit over gross loss",
       "cagr": "Yearly growth",
-      "cagrSub": "buy and hold {{value}}"
+      "cagrSub": "{{name}} {{value}}"
     },
     "chart": {
       "label": "Equity, drawdown and price over the test",
@@ -375,7 +376,9 @@
       "price": "Price",
       "long": "Buy",
       "short": "Sell short",
-      "exit": "Exit"
+      "exit": "Exit",
+      "equalSplit": "Equal split, held",
+      "invested": "Invested"
     },
     "results": {
       "title": "Results",
@@ -399,7 +402,9 @@
       "max_losses_in_a_row": "Most losses in a row",
       "average_bars_held": "Average bars held",
       "long": "Long trades (won)",
-      "short": "Short trades (won)"
+      "short": "Short trades (won)",
+      "rebalances": "Rebalances",
+      "turnover_pct": "Yearly turnover"
     },
     "periods": {
       "title": "Did it hold up on data it was not tuned on?",
@@ -470,12 +475,32 @@
       "data": "Price data",
       "bars": "Bars tested",
       "file": "Code",
-      "fills": "Signals are read at a bar's close and filled at the next bar's open."
+      "fills": "Signals are read at a bar's close and filled at the next bar's open.",
+      "rebalance": "Rebalanced",
+      "exposureMost": "Most invested",
+      "rebalances": {
+        "bar": "Every bar",
+        "change": "When a target moves",
+        "week": "Weekly",
+        "month": "Monthly",
+        "quarter": "Quarterly",
+        "year": "Yearly"
+      }
     },
     "actions": {
       "improve": "Work on it in chat",
       "improvePrompt": "Look at my backtest \"{{name}}\" on {{symbol}}. Where does it make and lose its money, and what one change is worth testing next?",
       "delete": "Delete"
+    },
+    "holdings": {
+      "title": "Holdings",
+      "symbol": "Instrument",
+      "weight": "Average weight",
+      "profit": "Profit added",
+      "return": "Its own return",
+      "volatility": "Its yearly volatility",
+      "correlation": "Correlation",
+      "correlationHelp": "How closely daily returns moved together: 1 is in step, 0 unrelated, below 0 opposite. Holdings that all sit near 1 spread little risk."
     }
   }
 }

@@ -319,6 +319,9 @@ export interface BacktestMetrics {
   benchmark_cagr_pct: number | null;
   benchmark_sharpe: number | null;
   benchmark_max_drawdown_pct: number;
+  /** A portfolio's alone; absent from runs saved before portfolios. */
+  rebalances?: number | null;
+  turnover_pct?: number | null;
 }
 
 export interface BacktestSummary {
@@ -334,7 +337,19 @@ export interface BacktestSummary {
   created_at: string;
 }
 
+export interface BacktestHolding {
+  symbol: string;
+  weight_pct: number;
+  profit: number;
+  /** What the instrument itself did over the test. */
+  return_pct: number;
+  volatility_pct: number | null;
+  trades: number;
+}
+
 export interface BacktestTrade {
+  /** Named where the run holds several instruments. */
+  symbol?: string | null;
   side: Side;
   /** Epoch seconds; a daily bar's is its date at midnight UTC. */
   entry_time: number;
@@ -393,9 +408,15 @@ export interface BacktestReport {
     profit_factor: number | null;
   }[];
   regimes: { label: string; time_pct: number; return_pct: number; benchmark_return_pct: number; sharpe: number | null }[];
+  /** What it is measured against; null is holding the instrument, or an equal split of a portfolio's. */
+  benchmark: string | null;
+  /** Empty unless the run is a portfolio. */
+  holdings: BacktestHolding[];
+  correlation: (number | null)[][];
+  rebalance: string | null;
   tried: BacktestTried[];
   warnings: string[];
-  /** Epoch seconds, equity, buy and hold, price. */
+  /** Epoch seconds, equity, benchmark, and the price (a portfolio's invested percent). */
   points: [number, number, number, number][];
   /** Year, month, percent. */
   monthly: [number, number, number | null][];

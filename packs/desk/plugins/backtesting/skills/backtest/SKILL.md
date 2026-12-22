@@ -1,11 +1,11 @@
 ---
 name: backtest
-description: "Testing a trading rule on past prices: technical indicators, macro data (FRED, Goldman Marquee, rates, VIX) or both together, on stocks, ETFs, indices, FX, metals, futures or crypto. Fees, stops, no look-ahead, out-of-sample split, parameter sweeps, and a report on the user's Desk with equity, drawdown, Sharpe and trades. Triggers on backtest, would this strategy have worked, test this signal or rule, Sharpe or drawdown of a strategy, optimise parameters, a TradingView chart export or Pine strategy to test."
+description: "Testing a trading rule on past prices: technical indicators, macro data (FRED, Goldman Marquee, rates, VIX) or both together, on one instrument or a whole portfolio: stocks, ETFs, indices, FX, metals, futures, crypto. Fees, stops, rebalancing, no look-ahead, out-of-sample split, parameter sweeps, and a report on the user's Desk with equity, drawdown, Sharpe and trades. Triggers on backtest, would this strategy have worked, test this signal or rule, how would my portfolio or this allocation have done, rotation or rebalancing rules, Sharpe or drawdown of a strategy, optimise parameters, a TradingView chart export or Pine strategy to test."
 ---
 
 # Backtest
 
-The engine is `.agents/skills/backtest/scripts/backtest.py`. Use it rather than a loop or a library of your own: it fills at the next bar's open, charges costs, refuses a strategy that reads later bars, and its result is what the user's Desk draws. One instrument per run, long, short or flat.
+The engine is `.agents/skills/backtest/scripts/backtest.py`. Use it rather than a loop or a library of your own: it fills at the next bar's open, charges costs, refuses a strategy that reads later bars, and its result is what the user's Desk draws. One instrument, long, short or flat, or a portfolio of up to 40 sharing one account.
 
 ```python
 import sys; sys.path.insert(0, ".agents/skills/backtest/scripts")
@@ -50,6 +50,36 @@ publish(best, name="SPY trend with a macro filter",
 
 Compute everything inside the function from the bars it is given: the engine calls it again on shorter histories and stops with `LookAheadError` if a past signal moves. It cannot see inside a macro series, so its dates are yours to get right.
 
+## A portfolio
+
+Pass `run` a dict of bars by symbol. The strategy then takes a panel (`p.close`, `p.open`, `p.high`, `p.low`: frames with a column per symbol, and `p.bars("SPY")` for one instrument) and returns `weights` instead of `signal`:
+
+```python
+symbols = ["SPY", "TLT", "GLD"]
+data = {s: bars(get_stock_history(s, period="max", interval="1d")) for s in symbols}
+
+def fixed(p):                      # holdings as they are
+    return {"weights": {"SPY": 0.6, "TLT": 0.3, "GLD": 0.1}}
+
+def rotate(p, n=126, calm=30):     # the strongest one, in cash while the VIX is high
+    gain = p.close / p.close.shift(n) - 1
+    fear = as_of(vix, p.index, lag_days=0)
+    w = (gain.rank(axis=1, ascending=False) == 1).astype(float).mul(fear < calm, axis=0)
+    return {"weights": w, "technical": {f"{n}-day momentum": gain}, "macro": {"VIX": fear}}
+
+held = run(data, fixed, rebalance="month", benchmark=data["SPY"])
+print(held)
+print(run(data, rotate, rebalance="month", benchmark=data["SPY"]))
+```
+
+- Weights are shares of the account, negative for a short. What they leave out stays in cash. Together they may not pass `exposure`.
+- `rebalance` is `month` (default), `week`, `quarter`, `year`, `bar`, or `change` (only when a target moves). Between rebalances the weights drift.
+- The same rule on many markets: `p.each(lambda c: ta.sma(c, 50))` computes an indicator per column; divide each signal by the number of markets.
+- There are no stops or risk sizing here; express them as weights, or test the instruments one by one.
+- The test runs on the days every instrument traded, so the youngest one sets the start. Say so when it cuts the history short, and offer the test without it.
+- **The user's own portfolio**: take the holdings from the connected brokerage, else `.agents/user/profile/portfolio.json`, price them, and use today's market-value weights. Today's holdings were picked knowing how the past went, so a good result says how this mix would have ridden, not that the picks were skilled. Say that. The same goes for any list of stocks chosen today.
+- `benchmark=` takes bars to compare with. Without it a portfolio is compared with an equal split of its instruments, held.
+
 ## Macro series
 
 `as_of(values, b.index, lag_days=...)` puts each value on the first bar that closes after it was published. Read `references/macro.md` for where to get each series and its lag before using one.
@@ -71,7 +101,7 @@ Dividend-adjusted prices are right for returns, but old levels are not the ones 
 
 ## Telling the user
 
-- Lead with whether it beat buy and hold after costs, in return and in drawdown, then the Sharpe with its range. A range that includes zero is not an edge.
+- Lead with whether it beat what it is compared with after costs, in return and in drawdown, then the Sharpe with its range. A range that includes zero is not an edge.
 - Pass on every warning the result prints.
 - Choose parameters on the in-sample part only, prefer a set whose neighbours also work, and report the out-of-sample figures as they are, a failure as plainly as a success. Changing the rule after seeing them turns them into in-sample ones; say so.
 - `publish` saves the run to the user's Desk, Backtests tab, with charts and every trade. Publish the final version once, not each attempt, and give the user the numbers that decide it in the reply.

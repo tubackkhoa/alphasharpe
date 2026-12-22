@@ -324,7 +324,8 @@
     "starters": {
       "technical": "Kiểm thử lại vàng với giao cắt đường trung bình động 50/200 ngày và dừng lỗ 3 ATR, trong 15 năm",
       "macro": "Kiểm thử lại việc nắm giữ S&P 500 chỉ khi tỷ lệ thất nghiệp Mỹ thấp hơn mức trung bình 12 tháng",
-      "both": "Kiểm thử lại việc mua khi Nasdaq giảm (RSI dưới 35, trên đường trung bình 200 ngày) chỉ khi VIX dưới 25"
+      "both": "Kiểm thử lại việc mua khi Nasdaq giảm (RSI dưới 35, trên đường trung bình 200 ngày) chỉ khi VIX dưới 25",
+      "portfolio": "Backtest danh mục hiện tại của tôi, tái cân bằng hằng tháng, so với S&P 500"
     },
     "kind": {
       "technical": "Kỹ thuật",
@@ -358,14 +359,14 @@
       "sharpeSub": "có thể từ {{low}} đến {{high}}",
       "sharpeHelp": "Lợi nhuận hằng năm trên mỗi đơn vị rủi ro. Khoảng này là nơi giá trị thật nằm 95% thời gian, với lượng lịch sử này.",
       "drawdown": "Sụt giảm tối đa",
-      "drawdownSub": "mua và nắm giữ {{value}}",
+      "drawdownSub": "{{name}} {{value}}",
       "win": "Tỷ lệ thắng",
       "winSub_one": "{{count}} giao dịch",
       "winSub_other": "{{count}} giao dịch",
       "profitFactor": "Hệ số lợi nhuận",
       "profitFactorSub": "tổng lãi trên tổng lỗ",
       "cagr": "Tăng trưởng hằng năm",
-      "cagrSub": "mua và nắm giữ {{value}}"
+      "cagrSub": "{{name}} {{value}}"
     },
     "chart": {
       "label": "Đường vốn, mức sụt giảm và giá trong suốt bài kiểm thử",
@@ -375,7 +376,9 @@
       "price": "Giá",
       "long": "Mua",
       "short": "Bán khống",
-      "exit": "Thoát"
+      "exit": "Thoát",
+      "equalSplit": "Chia đều và nắm giữ",
+      "invested": "Tỷ lệ đầu tư"
     },
     "results": {
       "title": "Kết quả",
@@ -399,7 +402,9 @@
       "max_losses_in_a_row": "Chuỗi thua dài nhất",
       "average_bars_held": "Số nến giữ trung bình",
       "long": "Giao dịch mua (thắng)",
-      "short": "Giao dịch bán khống (thắng)"
+      "short": "Giao dịch bán khống (thắng)",
+      "rebalances": "Số lần tái cân bằng",
+      "turnover_pct": "Vòng quay hằng năm"
     },
     "periods": {
       "title": "Quy tắc có trụ vững trên dữ liệu không dùng để tinh chỉnh không?",
@@ -470,12 +475,32 @@
       "data": "Dữ liệu giá",
       "bars": "Số nến đã kiểm thử",
       "file": "Mã",
-      "fills": "Tín hiệu được đọc tại giá đóng cửa của nến và khớp tại giá mở cửa của nến tiếp theo."
+      "fills": "Tín hiệu được đọc tại giá đóng cửa của nến và khớp tại giá mở cửa của nến tiếp theo.",
+      "rebalance": "Tái cân bằng",
+      "exposureMost": "Tỷ lệ đầu tư tối đa",
+      "rebalances": {
+        "bar": "Mỗi nến",
+        "change": "Khi mục tiêu thay đổi",
+        "week": "Hằng tuần",
+        "month": "Hằng tháng",
+        "quarter": "Hằng quý",
+        "year": "Hằng năm"
+      }
     },
     "actions": {
       "improve": "Làm việc trong cuộc trò chuyện",
       "improvePrompt": "Xem bài kiểm thử ngược \"{{name}}\" của tôi trên {{symbol}}. Nó kiếm và mất tiền ở đâu, và nên thử thay đổi một điều gì tiếp theo?",
       "delete": "Xóa"
+    },
+    "holdings": {
+      "title": "Các khoản nắm giữ",
+      "symbol": "Mã",
+      "weight": "Tỷ trọng trung bình",
+      "profit": "Lãi/lỗ đóng góp",
+      "return": "Tỷ suất riêng",
+      "volatility": "Biến động hằng năm",
+      "correlation": "Tương quan",
+      "correlationHelp": "Mức độ lợi nhuận hằng ngày đi cùng nhau: 1 là cùng nhịp, 0 là không liên quan, dưới 0 là ngược chiều. Nếu mọi khoản đều gần 1 thì danh mục phân tán rủi ro rất ít."
     }
   }
 }

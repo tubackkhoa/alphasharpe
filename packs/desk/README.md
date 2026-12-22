@@ -87,7 +87,10 @@ macro series or both, and keeps the run on the Desk's Backtests tab.
   next open, with fees, slippage, financing, stops and targets; a bar that
   touches both counts as stopped. It re-runs the strategy on shortened
   histories and refuses one whose past signals move. `as_of` places a macro
-  value on the first bar that closes after its release.
+  value on the first bar that closes after its release. Given several
+  instruments it runs them as one account: the strategy returns target weights,
+  traded back to on a schedule, and the run records what each holding added and
+  how they moved together.
 - **Prices** come from whatever the agent can read (Yahoo needs no key).
   TradingView has no data API and its terms bar automated collection, so its
   data enters as the CSV a user exports from their own chart.

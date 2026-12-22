@@ -9,13 +9,13 @@ import { formatCalendarDay } from '@/lib/format';
 import type { BacktestInput, BacktestReport, BacktestSummary, DeskBacktest } from '../api';
 import { useBacktest, useBacktests, useDeleteBacktest } from '../hooks';
 import { useAskInChat } from './askInChat';
-import { monthlyRows } from './backtests';
+import { benchmarkName, monthlyRows } from './backtests';
 import { cell, formatDay, money, moneySigned, pct, pctSigned, plainPrice, ratio } from './backtestNumbers';
 
 // The chart library is large and the other tabs draw nothing with it.
 const BacktestChart = lazy(() => import('./BacktestChart').then((m) => ({ default: m.BacktestChart })));
 
-const STARTERS = ['technical', 'macro', 'both'] as const;
+const STARTERS = ['technical', 'macro', 'both', 'portfolio'] as const;
 const VIEWS = ['overview', 'trades', 'tried', 'settings'] as const;
 type View = (typeof VIEWS)[number];
 const TRADES_SHOWN = 50;
@@ -136,6 +136,7 @@ function Kpis({ report }: { report: BacktestReport }) {
   const { t } = useTranslation();
   const locale = useLocale();
   const m = report.metrics;
+  const against = benchmarkName(report, t);
   return (
     <dl aria-label={t('desk:backtests.kpi.label')} className="grid grid-cols-2 border-y md:grid-cols-3 xl:grid-cols-6" style={edge}>
       <Kpi
@@ -147,7 +148,7 @@ function Kpis({ report }: { report: BacktestReport }) {
       <Kpi
         label={t('desk:backtests.kpi.cagr')}
         value={pct(m.cagr_pct, locale)}
-        sub={t('desk:backtests.kpi.cagrSub', { value: pct(m.benchmark_cagr_pct, locale) })}
+        sub={t('desk:backtests.kpi.cagrSub', { name: against, value: pct(m.benchmark_cagr_pct, locale) })}
       />
       <Kpi
         label={t('desk:backtests.kpi.sharpe')}
@@ -158,7 +159,7 @@ function Kpis({ report }: { report: BacktestReport }) {
       <Kpi
         label={t('desk:backtests.kpi.drawdown')}
         value={pct(m.max_drawdown_pct, locale)}
-        sub={t('desk:backtests.kpi.drawdownSub', { value: pct(m.benchmark_max_drawdown_pct, locale) })}
+        sub={t('desk:backtests.kpi.drawdownSub', { name: against, value: pct(m.benchmark_max_drawdown_pct, locale) })}
       />
       <Kpi
         label={t('desk:backtests.kpi.win')}
@@ -201,6 +202,8 @@ function Results({ report }: { report: BacktestReport }) {
     ['volatility_pct', pct(m.volatility_pct, locale)],
     ['longest_drawdown_days', String(m.longest_drawdown_days)],
     ['time_in_market_pct', pct(m.time_in_market_pct, locale)],
+    ...(m.rebalances != null ? [['rebalances', String(m.rebalances)] as [string, string]] : []),
+    ...(m.turnover_pct != null ? [['turnover_pct', pct(m.turnover_pct, locale)] as [string, string]] : []),
     ['long', side(m.long_trades, m.long_win_rate_pct)],
     ['short', side(m.short_trades, m.short_win_rate_pct)],
     ['average_win', amount(m.average_win)],
@@ -285,6 +288,84 @@ function Monthly({ report }: { report: BacktestReport }) {
   );
 }
 
+/** What each instrument of a portfolio added, and how closely they moved together. */
+function Holdings({ report }: { report: BacktestReport }) {
+  const { t } = useTranslation();
+  const locale = useLocale();
+  const word = (key: string) => t(`desk:backtests.holdings.${key}`);
+  const names = report.holdings.map((h) => h.symbol);
+  return (
+    <>
+      <Block title={word('title')}>
+        <div className="-mx-5 overflow-x-auto">
+          <table className="w-full text-sm">
+            <Head columns={['symbol', 'weight', 'profit', 'return', 'volatility'].map(word)} />
+            <tbody style={strong}>
+              {report.holdings.map((h) => (
+                <tr key={h.symbol} className="border-b last:border-b-0" style={edge}>
+                  <td className="px-3 py-2 pl-5 font-medium">{h.symbol}</td>
+                  <td className={TD}>{pct(h.weight_pct, locale)}</td>
+                  <td className={TD} style={{ color: signColor(h.profit) }}>
+                    {moneySigned(h.profit, locale)}
+                  </td>
+                  <td className={TD}>{pctSigned(h.return_pct, locale)}</td>
+                  <td className={TD}>{pct(h.volatility_pct, locale)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Block>
+      {report.correlation.length ? (
+        <Block title={word('correlation')}>
+          <p className="max-w-[72ch] text-xs leading-5" style={muted}>
+            {word('correlationHelp')}
+          </p>
+          <div className="overflow-x-auto">
+            <table className="border-separate border-spacing-0.5 text-xs tabular-nums">
+              <thead>
+                <tr style={muted}>
+                  <td />
+                  {names.map((name) => (
+                    <th key={name} scope="col" className="px-2 py-1 text-right font-medium">
+                      {name}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {report.correlation.map((row, i) => (
+                  <tr key={names[i]}>
+                    <th scope="row" className="py-1 pr-3 text-left font-medium" style={{ color: 'var(--color-text-secondary)' }}>
+                      {names[i]}
+                    </th>
+                    {row.map((v, j) => (
+                      <td
+                        key={names[j]}
+                        className="min-w-14 rounded-sm px-2 py-1 text-right"
+                        style={{
+                          ...strong,
+                          // Blue for moving together, orange for moving apart: neither is good or bad.
+                          background:
+                            v && i !== j
+                              ? `color-mix(in srgb, var(${v > 0 ? '--color-chart-1' : '--color-chart-2'}) ${Math.round(Math.abs(v) * 50)}%, transparent)`
+                              : undefined,
+                        }}
+                      >
+                        {ratio(v, locale)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Block>
+      ) : null}
+    </>
+  );
+}
+
 function Overview({ report }: { report: BacktestReport }) {
   const { t } = useTranslation();
   const locale = useLocale();
@@ -293,6 +374,7 @@ function Overview({ report }: { report: BacktestReport }) {
       <Suspense fallback={<div style={{ height: 548 }} />}>
         <BacktestChart report={report} />
       </Suspense>
+      {report.holdings.length ? <Holdings report={report} /> : null}
       <Results report={report} />
       {report.periods.length ? (
         <Block title={t('desk:backtests.periods.title')}>
@@ -331,7 +413,7 @@ function Overview({ report }: { report: BacktestReport }) {
                   t('desk:backtests.regimes.regime'),
                   t('desk:backtests.regimes.time'),
                   t('desk:backtests.table.return'),
-                  t('desk:backtests.chart.benchmark'),
+                  benchmarkName(report, t),
                   t('desk:backtests.table.sharpe'),
                 ]}
               />
@@ -362,6 +444,7 @@ function Trades({ report }: { report: BacktestReport }) {
   const locale = useLocale();
   const [shown, setShown] = useState(TRADES_SHOWN);
   const kept = report.trades.length;
+  const portfolio = report.holdings.length > 0;
   if (!kept) {
     return (
       <p className="text-sm" style={muted}>
@@ -379,8 +462,9 @@ function Trades({ report }: { report: BacktestReport }) {
       <div className="-mx-5 overflow-x-auto">
         <table className="w-full text-sm" aria-label={word('label')}>
           <Head
-            left={3}
+            left={portfolio ? 4 : 3}
             columns={[
+              ...(portfolio ? [t('desk:backtests.holdings.symbol')] : []),
               word('side'),
               word('entry'),
               word('exit'),
@@ -397,7 +481,8 @@ function Trades({ report }: { report: BacktestReport }) {
               .slice(0, shown)
               .map((trade, i) => (
                 <tr key={i} className="border-b last:border-b-0" style={edge}>
-                  <td className="px-3 py-2 pl-5">{word(trade.side)}</td>
+                  {portfolio ? <td className="px-3 py-2 pl-5 font-medium">{trade.symbol}</td> : null}
+                  <td className="px-3 py-2 first:pl-5">{word(trade.side)}</td>
                   <td className="whitespace-nowrap px-3 py-2">{formatDay(trade.entry_time, locale)}</td>
                   <td className="whitespace-nowrap px-3 py-2">{formatDay(trade.exit_time, locale)}</td>
                   <td className={TD}>{plainPrice(trade.entry_price, locale)}</td>
@@ -490,7 +575,8 @@ function SettingsView({ report }: { report: BacktestReport }) {
     [word('data'), report.source],
     [word('bars'), money(report.bars, locale)],
     [word('capital'), money(s.capital, locale)],
-    [word('exposure'), word('exposureValue', { value: pct(s.exposure * 100, locale) })],
+    ...(report.rebalance ? [[word('rebalance'), word(`rebalances.${report.rebalance}`)] as [string, string]] : []),
+    [word(report.holdings.length ? 'exposureMost' : 'exposure'), word('exposureValue', { value: pct(s.exposure * 100, locale) })],
     ...(s.risk === null ? [] : [[word('risk'), word('riskValue', { value: pct(s.risk * 100, locale) })] as [string, string]]),
     [word('fee'), word('bps', { value: String(s.fee_bps) })],
     [word('slippage'), word('bps', { value: String(s.slippage_bps) })],
@@ -501,18 +587,20 @@ function SettingsView({ report }: { report: BacktestReport }) {
   return (
     <div className="grid gap-8 text-sm leading-6 lg:grid-cols-2">
       <div className="flex flex-col gap-6">
-        <Block title={word('inputs')}>
-          <ul className="space-y-1">
-            {report.inputs.map((input) => (
-              <li key={`${input.kind}:${input.name}`} className="flex gap-3">
-                <span className="w-20 shrink-0" style={muted}>
-                  {t(`desk:backtests.kind.${input.kind}`)}
-                </span>
-                <span style={strong}>{input.name}</span>
-              </li>
-            ))}
-          </ul>
-        </Block>
+        {report.inputs.length ? (
+          <Block title={word('inputs')}>
+            <ul className="space-y-1">
+              {report.inputs.map((input) => (
+                <li key={`${input.kind}:${input.name}`} className="flex gap-3">
+                  <span className="w-20 shrink-0" style={muted}>
+                    {t(`desk:backtests.kind.${input.kind}`)}
+                  </span>
+                  <span style={strong}>{input.name}</span>
+                </li>
+              ))}
+            </ul>
+          </Block>
+        ) : null}
         <Block title={word('params')}>
           {params.length ? (
             <ul className="space-y-1">

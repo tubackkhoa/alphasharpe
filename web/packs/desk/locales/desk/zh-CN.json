@@ -324,7 +324,8 @@
     "starters": {
       "technical": "回测黄金 50/200 日均线交叉策略，止损 3 倍 ATR，时间跨度 15 年",
       "macro": "回测仅在美国失业率低于其 12 个月均值时持有标普 500",
-      "both": "回测仅在 VIX 低于 25 时买入纳斯达克回调（RSI 低于 35 且高于 200 日均线）"
+      "both": "回测仅在 VIX 低于 25 时买入纳斯达克回调（RSI 低于 35 且高于 200 日均线）",
+      "portfolio": "按当前持仓回测我的投资组合，每月再平衡，并与标普 500 比较"
     },
     "kind": {
       "technical": "技术",
@@ -358,14 +359,14 @@
       "sharpeSub": "可能区间 {{low}} 至 {{high}}",
       "sharpeHelp": "每单位风险的年化收益。该区间是在现有历史长度下，真实值有 95% 概率所在的范围。",
       "drawdown": "最大回撤",
-      "drawdownSub": "买入持有 {{value}}",
+      "drawdownSub": "{{name}} {{value}}",
       "win": "胜率",
       "winSub_one": "{{count}} 笔交易",
       "winSub_other": "{{count}} 笔交易",
       "profitFactor": "盈利因子",
       "profitFactorSub": "总盈利除以总亏损",
       "cagr": "年化增长",
-      "cagrSub": "买入持有 {{value}}"
+      "cagrSub": "{{name}} {{value}}"
     },
     "chart": {
       "label": "测试期间的净值、回撤和价格",
@@ -375,7 +376,9 @@
       "price": "价格",
       "long": "买入",
       "short": "做空",
-      "exit": "平仓"
+      "exit": "平仓",
+      "equalSplit": "等权买入持有",
+      "invested": "投资比例"
     },
     "results": {
       "title": "结果",
@@ -399,7 +402,9 @@
       "max_losses_in_a_row": "最多连败",
       "average_bars_held": "平均持仓K线数",
       "long": "做多交易（胜率）",
-      "short": "做空交易（胜率）"
+      "short": "做空交易（胜率）",
+      "rebalances": "再平衡次数",
+      "turnover_pct": "年化换手率"
     },
     "periods": {
       "title": "在未用于调参的数据上是否依然有效？",
@@ -470,12 +475,32 @@
       "data": "价格数据",
       "bars": "测试K线数",
       "file": "代码",
-      "fills": "信号在K线收盘时读取，在下一根K线开盘时成交。"
+      "fills": "信号在K线收盘时读取，在下一根K线开盘时成交。",
+      "rebalance": "再平衡",
+      "exposureMost": "最高投资比例",
+      "rebalances": {
+        "bar": "每根K线",
+        "change": "目标变动时",
+        "week": "每周",
+        "month": "每月",
+        "quarter": "每季度",
+        "year": "每年"
+      }
     },
     "actions": {
       "improve": "在聊天中继续改进",
       "improvePrompt": "看看我在 {{symbol}} 上的回测“{{name}}”。它在哪里赚钱、在哪里亏钱？接下来最值得测试的一项改动是什么？",
       "delete": "删除"
+    },
+    "holdings": {
+      "title": "持仓",
+      "symbol": "品种",
+      "weight": "平均权重",
+      "profit": "贡献盈亏",
+      "return": "自身收益率",
+      "volatility": "自身年化波动率",
+      "correlation": "相关性",
+      "correlationHelp": "每日收益的同步程度：1 表示完全同步，0 表示无关，低于 0 表示反向。若所有持仓都接近 1，则分散风险的作用很小。"
     }
   }
 }

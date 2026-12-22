@@ -1,9 +1,9 @@
-"""One-instrument backtests on bars, with macro series lined up to the day they
-were known. pandas, numpy and the standard library only: it runs on whatever
+"""Backtests on bars, of one instrument or of a portfolio sharing one account,
+with macro series lined up to the day they were known. pandas, numpy and the standard library only: it runs on whatever
 computer the agent has.
 
 A strategy is a function ``strategy(bars, **params)`` returning a dict. Its
-signal is decided at a bar's close and filled at the next bar's open, so a
+signal, or a portfolio's weights, is decided at a bar's close and filled at the next bar's open, so a
 value of the bar itself is never traded on. ``run`` also calls the strategy
 again on shortened histories and refuses one whose past signals change, which
 is what a look-ahead does.
@@ -28,6 +28,9 @@ OHLC = ["open", "high", "low", "close"]
 MAX_POINTS = 1500
 MAX_TRADES = 2000
 MAX_SWEEP = 200
+MAX_HOLDINGS = 40
+#: More names than this make a correlation grid no one can read.
+MAX_CORRELATED = 15
 #: Fewer daily returns than this and a ratio of them says nothing.
 MIN_RETURNS = 30
 
@@ -58,10 +61,10 @@ def bars(rows: Any, *, symbol: str = "", source: str = "") -> pd.DataFrame:
             str(x) for x in (rows.get("source"), f"({treatment})" if treatment else None) if x
         )
         in_progress = rows.get("in_progress")
-        zone = rows.get("timezone")
+        zone, currency = rows.get("timezone"), str(rows.get("currency") or "")
         rows = rows.get("data")
     else:
-        in_progress, zone = None, None
+        in_progress, zone, currency = None, None, ""
     df = pd.DataFrame(rows).copy()
     if df.empty:
         raise BacktestError("no bars")
@@ -105,7 +108,7 @@ def bars(rows: Any, *, symbol: str = "", source: str = "") -> pd.DataFrame:
             df.index = df.index.normalize()
     elif df.index.tz is None:
         raise BacktestError("intraday times need a UTC offset or a timezone")
-    df.attrs.update(symbol=symbol, source=source, widened=int(off.sum()))
+    df.attrs.update(symbol=symbol, source=source, widened=int(off.sum()), currency=currency)
     return df
 
 
@@ -266,20 +269,33 @@ class Result:
     periods: list[dict[str, Any]] = field(default_factory=list)
     regimes: list[dict[str, Any]] = field(default_factory=list)
     tried: list[dict[str, Any]] = field(default_factory=list)
+    #: What the run is measured against, where it is not the instrument held.
+    benchmark_name: str | None = None
+    #: A portfolio's instruments, what each added, and how they moved together.
+    holdings: list[dict[str, Any]] = field(default_factory=list)
+    correlation: list[list[float | None]] = field(default_factory=list)
+    rebalance: str | None = None
 
     def __str__(self) -> str:
         m = self.metrics
         m = {k: "n/a" if v is None else v for k, v in m.items()}
+        against = self.benchmark_name or ("equal split, held" if self.holdings else "buy and hold")
         lines = [
             f"{self.symbol} {self.timeframe} {_day(self.equity.index[0])} to {_day(self.equity.index[-1])} "
             f"| {self.source or 'source not given'}",
             f"net profit {m['net_profit']:,.0f} ({m['return_pct']}%) | CAGR {m['cagr_pct']}% | "
-            f"buy and hold {m['benchmark_return_pct']}%",
+            f"{against} {m['benchmark_return_pct']}%",
             f"Sharpe {m['sharpe']} (95% {m['sharpe_low']} to {m['sharpe_high']}) | Sortino {m['sortino']} | "
-            f"buy and hold {m['benchmark_sharpe']}",
-            f"max drawdown {m['max_drawdown_pct']}% | buy and hold {m['benchmark_max_drawdown_pct']}%",
+            f"{against} {m['benchmark_sharpe']}",
+            f"max drawdown {m['max_drawdown_pct']}% | {against} {m['benchmark_max_drawdown_pct']}%",
             f"{m['trades']} trades | win rate {m['win_rate_pct']}% | profit factor {m['profit_factor']} | "
             f"average {m['expectancy']} | costs {m['costs']:,.0f} | in the market {m['time_in_market_pct']}%",
+        ]
+        if self.holdings:
+            lines.append(f"rebalanced {m['rebalances']} times ({self.rebalance}) | turnover {m['turnover_pct']}% a year")
+        lines += [
+            f"{h['symbol']}: average weight {h['weight_pct']}%, added {h['profit']:,.0f}, held alone {h['return_pct']}%"
+            for h in self.holdings
         ]
         lines += [
             f"{p['label']}: return {p['return_pct']}%, Sharpe {p['sharpe']}, max drawdown {p['max_drawdown_pct']}%, "
@@ -461,6 +477,270 @@ def _simulate(b: pd.DataFrame, plan: dict[str, Any], s: Settings) -> dict[str, A
     return dict(equity=equity, held=held, trades=trades, both_hit=both_hit, ruined=ruined)
 
 
+# --------------------------------------------------------------- portfolios
+
+
+@dataclass(frozen=True)
+class Panel:
+    """Several instruments on the bars they all have: ``open``, ``high``,
+    ``low`` and ``close`` are frames with one column per symbol."""
+
+    open: pd.DataFrame
+    high: pd.DataFrame
+    low: pd.DataFrame
+    close: pd.DataFrame
+
+    @property
+    def index(self) -> pd.DatetimeIndex:
+        return self.close.index
+
+    @property
+    def symbols(self) -> list[str]:
+        return list(self.close.columns)
+
+    def bars(self, symbol: str) -> pd.DataFrame:
+        """One instrument's bars, for an indicator that reads the whole bar."""
+        return pd.DataFrame({k: getattr(self, k)[symbol] for k in OHLC})
+
+    def each(self, f: Callable[[pd.Series], pd.Series]) -> pd.DataFrame:
+        """``f`` of every instrument's closes, as one frame."""
+        return self.close.apply(f)
+
+    def head(self, n: int) -> Panel:
+        return Panel(*(getattr(self, k).iloc[:n].copy() for k in OHLC))
+
+
+def _panel(data: Mapping[str, pd.DataFrame]) -> Panel:
+    if not 1 <= len(data) <= MAX_HOLDINGS:
+        raise BacktestError(f"{len(data)} instruments; 1 to {MAX_HOLDINGS}")
+    if len({b.index.tz is None for b in data.values()}) > 1 or len({_timeframe(b.index) for b in data.values()}) > 1:
+        raise BacktestError("a portfolio's instruments need one timeframe")
+    index = None
+    for b in data.values():
+        index = b.index if index is None else index.intersection(b.index)
+    if len(index) < 3:
+        raise BacktestError("the instruments share fewer than 3 bars")
+    return Panel(*(pd.DataFrame({str(k): b[c].loc[index] for k, b in data.items()}) for c in OHLC))
+
+
+def _weights(strategy: Strategy, p: Panel, params: Mapping[str, Any]) -> dict[str, Any]:
+    out = strategy(p, **params)
+    if not isinstance(out, Mapping) or "weights" not in out:
+        raise BacktestError('a portfolio strategy returns a dict with at least "weights"')
+    unknown = set(out) - {"weights", "technical", "macro", "regime"}
+    if unknown:
+        raise BacktestError(f"a portfolio strategy's dict has no place for {', '.join(sorted(map(str, unknown)))}")
+    w = out["weights"]
+    if isinstance(w, Mapping):
+        w = pd.DataFrame({k: v for k, v in w.items()}, index=p.index)
+    if not isinstance(w, pd.DataFrame) or not w.index.equals(p.index):
+        raise BacktestError("weights is a dict of symbol to weight, or a frame on the panel's index")
+    if strange := set(w.columns) - set(p.symbols):
+        raise BacktestError(f"weights name {', '.join(sorted(map(str, strange)))}, which the portfolio does not hold")
+    w = w.reindex(columns=p.symbols, fill_value=0.0).astype("float64")
+    ready = w.notna().all(axis=1)
+    inputs: dict[str, list[str]] = {"technical": [], "macro": []}
+    for kind, names in inputs.items():
+        for name, v in (out.get(kind) or {}).items():
+            if not isinstance(v, (pd.Series, pd.DataFrame)) or not v.index.equals(p.index):
+                raise BacktestError(f"{name} is not on the panel's index")
+            has = v.notna() if isinstance(v, pd.Series) else v.notna().all(axis=1)
+            ready &= has.cummax()
+            names.append(str(name))
+    regime = out.get("regime")
+    if regime is not None and not isinstance(regime, pd.Series):
+        regime = pd.Series(np.asarray(regime), index=p.index)
+    return {"weights": w, "ready": ready, "inputs": inputs, "regime": regime}
+
+
+def _check_weights_look_ahead(strategy: Strategy, p: Panel, params: Mapping[str, Any], full: dict[str, Any]) -> None:
+    n = len(p.index)
+    start = int(np.argmax(full["ready"].to_numpy()))
+    for cut in sorted({int(x) for x in np.linspace(start + 2, n - 1, 12)} | {n - 1, n - 2, n - 3}):
+        if cut <= start + 1 or cut >= n:
+            continue
+        was = full["weights"].iloc[start:cut].to_numpy()
+        now = _weights(strategy, p.head(cut), params)["weights"].iloc[start:].to_numpy()
+        differs = ~np.isclose(was, now, rtol=1e-6, atol=1e-9, equal_nan=True).all(axis=1)
+        if differs.any():
+            raise LookAheadError(
+                f"weights on {_day(p.index[start + int(np.argmax(differs))])} change when the bars after "
+                f"{_day(p.index[cut - 1])} are removed, so they use later data."
+            )
+
+
+def _due(index: pd.DatetimeIndex, w: np.ndarray, rebalance: str) -> np.ndarray:
+    """Whether each bar's open trades to the weights of the bar before it."""
+    n = len(index)
+    due = np.zeros(n, dtype=bool)
+    if rebalance == "bar":
+        due[1:] = True
+    elif rebalance == "change":
+        due[2:] = (np.abs(np.diff(w, axis=0)) > 1e-9).any(axis=1)[: n - 2]
+    else:
+        codes = {"week": "W", "month": "M", "quarter": "Q", "year": "Y"}
+        if rebalance not in codes:
+            raise BacktestError(f"rebalance is one of {', '.join([*codes, 'bar', 'change'])}, not {rebalance!r}")
+        period = (index.tz_localize(None) if index.tz is not None else index).to_period(codes[rebalance]).asi8
+        due[1:] = np.diff(period) != 0
+    due[1] = True
+    return due
+
+
+def _simulate_portfolio(p: Panel, plan: dict[str, Any], s: Settings, rebalance: str) -> dict[str, Any]:
+    index, names = p.index, p.symbols
+    n, k = len(index), len(names)
+    o, c = p.open.to_numpy(), p.close.to_numpy()
+    w = plan["weights"].to_numpy()
+    if np.isnan(w).any():
+        raise BacktestError(f"weights are missing on {_day(index[int(np.argmax(np.isnan(w).any(axis=1)))])}")
+    gross = np.abs(w).sum(axis=1)
+    if gross.max() > s.exposure + 1e-6:
+        raise BacktestError(
+            f"weights add up to {gross.max():.2f} on {_day(index[int(gross.argmax())])}, above exposure={s.exposure}: "
+            "scale them down, or raise exposure to test leverage"
+        )
+    due = _due(index, w, rebalance)
+    days = index.to_series().diff().dt.total_seconds().fillna(0).to_numpy() / 86_400
+    cost_rate, carry = (s.fee_bps + s.slippage_bps) / 1e4, s.financing_pct / 100 / 365
+
+    cash, units = s.capital, np.zeros(k)
+    equity, held = np.empty(n), np.zeros(n, dtype=bool)
+    weight_held, invested = np.zeros(k), np.zeros(n)
+    #: One entry per holding from the day it is opened to the day it is closed or turns.
+    book: list[dict[str, Any] | None] = [None] * k
+    trades: list[dict[str, Any]] = []
+    profit, traded, rebalances = np.zeros(k), 0.0, 0
+    ruined = False
+
+    def move(j: int, i: int, to: float, price: float, reason: str) -> None:
+        nonlocal cash, traded
+        step = to - units[j]
+        cost = abs(step) * price * cost_rate
+        cash -= step * price + cost
+        traded += abs(step) * price
+        profit[j] -= step * price + cost
+        lot = book[j]
+        if lot is None:
+            lot = book[j] = dict(side=np.sign(to), at=i, price=price, units=0.0, flow=0.0, costs=0.0, equity=worth)
+        lot["flow"] -= step * price + cost
+        lot["costs"] += cost
+        lot["units"] = max(lot["units"], abs(to))
+        units[j] = to
+        if to == 0:
+            trades.append(
+                {
+                    "symbol": names[j], "side": "long" if lot["side"] > 0 else "short", "entry_at": lot["at"],
+                    "entry_price": lot["price"], "exit_at": i, "exit_price": price, "units": lot["units"],
+                    "pnl": lot["flow"], "costs": lot["costs"], "return_pct": 100 * lot["flow"] / lot["equity"],
+                    "reason": reason,
+                }
+            )
+            book[j] = None
+
+    for i in range(n):
+        if i and units.any():
+            charge = np.abs(units) * c[i - 1] * carry * days[i]
+            cash -= charge.sum()
+            profit -= charge
+            for j in np.flatnonzero(charge):
+                book[j]["flow"] -= charge[j]
+                book[j]["costs"] += charge[j]
+        if i and due[i] and not ruined:
+            worth = cash + float(units @ o[i])
+            target = w[i - 1] * worth / o[i]
+            # A change too small to matter is drift the next rebalance will meet.
+            moves = [j for j in range(k) if abs(target[j] - units[j]) * o[i, j] > 1e-6 * worth or (not target[j] and units[j])]
+            rebalances += bool(moves)
+            for j in moves:
+                if units[j] and target[j] and np.sign(target[j]) != np.sign(units[j]):
+                    move(j, i, 0.0, o[i, j], "signal")
+                move(j, i, float(target[j]), o[i, j], "signal")
+        value = units * c[i]
+        total = cash + float(value.sum())
+        if total <= 0 and units.any():
+            worth = max(total, 1.0)
+            for j in np.flatnonzero(units):
+                move(j, i, 0.0, c[i, j], "ruin")
+            ruined, equity[i:] = True, max(cash, 0.0)
+            break
+        held[i] = bool(units.any())
+        if held[i]:
+            weight_held += np.abs(value) / total
+            invested[i] = 100 * np.abs(value).sum() / total
+        if i == n - 1:
+            worth = total
+            for j in np.flatnonzero(units):
+                move(j, i, 0.0, c[i, j], "end")
+            total = cash
+        equity[i] = total
+    trades.sort(key=lambda t: (t["exit_at"], t["entry_at"]))
+    return dict(equity=equity, held=held, trades=trades, ruined=ruined, profit=profit, invested=invested,
+                weight=weight_held / max(int(held.sum()), 1), traded=traded, rebalances=rebalances)
+
+
+def _run_portfolio(
+    data: Mapping[str, pd.DataFrame], strategy: Strategy, params: dict[str, Any], s: Settings, rebalance: str,
+    benchmark: pd.DataFrame | None, split: str | None, tried: Sequence[Mapping[str, Any]], symbol: str, source: str,
+    checked: bool,
+) -> Result:
+    if s.risk is not None:
+        raise BacktestError("risk sizing is for one instrument; a portfolio's sizes are its weights")
+    p = _panel(data)
+    plan = _weights(strategy, p, params)
+    if not plan["ready"].any():
+        raise BacktestError("no bar has every input: get more history or a series that overlaps the bars")
+    if not checked:
+        _check_weights_look_ahead(strategy, p, params, plan)
+    first = int(np.argmax(plan["ready"].to_numpy()))
+    if len(p.index) - first < 3:
+        raise BacktestError("fewer than 3 bars are left once every input has a value: get more history")
+    p = Panel(*(getattr(p, k).iloc[first:] for k in OHLC))
+    for key in ("weights", "regime"):
+        if plan[key] is not None:
+            plan[key] = plan[key].iloc[first:]
+    sim = _simulate_portfolio(p, plan, s, rebalance)
+    index, close = p.index, p.close
+    years = max((index[-1] - index[0]).days / 365.25, 1e-9)
+    equal = (close / close.iloc[0]).mean(axis=1)
+    returns = close.pct_change()
+    moved = returns.corr().to_numpy() if 2 <= len(p.symbols) <= MAX_CORRELATED and len(index) > MIN_RETURNS else []
+    currencies = sorted({b.attrs.get("currency") for b in data.values()} - {"", None})
+    sources = list(dict.fromkeys(b.attrs.get("source") for b in data.values() if b.attrs.get("source")))
+    names = p.symbols
+    attrs = {
+        "symbol": (", ".join(names[:4]) + (f" +{len(names) - 4}" if len(names) > 4 else ""))[:64],
+        "source": ", ".join(sources)[:200],
+        "currencies": " and ".join(currencies) if len(currencies) > 1 else "",
+        "widened": sum(b.attrs.get("widened", 0) for b in data.values()),
+    }
+    return _measure(
+        pd.Series(sim["invested"], index=index), attrs, sim, plan, s, params=params, split=split, tried=tried,
+        symbol=symbol, source=source,
+        held_against=equal if benchmark is None else _rebase(benchmark, index),
+        benchmark_name=_benchmark_name(benchmark),
+        more={
+            "rebalances": sim["rebalances"],
+            # One side of the trading, against the average account.
+            "turnover_pct": _r(100 * sim["traded"] / 2 / float(np.mean(sim["equity"])) / years, 1)
+            if np.mean(sim["equity"]) > 0 else None,
+        },
+        holdings=[
+            {
+                "symbol": name,
+                "weight_pct": _r(100 * sim["weight"][j], 1),
+                "profit": _r(sim["profit"][j]),
+                "return_pct": _r(100 * (close[name].iloc[-1] / close[name].iloc[0] - 1)),
+                "volatility_pct": _r(100 * float(returns[name].std()) * math.sqrt((len(index) - 1) / years)),
+                "trades": sum(t["symbol"] == name for t in sim["trades"]),
+            }
+            for j, name in enumerate(names)
+        ],
+        correlation=[[_r(x) for x in row] for row in moved],
+        rebalance=rebalance,
+    )
+
+
 # ---------------------------------------------------------------- measures
 
 
@@ -554,9 +834,11 @@ def _timeframe(index: pd.DatetimeIndex) -> str:
 
 
 def run(
-    b: pd.DataFrame,
+    b: pd.DataFrame | Mapping[str, pd.DataFrame],
     strategy: Strategy,
     *,
+    rebalance: str | None = None,
+    benchmark: pd.DataFrame | None = None,
     params: Mapping[str, Any] | None = None,
     split: str | None = None,
     tried: Sequence[Mapping[str, Any]] = (),
@@ -565,7 +847,14 @@ def run(
     _checked: bool = False,
     **settings: Any,
 ) -> Result:
-    """Backtest ``strategy`` on ``b``.
+    """Backtest ``strategy`` on ``b``: one instrument's bars, or a dict of them
+    by symbol for a portfolio, whose strategy takes a ``Panel`` and returns
+    ``weights`` in place of ``signal``.
+
+    ``rebalance`` (portfolio only) is when weights are traded back to target:
+    ``month`` (the default), ``week``, ``quarter``, ``year``, ``bar``, or
+    ``change`` for only when a target moves. ``benchmark`` is bars to compare
+    with; the default is holding the instrument, or an equal split of them.
 
     ``split`` is a date the parameters were not chosen past: the result is also
     measured before and after it. ``tried`` is what ``sweep`` returned when the
@@ -573,6 +862,10 @@ def run(
     """
     params = dict(params or {})
     s = Settings(**settings)
+    if isinstance(b, Mapping):
+        return _run_portfolio(b, strategy, params, s, rebalance or "month", benchmark, split, tried, symbol, source, _checked)
+    if rebalance is not None:
+        raise BacktestError("rebalance is for a portfolio: pass a dict of bars by symbol")
     plan = _signal(strategy, b, params)
     if not plan["ready"].any():
         raise BacktestError("no bar has every input: get more history or a series that overlaps the bars")
@@ -587,8 +880,40 @@ def run(
         if plan[key] is not None:
             plan[key] = plan[key].iloc[first:]
     sim = _simulate(b, plan, s)
-    equity = pd.Series(sim["equity"], index=b.index)
-    benchmark = s.capital * b["close"] / b["close"].iloc[0]
+    return _measure(
+        b["close"], b.attrs, sim, plan, s, params=params, split=split, tried=tried, symbol=symbol, source=source,
+        held_against=_rebase(benchmark, b.index) if benchmark is not None else b["close"],
+        benchmark_name=_benchmark_name(benchmark),
+    )
+
+
+def _benchmark_name(benchmark: pd.DataFrame | None) -> str | None:
+    return None if benchmark is None else str(benchmark.attrs.get("symbol") or "the benchmark")
+
+
+def _rebase(benchmark: pd.DataFrame, index: pd.DatetimeIndex) -> pd.Series:
+    """The benchmark's closes on the run's bars, each no later than its bar."""
+    if (benchmark.index.tz is None) != (index.tz is None):
+        raise BacktestError("the benchmark's bars are daily and the run's are not, or the other way round")
+    out = benchmark["close"].reindex(index, method="ffill")
+    if out.isna().any():
+        raise BacktestError(
+            f"the benchmark starts on {_day(benchmark.index[0])}, after the run does ({_day(index[0])}): "
+            "give it more history, or cut the bars to start with it"
+        )
+    return out
+
+
+def _measure(
+    third: pd.Series, attrs: Mapping[str, Any], sim: dict[str, Any], plan: dict[str, Any], s: Settings, *,
+    params: Mapping[str, Any], split: str | None, tried: Sequence[Mapping[str, Any]], symbol: str, source: str,
+    held_against: pd.Series, benchmark_name: str | None, more: Mapping[str, Any] | None = None, **portfolio: Any,
+) -> Result:
+    """A simulated run as its figures. ``third`` is the series drawn under the
+    equity: the price, or a portfolio's invested share."""
+    index = third.index
+    equity = pd.Series(sim["equity"], index=index)
+    benchmark = s.capital * held_against / held_against.iloc[0]
     trades = sim["trades"]
 
     ours = _ratios(equity, s.capital, s.risk_free_pct)
@@ -599,7 +924,7 @@ def run(
     worst = float((peak - money).max())
     longest = 0
     since = None
-    for t, is_under in zip(b.index, under):
+    for t, is_under in zip(index, under):
         since = (since or t) if is_under else None
         longest = max(longest, (t - since).days if since is not None else 0)
     net = float(money[-1] - s.capital)
@@ -612,16 +937,17 @@ def run(
         **_trade_stats(trades),
         "time_in_market_pct": _r(100 * sim["held"].mean(), 1),
         **{f"benchmark_{k}": theirs[k] for k in ("return_pct", "cagr_pct", "sharpe", "max_drawdown_pct")},
+        **(more or {}),
     }
 
     periods = []
     if split is not None:
         cut = pd.Timestamp(split)
-        cut = cut.tz_localize("UTC") if b.index.tz is not None and cut.tz is None else cut
-        at = int(b.index.searchsorted(cut))
-        if at < 3 or len(b) - at < 3:
+        cut = cut.tz_localize("UTC") if index.tz is not None and cut.tz is None else cut
+        at = int(index.searchsorted(cut))
+        if at < 3 or len(index) - at < 3:
             raise BacktestError(f"split {split} leaves one side with fewer than 3 bars")
-        for label, a, z in (("in_sample", 0, at), ("out_of_sample", at, len(b))):
+        for label, a, z in (("in_sample", 0, at), ("out_of_sample", at, len(index))):
             start = s.capital if a == 0 else float(money[a - 1])
             stats = _ratios(equity.iloc[a:z], start, s.risk_free_pct) if start > 0 else {}
             opened = [t for t in trades if a <= t["entry_at"] < z]
@@ -634,25 +960,27 @@ def run(
                 }
             )
 
-    regimes = _regimes(plan["regime"], equity, b["close"], s) if plan["regime"] is not None else []
+    regimes = _regimes(plan["regime"], equity, benchmark, s) if plan["regime"] is not None else []
     inputs = [{"kind": kind, "name": name} for kind, group in plan["inputs"].items() for name in group]
     return Result(
-        symbol=symbol or b.attrs.get("symbol", ""),
-        source=source or b.attrs.get("source", ""),
-        timeframe=_timeframe(b.index),
+        symbol=symbol or attrs.get("symbol", ""),
+        source=source or attrs.get("source", ""),
+        timeframe=_timeframe(index),
         params={k: _plain(v) for k, v in params.items()},
         settings=s,
         equity=equity,
         benchmark=benchmark,
-        price=b["close"],
+        price=third,
         trades=trades,
         metrics=metrics,
         inputs=inputs,
-        warnings=_warnings(b, sim, metrics, s, split, tried),
+        warnings=_warnings(index, attrs, sim, metrics, s, split, tried, bool(portfolio)),
         split=split,
         periods=periods,
         regimes=regimes,
         tried=[dict(t) for t in tried],
+        benchmark_name=benchmark_name,
+        **portfolio,
     )
 
 
@@ -681,32 +1009,35 @@ def _regimes(labels: pd.Series, equity: pd.Series, close: pd.Series, s: Settings
     return out
 
 
-def _warnings(b: pd.DataFrame, sim: dict[str, Any], m: dict[str, Any], s: Settings, split: str | None,
-              tried: Sequence[Any]) -> list[str]:
+def _warnings(index: pd.DatetimeIndex, attrs: Mapping[str, Any], sim: dict[str, Any], m: dict[str, Any], s: Settings,
+              split: str | None, tried: Sequence[Any], portfolio: bool) -> list[str]:
     out = []
     if sim["ruined"]:
         out.append("The account was wiped out before the end of the test.")
-    if m["trades"] < 30:
+    # A portfolio's holdings are not separate bets, so their number says little.
+    if m["trades"] < 30 and not portfolio:
         out.append(f"Only {m['trades']} trades: too few to tell skill from luck.")
     if m["sharpe_low"] is not None and m["sharpe_low"] <= 0 < m["sharpe"]:
         out.append("The Sharpe ratio's 95% range includes zero.")
-    if (b.index[-1] - b.index[0]).days < 730:
+    if (index[-1] - index[0]).days < 730:
         out.append("Less than two years of history: one market regime at most.")
     if len(tried) > 1 and split is None:
         out.append(f"{len(tried)} parameter sets were tried on the same data, with none held back to check the choice.")
     elif len(tried) > 1:
         out.append(f"The parameters are the pick of {len(tried)} sets; judge them by the out-of-sample part.")
-    if sim["both_hit"]:
+    if sim.get("both_hit"):
         out.append(f"{sim['both_hit']} bars touched both stop and target; the stop was assumed to fill first.")
-    if b.attrs.get("widened"):
-        out.append(f"{b.attrs['widened']} price bars opened or closed outside their own high and low and were widened to fit.")
+    if attrs.get("currencies"):
+        out.append(f"Prices are in {attrs['currencies']} and are not converted, so exchange-rate moves are left out.")
+    if attrs.get("widened"):
+        out.append(f"{attrs['widened']} price bars opened or closed outside their own high and low and were widened to fit.")
     if s.fee_bps + s.slippage_bps == 0:
         out.append("Fees and slippage are set to zero.")
     return out
 
 
 def sweep(
-    b: pd.DataFrame, strategy: Strategy, grid: Mapping[str, Sequence[Any]], *, split: str, **settings: Any
+    b: pd.DataFrame | Mapping[str, pd.DataFrame], strategy: Strategy, grid: Mapping[str, Sequence[Any]], *, split: str, **settings: Any
 ) -> list[dict[str, Any]]:
     """Every combination in ``grid``, best in-sample Sharpe first. Choose by
     the in-sample figures alone; the out-of-sample ones are there to judge the
@@ -790,6 +1121,10 @@ def record(result: Result, *, name: str, rules: str, notes: str = "", file_path:
         "split": result.split,
         "periods": result.periods,
         "regimes": result.regimes,
+        "benchmark": result.benchmark_name,
+        "holdings": result.holdings,
+        "correlation": result.correlation,
+        "rebalance": result.rebalance,
         "tried": result.tried[:MAX_SWEEP],
         "warnings": result.warnings,
         "points": [[_epoch(index[i]), _r(eq[i]), _r(bench[i]), _r(price[i], 6)] for i in at],
@@ -799,6 +1134,7 @@ def record(result: Result, *, name: str, rules: str, notes: str = "", file_path:
         ],
         "trades": [
             {
+                **({"symbol": t["symbol"]} if "symbol" in t else {}),
                 "side": t["side"],
                 "entry_time": _epoch(index[t["entry_at"]]),
                 "entry_price": _r(t["entry_price"], 6),
