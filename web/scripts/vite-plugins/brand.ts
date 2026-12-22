@@ -9,7 +9,12 @@
 // written over public's copy at the same path, so index.html's icon links and
 // the theme's swap of them need no change, and `<file>.svg?mark` reads the
 // outline of a logo for the components that draw it inline in currentColor.
+//
+// A brand folder may also hold `social.png` (1200 by 630) with `social.json`:
+// the picture and words a chat app or a social site shows for a link to the
+// product. Both or neither; without them the page carries no such tags.
 
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { searchForWorkspaceRoot, type Plugin } from 'vite';
@@ -68,6 +73,53 @@ export function withTitle(html: string, name: string | undefined): string {
   return html.replace(TITLE, () => `<title>${escapeHtml(name)}</title>`);
 }
 
+export interface SocialCard {
+  /** Where the product is served. A crawler takes no relative address. */
+  origin: string;
+  description: string;
+  /** What the picture shows, in words. */
+  alt: string;
+}
+
+/**
+ * index.html with the tags link previews are made from. `version` names the
+ * picture's content, since the sites that fetch it keep their copy by address.
+ * There is no og:url: every route serves this one page, and naming the root
+ * would file a link to a shared page under the home page.
+ */
+export function withSocial(html: string, name: string, card: SocialCard, version: string): string {
+  const image = `${new URL(card.origin).origin}/social.png?v=${version}`;
+  const tags: [attr: 'name' | 'property', key: string, content: string][] = [
+    ['name', 'description', card.description],
+    ['property', 'og:type', 'website'],
+    ['property', 'og:site_name', name],
+    ['property', 'og:title', name],
+    ['property', 'og:description', card.description],
+    ['property', 'og:image', image],
+    ['property', 'og:image:type', 'image/png'],
+    ['property', 'og:image:width', '1200'],
+    ['property', 'og:image:height', '630'],
+    ['property', 'og:image:alt', card.alt],
+    ['name', 'twitter:card', 'summary_large_image'],
+  ];
+  const lines = tags.map(([attr, key, content]) => `<meta ${attr}="${key}" content="${escapeHtml(content).replace(/"/g, '&quot;')}" />`);
+  return html.replace(TITLE, (title) => [title, ...lines].join('\n    '));
+}
+
+/** A brand folder's link preview, or null when it has none. */
+function readSocial(folder: string): { card: SocialCard; image: Buffer; version: string } | null {
+  const [words, picture] = ['social.json', 'social.png'].map((file) => path.join(folder, file));
+  const held = [words, picture].filter((file) => fs.existsSync(file));
+  if (held.length === 0) return null;
+  if (held.length === 1) throw new Error(`[brand] ${folder} has one of social.json and social.png and needs both`);
+  const card = JSON.parse(fs.readFileSync(words, 'utf8')) as SocialCard;
+  for (const key of ['origin', 'description', 'alt'] as const) {
+    if (!card[key]) throw new Error(`[brand] ${words} has no "${key}"`);
+  }
+  const image = fs.readFileSync(picture);
+  return { card, image, version: createHash('sha256').update(image).digest('hex').slice(0, 10) };
+}
+
 /**
  * @param assets `VITE_BRAND_ASSETS`: a folder, relative to `root` unless absolute.
  * @param name `VITE_BRAND_NAME`.
@@ -78,6 +130,8 @@ export function brand(assets: string | undefined, name: string | undefined, root
     const missing = BRAND_FILES.filter((file) => !fs.existsSync(path.join(folder, file)));
     if (missing.length) throw new Error(`[brand] VITE_BRAND_ASSETS=${assets} lacks ${missing.join(', ')}`);
   }
+  const social = folder ? readSocial(folder) : null;
+  if (social && !name) throw new Error('[brand] social.json needs VITE_BRAND_NAME, which titles the preview');
   const art = folder ?? path.resolve(root, 'src/assets/img');
   return {
     name: 'la-brand',
@@ -97,7 +151,11 @@ export function brand(assets: string | undefined, name: string | undefined, root
     },
     transformIndexHtml: {
       order: 'pre',
-      handler: (html, ctx) => (path.basename(ctx.filename) === 'index.html' ? withTitle(html, name) : html),
+      handler: (html, ctx) => {
+        if (path.basename(ctx.filename) !== 'index.html') return html;
+        const titled = withTitle(html, name);
+        return social && name ? withSocial(titled, name, social.card, social.version) : titled;
+      },
     },
     // public/ is copied into the output before the bundle is written, so a
     // file emitted at the same path replaces its copy.
@@ -106,6 +164,7 @@ export function brand(assets: string | undefined, name: string | undefined, root
       for (const file of SERVED) {
         this.emitFile({ type: 'asset', fileName: file, source: fs.readFileSync(path.join(folder, file)) });
       }
+      if (social) this.emitFile({ type: 'asset', fileName: 'social.png', source: social.image });
     },
     configureServer(server) {
       if (!folder) return;
