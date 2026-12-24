@@ -1,13 +1,13 @@
 ---
 name: goldman-marquee
-description: "Goldman Sachs Marquee data read in code: GIR forecasts (GDP, inflation, policy rates, FX, gold, oil, metals), GS indicators (Financial Conditions Index, Risk Appetite Indicator, Current Activity Indicator, MAP data surprises, Equity Risk Barometer, GSDEER/GSFEER FX fair value, fund positioning), GS FX spot and forwards, swap, swaption and cross-currency curves, GS baskets. Triggers on Goldman, GS, GIR or Marquee, GS forecasts, financial conditions, risk appetite, activity nowcast, FX fair value."
+description: "Goldman Sachs Marquee data read in code: GIR forecasts (GDP, inflation, policy rates, FX, gold, oil, metals), GS indicators (Financial Conditions Index, Risk Appetite Indicator, Current Activity Indicator, MAP data surprises, Equity Risk Barometer, GSDEER/GSFEER FX fair value, fund positioning), GS FX spot and forwards, swap, swaption and cross-currency curves, GS baskets, and Goldman's view of single stocks (analyst rating, Conviction List, factor percentiles, M&A rank, thematic betas, ESG). Triggers on Goldman, GS, GIR or Marquee, GS forecasts, what Goldman rates a stock, financial conditions, risk appetite, activity nowcast, FX fair value."
 ---
 
 # Goldman Sachs Marquee
 
 Marquee is reached through the `gs_marquee` server, always from code. A dataset read can return thousands of rows. Keep them in the sandbox: load them into pandas there, and print only the numbers the answer uses. The model should never see a raw read.
 
-Marquee holds macro, FX, rates, commodities and GS baskets for this deployment. Single stocks are not in its asset store: take equities from the built-in market data servers.
+Marquee holds macro, FX, rates, commodities, GS baskets and Goldman's research on single stocks for this deployment. Take stock prices and company financials from the built-in market data servers.
 
 ## Find, check, read, reduce
 
@@ -45,7 +45,7 @@ print("level", wide.iloc[-1].round(2).to_dict(), "| 1m change", (wide.iloc[-1] -
 
 ## Which dataset answers what
 
-Checked against this deployment's app on 2026-12-15. `search_datasets` shows what is readable today.
+Checked against this deployment's app on 2026-12-24. `search_datasets` shows what is readable today.
 
 | Question | Dataset | Filter | Value |
 |---|---|---|---|
@@ -61,9 +61,32 @@ Checked against this deployment's app on 2026-12-15. `search_datasets` shows wha
 | Bond fund positioning | `RATES_INDICATORS_V1_STANDARD` | `geographyId` `US`; `metricName` `fund_positioning_indicator`, ... | `metricValue` |
 | FX spot, forward points | `FXSPOT_STANDARD`, `FXFORWARDPOINTS_STANDARD` | `assetId` (EURUSD, USDJPY and their inverses) | `spot`, `forwardPoint` |
 | Swap curves, cross-currency basis, swaption vol | `SWAPRATES_STANDARD`, `IR_XC2`, `IR_SWAPTION_VOLS_V1_STANDARD` | `assetId` (`describe_dataset` lists the curves), `tenor` | `rate`, `basis`, `impliedNormalVolatility` |
+| Goldman's rating of a stock, with percentiles and M&A rank | `get_stock_ratings(stocks=[...])`; daily history in `RATINGS_CL` | `bbid` | `rating`, `convictionList` |
+| A stock's sensitivity to GS themes | `THEMATIC_FACTOR_BETAS_V2_STANDARD` | `bbid`; about 300 baskets a day, `basketBbid` names each | `beta` |
+| A stock's ESG metrics (updated every few months: read a year by `start`, since `latest=True` looks back only weeks and returns nothing) | `ESG_DETAILED_METRICS` | `bbid`; `metricName` | `value`, unit in `valueUnit` |
+| Index valuation: P/E, P/B, EPS, ROE, dividend yield | `EQUITY_INDEX_FUNDAMENTALS` | `bbid` (`SPX`, `MXCH`, ...); `metric`, `period` `1y`, `periodDirection` `forward` or `trailing` | `value` |
+| The same for a GS basket | `BASKET_FUNDAMENTALS` | `bbid` of the basket; `metric`, `period`, `periodDirection` | `value` |
+| Economic mood on social media | `GS_SOCIAL_MEDIA_ECONOMIC_SENTIMENT_INDEX_V1_STANDARD` | `geographyId` | `metricValue` |
+| Cross-Strait (Taiwan) risk | `CROSS_STRAIT_RISK_BAROMETER_V1_STANDARD` | `geographyId` `TW` | `metricValue` |
 | GS thematic and flagship baskets | `GSCB_FLAGSHIP`, `CUSTOM_BASKETS_LEVELS`; members via `get_basket_constituents` | `assetId` | `closePrice` |
 
+## Goldman on a stock
+
+```python
+from tools.gs_marquee import get_stock_ratings
+res = get_stock_ratings(stocks=["NVDA US", "SAP GY", "7203 JT"])
+for s in res["data"]:
+    print(s["bbid"], s["rating"], s["conviction_list"], "| was", s["previous_rating"], "until", s["rating_changed"], "| integrated", s["integrated"])
+print("no listing for", res["unresolved"])
+```
+
+- A null `rating` means Goldman does not cover the stock: say that, never "Neutral".
+- Percentiles compare a stock with Goldman's Americas coverage, so they are null outside the US and Canada. `integrated` is the average of growth, returns and cheapness; a higher `multiple` is a more expensive stock.
+- Price targets, estimates and factor risk models are not in this app's entitlement.
+
 ## Traps
+
+- A date range over a set with many keys fills the row cap: filter `metric`, `period` and `periodDirection` in the fundamentals sets.
 
 - GIR quotes FX forecasts and fair values against the dollar: `USDEUR` is 1/EURUSD and `USDGBP` is 1/GBPUSD. Invert them before comparing with spot quoted the other way.
 - The forecast sets mix horizons (`3m`, `12m`), calendar months (`2027M3`), quarters and years in one column. Pick one family, and state which one you used.

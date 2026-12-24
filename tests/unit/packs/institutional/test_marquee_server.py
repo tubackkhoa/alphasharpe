@@ -124,7 +124,7 @@ def test_docstrings_keep_the_agent_contract():
         if isinstance(node, ast.AsyncFunctionDef)
         and any(getattr(d, "func", None) is not None for d in node.decorator_list)
     ]
-    assert len(tools) == 7
+    assert len(tools) == 8
     for node in tools:
         doc = ast.get_docstring(node) or ""
         assert re.search(r"^Returns:\n\s+dict:", doc, re.MULTILINE), node.name
@@ -189,3 +189,59 @@ def test_the_persons_own_keys_win_over_the_deployments(server, monkeypatch, tmp_
     monkeypatch.delenv("GS_MARQUEE_CLIENT_ID")
     monkeypatch.delenv("GS_MARQUEE_CLIENT_SECRET")
     assert server._credentials() is None
+
+
+def _security(gsid, bbid, bcid, country):
+    ticker = bbid.split()[0]
+    return {
+        "name": f"{bbid} listing",
+        "identifiers": {"gsid": gsid, "bbid": bbid, "bcid": bcid, "ticker": ticker},
+        "classifications": {"countryCode": country},
+        "product": {"name": f"{ticker} CORP"},
+    }
+
+
+@pytest.mark.asyncio
+async def test_a_stock_is_rated_from_its_own_listing_and_an_uncovered_one_is_null(server):
+    today = server.date.today()
+    day = lambda back: (today - server.timedelta(days=back)).isoformat()  # noqa: E731
+    _marquee(
+        server,
+        {
+            ("GET", "/markets/securities"): httpx.Response(
+                200,
+                json={
+                    "results": [
+                        _security(9, "SAP CT", "SAP CN", "CA"),
+                        _security(1, "SAP GY", "SAP GR", "DE"),
+                        _security(2, "SAP UN", "SAP US", "US"),
+                        _security(3, "OLD UN", "OLD US", "US"),
+                    ]
+                },
+            ),
+            ("POST", "/data/RATINGS_CL/query"): httpx.Response(
+                200,
+                json={
+                    "data": [
+                        {"date": day(1), "gsid": "1", "rating": "Buy", "convictionList": True},
+                        {"date": day(40), "gsid": "1", "rating": "Sell", "convictionList": False},
+                        {"date": day(30), "gsid": "1", "rating": "Neutral", "convictionList": False},
+                        {"date": day(20), "gsid": "1", "rating": "Buy", "convictionList": False},
+                        {"date": day(90), "gsid": "3", "rating": "Buy", "convictionList": False},
+                    ]
+                },
+            ),
+            ("POST", "/data/USCANFPP/query"): httpx.Response(200, json={"data": []}),
+            ("POST", "/data/MA_RANK/query"): httpx.Response(
+                200, json={"data": [{"date": day(1), "gsid": "1", "maRank": 3}]}
+            ),
+        },
+    )
+    out = await server.get_stock_ratings(["sap gy", "SAP", "OLD US", "NOPE LN"])
+    german, american, dropped = out["data"]
+    assert (german["gsid"], german["rating"], german["conviction_list"]) == ("1", "Buy", True)
+    assert (german["previous_rating"], german["rating_changed"]) == ("Neutral", day(20))
+    assert german["ma_rank"] == 3 and german["growth"] is None
+    assert american["gsid"] == "2" and american["rating"] is None
+    assert dropped["rating"] is None, "coverage ended months ago"
+    assert out["unresolved"] == ["NOPE LN"]
