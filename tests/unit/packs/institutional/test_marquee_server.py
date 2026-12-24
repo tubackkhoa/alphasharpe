@@ -245,3 +245,36 @@ async def test_a_stock_is_rated_from_its_own_listing_and_an_uncovered_one_is_nul
     assert american["gsid"] == "2" and american["rating"] is None
     assert dropped["rating"] is None, "coverage ended months ago"
     assert out["unresolved"] == ["NOPE LN"]
+
+
+@pytest.mark.asyncio
+async def test_a_volatility_set_outside_the_catalog_is_read_from_its_definition(server):
+    """And one Goldman refuses the app costs the catalog nothing."""
+    name = "FXIMPLIEDVOL_STANDARD"
+    definition = {
+        "id": name,
+        "name": "GS FX Implied Volatility",
+        "dimensions": {
+            "timeField": "date",
+            "symbolDimensions": ["assetId"],
+            "nonSymbolDimensions": [{"field": "tenor"}],
+            "measures": [{"field": "impliedVolatility"}, {"field": "updateTime"}],
+        },
+    }
+    rows = [{"date": "2026-12-23", "assetId": "MA1", "tenor": "3m", "impliedVolatility": 0.07}]
+    sent = _marquee(
+        server,
+        {
+            ("GET", "/data/catalog"): httpx.Response(200, json=CATALOG),
+            ("GET", f"/data/datasets/{name}"): httpx.Response(200, json=definition),
+            ("POST", f"/data/{name}/query"): httpx.Response(200, json={"data": rows}),
+            ("POST", "/assets/data/query"): httpx.Response(200, json={"results": []}),
+        },
+    )
+    out = await server.query_dataset(
+        name, {"tenor": "3m"}, start="2026-12-23", fields=["impliedVolatility", "tenor"]
+    )
+    assert out["count"] == 1
+    query = json.loads(next(r for r in sent if r.url.path.endswith(f"{name}/query")).content)
+    assert query["startDate"] == "2026-12-23" and query["fields"] == ["impliedVolatility"]
+    assert set(await server._catalog_entries()) == {"FXFORECASTS", name}

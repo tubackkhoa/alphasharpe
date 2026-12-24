@@ -1,13 +1,13 @@
 ---
 name: goldman-marquee
-description: "Goldman Sachs Marquee data read in code: GIR forecasts (GDP, inflation, policy rates, FX, gold, oil, metals), GS indicators (Financial Conditions Index, Risk Appetite Indicator, Current Activity Indicator, MAP data surprises, Equity Risk Barometer, GSDEER/GSFEER FX fair value, fund positioning), GS FX spot and forwards, swap, swaption and cross-currency curves, GS baskets, and Goldman's view of single stocks (analyst rating, Conviction List, factor percentiles, M&A rank, thematic betas, ESG). Triggers on Goldman, GS, GIR or Marquee, GS forecasts, what Goldman rates a stock, financial conditions, risk appetite, activity nowcast, FX fair value."
+description: "Goldman Sachs Marquee data read in code: GIR forecasts (GDP, inflation, policy rates, FX, gold, oil, metals), GS indicators (Financial Conditions Index, Risk Appetite Indicator, Current Activity Indicator, MAP data surprises, Equity Risk Barometer, GSDEER/GSFEER FX fair value, fund positioning), GS FX spot and forwards, swap, swaption and cross-currency curves, GS baskets, and Goldman's view of single stocks (analyst rating, Conviction List, factor percentiles, M&A rank, thematic betas, ESG), implied volatility for indices, large US stocks, FX and WTI. Read it when building or checking a trade idea. Triggers on Goldman, GS, GIR or Marquee, GS forecasts, what Goldman rates a stock, financial conditions, risk appetite, activity nowcast, FX fair value."
 ---
 
 # Goldman Sachs Marquee
 
 Marquee is reached through the `gs_marquee` server, always from code. A dataset read can return thousands of rows. Keep them in the sandbox: load them into pandas there, and print only the numbers the answer uses. The model should never see a raw read.
 
-Marquee holds macro, FX, rates, commodities, GS baskets and Goldman's research on single stocks for this deployment. Take stock prices and company financials from the built-in market data servers.
+Marquee holds macro, FX, rates, commodities, GS baskets and Goldman's research on single stocks for this deployment. Take company financials, and stock prices by default, from the built-in market data servers.
 
 ## Find, check, read, reduce
 
@@ -66,6 +66,11 @@ Checked against this deployment's app on 2026-12-24. `search_datasets` shows wha
 | A stock's ESG metrics (updated every few months: read a year by `start`, since `latest=True` looks back only weeks and returns nothing) | `ESG_DETAILED_METRICS` | `bbid`; `metricName` | `value`, unit in `valueUnit` |
 | Index valuation: P/E, P/B, EPS, ROE, dividend yield | `EQUITY_INDEX_FUNDAMENTALS` | `bbid` (`SPX`, `MXCH`, ...); `metric`, `period` `1y`, `periodDirection` `forward` or `trailing` | `value` |
 | The same for a GS basket | `BASKET_FUNDAMENTALS` | `bbid` of the basket; `metric`, `period`, `periodDirection` | `value` |
+| Implied volatility by strike and tenor: 25 indices and ETFs; 49 large US stocks | `EDRVOL_PERCENT_BASELINE`; `EDRVOL_PERCENT_STOCK_BASELINE` | `bbid`, `tenor`, `relativeStrike` (1.0 is at the money), `strikeReference` `forward` (stocks also `spot`) | `impliedVolatility`, a decimal |
+| Fair volatility of a variance swap, 10 indices | `EDRVS_INDEX_STANDARD` | `bbid`, `tenor` | `fairVolatility`, in points |
+| At-the-money FX volatility: EURUSD, USDJPY, AUDUSD | `FXIMPLIEDVOL_STANDARD` | `bbid`, `tenor` | `impliedVolatility` |
+| At-the-money WTI volatility by contract | `COMMODVOL_SHORT` | `bbid` `CL1 Comdty`, `contract` | `impliedVolatility` |
+| Daily closes and volume of stocks and indices worldwide (LSEG) | `TREOD` | `bbid` | `adjustedClosePrice`, `adjustedVolume` |
 | Economic mood on social media | `GS_SOCIAL_MEDIA_ECONOMIC_SENTIMENT_INDEX_V1_STANDARD` | `geographyId` | `metricValue` |
 | Cross-Strait (Taiwan) risk | `CROSS_STRAIT_RISK_BAROMETER_V1_STANDARD` | `geographyId` `TW` | `metricValue` |
 | GS thematic and flagship baskets | `GSCB_FLAGSHIP`, `CUSTOM_BASKETS_LEVELS`; members via `get_basket_constituents` | `assetId` | `closePrice` |
@@ -84,7 +89,37 @@ print("no listing for", res["unresolved"])
 - Percentiles compare a stock with Goldman's Americas coverage, so they are null outside the US and Canada. `integrated` is the average of growth, returns and cheapness; a higher `multiple` is a more expensive stock.
 - Price targets, estimates and factor risk models are not in this app's entitlement.
 
+## Backing a trade idea
+
+Test an idea against Goldman's view, then size its risk from what options price in. For a stock with a volatility surface:
+
+```python
+import numpy as np, pandas as pd
+from tools.gs_marquee import get_stock_ratings, query_dataset
+
+stock, tenor, months = "AAPL UW", "3m", 3
+view = get_stock_ratings(stocks=[stock])["data"][0]
+vol = pd.DataFrame(query_dataset(dataset_id="EDRVOL_PERCENT_STOCK_BASELINE", start="2024-12-24",
+    where={"bbid": stock, "tenor": tenor, "relativeStrike": [0.9, 1.0, 1.1], "strikeReference": "forward"})["data"])
+px = pd.DataFrame(query_dataset(dataset_id="TREOD", where={"bbid": stock}, start="2024-12-24",
+    fields=["adjustedClosePrice"])["data"]).set_index("date")["adjustedClosePrice"]
+iv = vol.pivot(index="date", columns="relativeStrike", values="impliedVolatility")
+now = iv.iloc[-1]
+realized = np.log(px).diff().tail(63).std() * np.sqrt(252)
+move = now[1.0] * np.sqrt(months / 12)
+print(view["rating"], view["previous_rating"], view["rating_changed"], view["integrated"])
+print(f"close {px.iloc[-1]:.2f} on {px.index[-1]} | ATM vol {now[1.0]:.1%}, percentile {(iv[1.0] < now[1.0]).mean():.0%}, realized {realized:.1%}")
+print(f"skew 90-110 {now[0.9] - now[1.1]:.1%} | one-sigma {tenor} range {px.iloc[-1]*(1-move):.0f} to {px.iloc[-1]*(1+move):.0f}")
+```
+
+- State the direction, horizon, entry, target, stop and what would prove the idea wrong. A target outside the one-sigma range, or a stop well inside it, needs a reason.
+- High implied volatility for its own history favours spreads over buying options outright; low favours the reverse.
+- For macro and FX, compare a Goldman forecast with the forward, not with spot, and check fair value, `FCI` and `RAI` for the backdrop.
+- The idea is yours, built on Goldman's data: never present it as a Goldman recommendation. Nothing on this server places an order.
+
 ## Traps
+
+- Meta is still `FB UW` in the stock volatility set, and stocks outside its 49 return no rows.
 
 - A date range over a set with many keys fills the row cap: filter `metric`, `period` and `periodDirection` in the fundamentals sets.
 

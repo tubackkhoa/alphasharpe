@@ -69,6 +69,16 @@ MAX_ROWS = 10_000
 #: Best catalog matches a search checks entitlement for; most of the catalog
 #: is unreadable to a typical app, so checking every match would be slow.
 MAX_CANDIDATES = 40
+#: Volatility sets Marquee serves to standard apps but leaves out of its
+#: catalog, so they are read from their definitions. Named one by one: the full
+#: list also holds stale samples and sets meant for other kinds of client.
+UNLISTED = (
+    "EDRVOL_PERCENT_BASELINE",
+    "EDRVOL_PERCENT_STOCK_BASELINE",
+    "EDRVS_INDEX_STANDARD",
+    "FXIMPLIEDVOL_STANDARD",
+    "COMMODVOL_SHORT",
+)
 #: Fields every dataset carries that say nothing about what it measures.
 _PLUMBING = {"updateTime", "date", "time", "assetId"}
 ID_TYPES = ("bbid", "ticker", "ric", "isin", "cusip", "sedol", "name", "id")
@@ -215,12 +225,51 @@ def _error(e: MarqueeError, **context: Any) -> dict[str, Any]:
     return error_from_upstream(str(e), status=e.status_code, **context)
 
 
+def _from_definition(body: dict[str, Any]) -> dict[str, Any]:
+    """A dataset's definition in the shape of a catalog entry."""
+    spec = body.get("dimensions") or {}
+
+    def names(key: str) -> list[str]:
+        return [d["field"] if isinstance(d, dict) else d for d in spec.get(key) or []]
+
+    described_fields = {
+        d["field"]: {"description": d.get("fieldDescription")}
+        for key in ("nonSymbolDimensions", "measures")
+        for d in spec.get(key) or []
+        if isinstance(d, dict)
+    }
+    return {
+        **{
+            k: body.get(k)
+            for k in ("id", "name", "description", "shortDescription", "vendor", "tags")
+        },
+        "timeField": spec.get("timeField"),
+        "symbolDimensions": names("symbolDimensions"),
+        "nonSymbolDimensions": names("nonSymbolDimensions"),
+        "fields": {f: {} for f in names("symbolDimensions")} | described_fields,
+    }
+
+
+async def _unlisted(dataset_id: str) -> dict[str, Any] | None:
+    try:
+        return _from_definition(await _call("GET", f"/data/datasets/{dataset_id}"))
+    except MarqueeError as e:
+        # A refused or retired definition drops that set, never the catalog.
+        if e.status_code in (403, 404):
+            return None
+        raise
+
+
 async def _catalog_entries() -> dict[str, dict[str, Any]]:
     global _catalog
     if _catalog is not None and time.monotonic() - _catalog[0] < CACHE_S:
         return _catalog[1]
-    body = await _call("GET", "/data/catalog", params={"limit": 1000})
-    entries = {e["id"]: e for e in body.get("results") or [] if e.get("id")}
+    body, *unlisted = await asyncio.gather(
+        _call("GET", "/data/catalog", params={"limit": 1000}),
+        *(_unlisted(dataset_id) for dataset_id in UNLISTED),
+    )
+    entries = {e["id"]: e for e in unlisted if e and e.get("id")}
+    entries |= {e["id"]: e for e in body.get("results") or [] if e.get("id")}
     _catalog = (time.monotonic(), entries)
     return entries
 
