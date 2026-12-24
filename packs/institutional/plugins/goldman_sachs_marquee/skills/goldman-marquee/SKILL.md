@@ -114,6 +114,8 @@ print(f"skew 90-110 {now[0.9] - now[1.1]:.1%} | one-sigma {tenor} range {px.iloc
 ```
 
 - State the direction, horizon, entry, target, stop and what would prove the idea wrong. A target outside the one-sigma range, or a stop well inside it, needs a reason.
+- Volatility alone gives no edge. Without drift, the odds of reaching the target before the stop are about stop distance / (stop distance + target distance), a further target is always less likely than a nearer one, and the expected value is about zero before costs. A simulation that says otherwise has a bug: fix it or leave the odds out. Any edge has to come from the reasons for the idea.
+- One run of the recipe is enough for a short idea. Go further (backtests of Goldman's forecasts, macro sets) only when the user asks for depth.
 - High implied volatility for its own history favours spreads over buying options outright; low favours the reverse.
 - For macro and FX, compare a Goldman forecast with the forward, not with spot, and check fair value, `FCI` and `RAI` for the backdrop.
 - The idea is yours, built on Goldman's data: never present it as a Goldman recommendation. Nothing on this server places an order.
