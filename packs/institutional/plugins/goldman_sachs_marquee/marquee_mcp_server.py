@@ -10,6 +10,7 @@ Tools:
 - query_dataset: read rows by any key, a range or the latest per key
 - resolve_assets: identifiers to Marquee asset ids
 - get_basket_constituents: a GS basket's members
+- get_stock_ratings: Goldman's analyst rating, factor percentiles and M&A rank per stock
 - search_research_widgets: the questions Goldman's analysts chart
 - list_research_content: Goldman's published content (Content Services, GS Publishing)
 
@@ -34,7 +35,7 @@ import json
 import os
 import re
 import time
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, Optional
 
@@ -68,6 +69,17 @@ MAX_ROWS = 10_000
 #: Best catalog matches a search checks entitlement for; most of the catalog
 #: is unreadable to a typical app, so checking every match would be slow.
 MAX_CANDIDATES = 40
+#: Volatility and FX spot sets Marquee serves to standard apps but leaves out
+#: of its catalog, so they are read from their definitions. Named one by one: the full
+#: list also holds stale samples and sets meant for other kinds of client.
+UNLISTED = (
+    "EDRVOL_PERCENT_BASELINE",
+    "EDRVOL_PERCENT_STOCK_BASELINE",
+    "EDRVS_INDEX_STANDARD",
+    "FXIMPLIEDVOL_STANDARD",
+    "FXSPOT",
+    "COMMODVOL_SHORT",
+)
 #: Fields every dataset carries that say nothing about what it measures.
 _PLUMBING = {"updateTime", "date", "time", "assetId"}
 ID_TYPES = ("bbid", "ticker", "ric", "isin", "cusip", "sedol", "name", "id")
@@ -214,12 +226,51 @@ def _error(e: MarqueeError, **context: Any) -> dict[str, Any]:
     return error_from_upstream(str(e), status=e.status_code, **context)
 
 
+def _from_definition(body: dict[str, Any]) -> dict[str, Any]:
+    """A dataset's definition in the shape of a catalog entry."""
+    spec = body.get("dimensions") or {}
+
+    def names(key: str) -> list[str]:
+        return [d["field"] if isinstance(d, dict) else d for d in spec.get(key) or []]
+
+    described_fields = {
+        d["field"]: {"description": d.get("fieldDescription")}
+        for key in ("nonSymbolDimensions", "measures")
+        for d in spec.get(key) or []
+        if isinstance(d, dict)
+    }
+    return {
+        **{
+            k: body.get(k)
+            for k in ("id", "name", "description", "shortDescription", "vendor", "tags")
+        },
+        "timeField": spec.get("timeField"),
+        "symbolDimensions": names("symbolDimensions"),
+        "nonSymbolDimensions": names("nonSymbolDimensions"),
+        "fields": {f: {} for f in names("symbolDimensions")} | described_fields,
+    }
+
+
+async def _unlisted(dataset_id: str) -> dict[str, Any] | None:
+    try:
+        return _from_definition(await _call("GET", f"/data/datasets/{dataset_id}"))
+    except MarqueeError as e:
+        # A refused or retired definition drops that set, never the catalog.
+        if e.status_code in (403, 404):
+            return None
+        raise
+
+
 async def _catalog_entries() -> dict[str, dict[str, Any]]:
     global _catalog
     if _catalog is not None and time.monotonic() - _catalog[0] < CACHE_S:
         return _catalog[1]
-    body = await _call("GET", "/data/catalog", params={"limit": 1000})
-    entries = {e["id"]: e for e in body.get("results") or [] if e.get("id")}
+    body, *unlisted = await asyncio.gather(
+        _call("GET", "/data/catalog", params={"limit": 1000}),
+        *(_unlisted(dataset_id) for dataset_id in UNLISTED),
+    )
+    entries = {e["id"]: e for e in unlisted if e and e.get("id")}
+    entries |= {e["id"]: e for e in body.get("results") or [] if e.get("id")}
     _catalog = (time.monotonic(), entries)
     return entries
 
@@ -480,7 +531,8 @@ async def query_dataset(
         dataset_id: e.g. "CAI".
         where: Dimension filters, each a value or a list, e.g.
             {"geographyId": ["US", "EAagg"], "metricName": "CAI_HEADLINE"};
-            assetId takes ids from resolve_assets.
+            assetId takes ids from resolve_assets, and a set keyed by gsid
+            (single stocks) also takes {"bbid": ["AAPL UW", "7203 JT"]}.
         start: First date "YYYY-MM-DD" (ISO time for intraday sets).
         end: Last date, inclusive (default today).
         fields: Measures to return (default all).
@@ -687,6 +739,141 @@ async def get_basket_constituents(
     )
     when = max((p.get("positionDate") or "" for p in closes), default="") or None
     return make_response(rows, source=SOURCE, basket=basket, as_of=when)
+
+
+_OUT_RATINGS = output_model(
+    "GetStockRatingsOut",
+    envelope_schema(
+        described(
+            RECORDS,
+            "{query, name, bbid, gsid, as_of, rating, conviction_list, previous_rating, "
+            "rating_changed, growth, financial_returns, multiple, integrated, ma_rank}.",
+        ),
+        echo={"unresolved": described(STR_LIST, "Stocks no primary listing matched.")},
+    ),
+)
+
+
+def _listing(query: str, listings: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """The primary listing a stock's name means: the exchange or country form
+    exactly, and a bare ticker its US listing."""
+    wanted = " ".join(query.upper().split())
+    for key in ("bbid", "bcid"):
+        for row in listings:
+            if (row.get("identifiers") or {}).get(key) == wanted:
+                return row
+    for row in listings:
+        country = (row.get("classifications") or {}).get("countryCode")
+        if country == "US" and (row.get("identifiers") or {}).get("ticker") == wanted:
+            return row
+    return None
+
+
+async def _recent(dataset_id: str, gsids: list[str], days: int) -> dict[str, list]:
+    """Each stock's rows over the last `days`, oldest first."""
+    today = date.today()
+    body = await _call(
+        "POST",
+        f"/data/{dataset_id}/query",
+        json={
+            "where": {"gsid": gsids},
+            "startDate": (today - timedelta(days=days)).isoformat(),
+            "endDate": today.isoformat(),
+            "limit": MAX_ROWS,
+        },
+    )
+    by_stock: dict[str, list] = {}
+    for row in sorted(body.get("data") or [], key=lambda r: str(r.get("date", ""))):
+        by_stock.setdefault(str(row.get("gsid")), []).append(row)
+    return by_stock
+
+
+@mcp.tool()
+async def get_stock_ratings(stocks: list[str]) -> _OUT_RATINGS:
+    """Goldman's analyst view of single stocks: rating and its last change within
+    a year, Conviction List, factor percentiles (US and Canada) and M&A rank.
+
+    Args:
+        stocks: Up to 25 Bloomberg ids, e.g. ["AAPL US", "SAP GY", "7203 JT"];
+            a bare ticker means the US listing.
+
+    Returns:
+        dict: {count, data, unresolved, source}. data: list of {query, name,
+        bbid, gsid, as_of, rating, conviction_list, previous_rating,
+        rating_changed, growth, financial_returns, multiple, integrated,
+        ma_rank}. rating is Buy|Neutral|Sell, null where Goldman does not cover
+        the stock; percentiles run 0 to 1, a higher multiple meaning more
+        expensive; ma_rank 1 is a 30-50% chance of being acquired, 2 15-30%,
+        3 under 15%. On error: {error: <code>, detail}.
+    """
+    if not 1 <= len(stocks) <= 25:
+        return make_error("invalid_argument", "pass 1 to 25 stocks")
+    try:
+        body = await _call(
+            "GET",
+            "/markets/securities",
+            params=[
+                *(("identifier", " ".join(s.upper().split())) for s in stocks),
+                ("isPrimary", "true"),
+                ("limit", "500"),
+            ],
+        )
+        found = {s: _listing(s, body.get("results") or []) for s in stocks}
+        gsids = sorted(
+            {str(r["identifiers"]["gsid"]) for r in found.values() if r is not None}
+        )
+        ratings: dict[str, list] = {}
+        scores: dict[str, list] = {}
+        ranks: dict[str, list] = {}
+        if gsids:
+            # A year of daily ratings for 25 stocks stays under the row cap.
+            ratings, scores, ranks = await asyncio.gather(
+                _recent("RATINGS_CL", gsids, 365),
+                _recent("USCANFPP", gsids, 10),
+                _recent("MA_RANK", gsids, 10),
+            )
+    except MarqueeError as e:
+        return _error(e)
+    week_ago = (date.today() - timedelta(days=10)).isoformat()
+    rows = []
+    for query, listing in found.items():
+        if listing is None:
+            continue
+        gsid = str(listing["identifiers"]["gsid"])
+        history = ratings.get(gsid) or []
+        # Rows stop when coverage does, so an old last row is no rating today.
+        now = history[-1] if history and history[-1]["date"] >= week_ago else {}
+        change = next(
+            (
+                (before["rating"], after["date"])
+                for before, after in zip(history[-2::-1], history[:0:-1])
+                if before.get("rating") != after.get("rating")
+            ),
+            (None, None),
+        )
+        score = (scores.get(gsid) or [{}])[-1]
+        rows.append(
+            {
+                "query": query,
+                "name": (listing.get("product") or {}).get("name")
+                or listing.get("name"),
+                "bbid": listing["identifiers"].get("bbid"),
+                "gsid": gsid,
+                "as_of": now.get("date"),
+                "rating": now.get("rating"),
+                "conviction_list": now.get("convictionList"),
+                "previous_rating": change[0],
+                "rating_changed": change[1],
+                "growth": score.get("growthScore"),
+                "financial_returns": score.get("financialReturnsScore"),
+                "multiple": score.get("multipleScore"),
+                "integrated": score.get("integratedScore"),
+                "ma_rank": (ranks.get(gsid) or [{}])[-1].get("maRank"),
+            }
+        )
+    return make_response(
+        rows, source=SOURCE, unresolved=[s for s, r in found.items() if r is None]
+    )
 
 
 _OUT_WIDGETS = output_model(

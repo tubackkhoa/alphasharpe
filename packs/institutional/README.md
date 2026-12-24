@@ -70,6 +70,7 @@ that matters:
 | `query_dataset` | a read filtered by any key: a range, or `latest=True` for the newest row of each key; capped, ascending, labelled |
 | `resolve_assets` | Bloomberg ids, tickers or RICs to Marquee asset ids |
 | `get_basket_constituents` | members of a GS basket or index (third-party index members are refused) |
+| `get_stock_ratings` | Goldman's rating, last rating change, Conviction List, factor percentiles (US and Canada) and M&A rank per stock |
 | `search_research_widgets` | the questions Goldman's analysts chart in MarketView, with the datasets behind each |
 | `list_research_content` | Goldman's published content from Content Services (GS Publishing, `api.gspublishing.com`) between two dates |
 
