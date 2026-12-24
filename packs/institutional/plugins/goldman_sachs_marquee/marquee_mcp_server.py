@@ -69,14 +69,15 @@ MAX_ROWS = 10_000
 #: Best catalog matches a search checks entitlement for; most of the catalog
 #: is unreadable to a typical app, so checking every match would be slow.
 MAX_CANDIDATES = 40
-#: Volatility sets Marquee serves to standard apps but leaves out of its
-#: catalog, so they are read from their definitions. Named one by one: the full
+#: Volatility and FX spot sets Marquee serves to standard apps but leaves out
+#: of its catalog, so they are read from their definitions. Named one by one: the full
 #: list also holds stale samples and sets meant for other kinds of client.
 UNLISTED = (
     "EDRVOL_PERCENT_BASELINE",
     "EDRVOL_PERCENT_STOCK_BASELINE",
     "EDRVS_INDEX_STANDARD",
     "FXIMPLIEDVOL_STANDARD",
+    "FXSPOT",
     "COMMODVOL_SHORT",
 )
 #: Fields every dataset carries that say nothing about what it measures.

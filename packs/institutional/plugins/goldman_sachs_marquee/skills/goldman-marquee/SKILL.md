@@ -1,6 +1,6 @@
 ---
 name: goldman-marquee
-description: "Goldman Sachs Marquee data read in code: GIR forecasts (GDP, inflation, policy rates, FX, gold, oil, metals), GS indicators (Financial Conditions Index, Risk Appetite Indicator, Current Activity Indicator, MAP data surprises, Equity Risk Barometer, GSDEER/GSFEER FX fair value, fund positioning), GS FX spot and forwards, swap, swaption and cross-currency curves, GS baskets, and Goldman's view of single stocks (analyst rating, Conviction List, factor percentiles, M&A rank, thematic betas, ESG), implied volatility for indices, large US stocks, FX and WTI. Read it when building or checking a trade idea. Triggers on Goldman, GS, GIR or Marquee, GS forecasts, what Goldman rates a stock, financial conditions, risk appetite, activity nowcast, FX fair value."
+description: "Goldman Sachs Marquee data read in code: GIR forecasts (GDP, inflation, policy rates, FX, gold and XAUUSD, oil, gas, metals) and their revisions, GS indicators (Financial Conditions Index, Risk Appetite Indicator, Current Activity Indicator, MAP data surprises, Equity Risk Barometer, GSDEER/GSFEER FX fair value, fund positioning), GS FX spot and forwards, swap, swaption and cross-currency curves, GS baskets, and Goldman's view of single stocks (analyst rating, Conviction List, factor percentiles, M&A rank, thematic betas, ESG), implied volatility for indices, large US stocks, FX and WTI. Read it when building or checking a trade idea. Triggers on Goldman, GS, GIR or Marquee, GS forecasts, what Goldman rates a stock, financial conditions, risk appetite, activity nowcast, FX fair value."
 ---
 
 # Goldman Sachs Marquee
@@ -51,7 +51,7 @@ Checked against this deployment's app on 2026-12-24. `search_datasets` shows wha
 |---|---|---|---|
 | GS forecast for GDP, inflation, policy and bond rates | `ECONOMIC_FORECASTS_V2_STANDARD` | `geographyId`, `metricName` (`gdp`, `core_pce`, `core_cpi`, `10_year_interest_rate`, ...) | `forecastValue` |
 | GS FX forecasts | `FXFORECASTS` | `assetId` of a `USDxxx` cross; `relativePeriod` 3m/6m/12m | `fxForecast` |
-| GS commodity forecasts (gold `GC`, Brent `CO`, WTI `CL`, copper `LP`, ...) | `COMMODITIESRESEARCHFORECASTS` | `assetId`; `forecastPeriod` 3m/6m/12m, quarters, years | `forecastValue` |
+| GS commodity forecasts: gold `GC`, WTI `CL`, Brent `CO`, gasoline `XB`, heating oil `HO`, US gas `NG`, TTF `QTTA`, JKM `BGLA`, copper `LP`, aluminium `LA`, nickel `LN`, iron ore | `COMMODITIESRESEARCHFORECASTS` | `bbid` (iron ore by `assetId`), `forecastType` `spot`; `forecastPeriod` 3m/6m/12m, months, quarters, years | `forecastValue` |
 | FX fair value | `GSDEER_GSFEER` | `assetId` of a `USDxxx` cross | `gsdeer`, `gsfeer` |
 | Financial conditions, and what drives them | `FCI` | `geographyId` | `fci`, `realFCI`, `*Contribution` |
 | Risk appetite, by factor | `RAI` | `geographyId` `GLagg`; `metricName` `rai_headline`, `rai_equities`, `rai_fx_gold`, ... | `metricValue` |
@@ -59,7 +59,8 @@ Checked against this deployment's app on 2026-12-24. `search_datasets` shows wha
 | Data surprises | `MAP` | `geographyId`; `metricName` `map`, `map_21d_ma`, `map_sector_*` | `metricValue` |
 | Equity drawdown risk | `EQUITY_RISK_BAROMETER_V1_STANDARD` | `geographyId`; `metricName` `erb_headline` or `erb_component_*` | `metricValue` |
 | Bond fund positioning | `RATES_INDICATORS_V1_STANDARD` | `geographyId` `US`; `metricName` `fund_positioning_indicator`, ... | `metricValue` |
-| FX spot, forward points | `FXSPOT_STANDARD`, `FXFORWARDPOINTS_STANDARD` | `assetId` (EURUSD, USDJPY and their inverses) | `spot`, `forwardPoint` |
+| FX spot: 183 crosses of USD, EUR and JPY, Asian and other emerging currencies included; no XAU | `FXSPOT` | `bbid` | `spot` |
+| FX forward points | `FXFORWARDPOINTS_STANDARD` | `assetId` (EURUSD, USDJPY and their inverses) | `forwardPoint` |
 | Swap curves, cross-currency basis, swaption vol | `SWAPRATES_STANDARD`, `IR_XC2`, `IR_SWAPTION_VOLS_V1_STANDARD` | `assetId` (`describe_dataset` lists the curves), `tenor` | `rate`, `basis`, `impliedNormalVolatility` |
 | Goldman's rating of a stock, with percentiles and M&A rank | `get_stock_ratings(stocks=[...])`; daily history in `RATINGS_CL` | `bbid` | `rating`, `convictionList` |
 | A stock's sensitivity to GS themes | `THEMATIC_FACTOR_BETAS_V2_STANDARD` | `bbid`; about 300 baskets a day, `basketBbid` names each | `beta` |
@@ -116,6 +117,35 @@ print(f"skew 90-110 {now[0.9] - now[1.1]:.1%} | one-sigma {tenor} range {px.iloc
 - High implied volatility for its own history favours spreads over buying options outright; low favours the reverse.
 - For macro and FX, compare a Goldman forecast with the forward, not with spot, and check fair value, `FCI` and `RAI` for the backdrop.
 - The idea is yours, built on Goldman's data: never present it as a Goldman recommendation. Nothing on this server places an order.
+
+## Gold and other commodities
+
+Goldman gives the forecast and how it moved; the spot price and positioning come from the platform's own servers. Gold is `GC` here, whether the user says gold, XAU or XAUUSD:
+
+```python
+import pandas as pd
+from tools.gs_marquee import query_dataset
+from tools.yf_price import get_stock_history
+from tools.cot import get_cot_positioning
+
+fc = pd.DataFrame(query_dataset(dataset_id="COMMODITIESRESEARCHFORECASTS", start="2026-01-01",
+    where={"bbid": "GC", "forecastType": "spot", "forecastPeriod": ["3m", "6m", "12m"]})["data"])
+path = fc.pivot(index="date", columns="forecastPeriod", values="forecastValue")[["3m", "6m", "12m"]]
+revisions = path["12m"][path["12m"].diff().fillna(0) != 0]
+spot = get_stock_history(ticker="GC=F", period="1mo")["data"][-1]
+gvol = pd.DataFrame(query_dataset(dataset_id="EDRVOL_PERCENT_BASELINE", start="2024-12-24",
+    where={"bbid": "GLD UP", "tenor": "3m", "relativeStrike": 1.0})["data"]).set_index("date")["impliedVolatility"]
+cot = get_cot_positioning(market="gold")
+print("future", round(spot["close"], 1), spot["date"], "| GS", path.index[-1], (path.iloc[-1]).to_dict())
+print("upside", (path.iloc[-1] / spot["close"] - 1).map("{:+.1%}".format).to_dict())
+print("12m forecast revised", revisions.tail(4).to_dict())
+print(f"GLD 3m vol {gvol.iloc[-1]:.1%}, percentile {(gvol < gvol.iloc[-1]).mean():.0%} | speculators", cot["as_of"], cot["summary"])
+```
+
+- Marquee has no XAUUSD price for this app. `GC=F` is the front future, usually a little above spot: give a level its venue.
+- Direction of revisions often says more than the forecast: report the last two or three with their dates.
+- Volatility: gold through `GLD UP`, WTI in `COMMODVOL_SHORT`. Other backdrop: `RAI` `rai_fx_gold`, miners' baskets such as `GSXEMINE`.
+- Only the commodities in the table above are still updated. `describe_dataset` also lists silver, zinc, grains, cattle, softs and the GSCI and BCOM indices, whose forecasts stopped between 2022 and 2024: say Goldman has no current one, and never quote the last.
 
 ## Traps
 
