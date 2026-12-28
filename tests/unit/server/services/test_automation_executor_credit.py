@@ -230,6 +230,9 @@ class TestCredentialGate:
         mock_credit.assert_awaited_once_with(_USER_ID, byok=True)
 
         _assert_astream_called_with_byok(mock_astream, expected_byok=False)
+        # Holding a sign-in is not running on it: the turn asks again once
+        # its model is resolved.
+        assert mock_astream.call_args.kwargs["admitted_on_own_credential"] is True
 
     @pytest.mark.asyncio
     async def test_no_cred_user_home(self):

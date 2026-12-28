@@ -100,7 +100,7 @@ whose provider the deployment holds no key for."""
         patch("src.llms.llm.LLM.get_model_config", return_value=_Manifest()),
         patch(f"{PAYERS}.user_models.get_model_preference", AsyncMock(return_value=pref or {})),
         patch("src.server.database.api_keys.is_byok_active", AsyncMock(return_value=byok)),
-        patch(f"{PAYERS}.get_byok_configs_for_providers", _keys),
+        patch("src.server.services.llm.own_models.get_byok_configs_for_providers", _keys),
         patch(f"{PAYERS}.get_oauth_connection", sign_in),
         patch(f"{LIMITS}.HOST_MODE", "platform" if gated else "oss"),
         patch("src.server.services.platform_client.HOST_MODE", "platform" if gated else "oss"),

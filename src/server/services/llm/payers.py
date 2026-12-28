@@ -22,7 +22,6 @@ from harness.config.agent import CredentialPayer, Payer
 from src.config import settings as app_settings
 from src.llms.claude_code import is_claude_code_model
 from src.llms.llm import LLM as LLMFactory
-from src.server.database.api_keys import get_byok_configs_for_providers
 from src.server.database.oauth_tokens import get_oauth_connection
 from src.server.services.platform_client import platform_gating_active
 from src.server.services.claude_code.flow import rows_on
@@ -35,7 +34,6 @@ from src.server.services.account import own_access
 
 from . import user_models
 from .availability import builtins_only, model_on_plan, on_deployment_key, policy_refuses
-from .byok import byok_candidates
 from .capabilities import PlanTier
 from .clients import (
     ClaudeCodeRoute,
@@ -47,6 +45,7 @@ from .clients import (
     plan_includes,
 )
 from .config import deployment_key, deployment_llm, plan_exempt_models
+from .own_models import read_own_keys
 
 
 class ModelPayer(BaseModel):
@@ -172,11 +171,11 @@ async def model_payers(user_id: str) -> list[ModelPayer]:
         if isinstance(cm, dict) and isinstance(cm.get("name"), str)
     ]
     custom_names = {cm["name"] for cm in customs}
-    # Read as a turn reads them: under an allow-list a custom entry is not
-    # considered, so a built-in it is named like is the row, and the rest are
-    # listed as the list refuses them.
+    # Read as a turn reads them: under a list of manifest models a custom
+    # entry is not considered, so a built-in it is named like is the row, and
+    # the rest are listed as the list refuses them.
     refused_customs: list[dict] = []
-    if policy.models_allowed is not None:
+    if not policy.custom_models:
         model_pref = builtins_only(policy, model_pref)
         manifest = mc.get_model_metadata()
         refused_customs = [cm for cm in customs if cm["name"] not in manifest]
@@ -187,23 +186,10 @@ async def model_payers(user_id: str) -> list[ModelPayer]:
         and (claude_code_on or not is_claude_code_model(name))
     }
 
-    # One read of the user's keys for every route below, as a turn prefetches:
-    # each provider's family, and the user's own providers, whose keys a
-    # custom model may sit on.
+    # One read of the user's keys for every route below, as a turn prefetches.
     byok_cache: dict[str, dict | None] = {}
     if is_byok:
-        own_providers = model_pref.get("custom_providers")
-        slugs = {
-            slug
-            for provider in {m["provider"] for m in builtins.values()}
-            | {cm.get("provider") for cm in customs if cm.get("provider")}
-            for slug in byok_candidates(provider, mc)
-        } | {
-            cp["name"] for cp in (own_providers if isinstance(own_providers, list) else [])
-            if isinstance(cp, dict) and isinstance(cp.get("name"), str)
-        }
-        found = await get_byok_configs_for_providers(user_id, sorted(slugs))
-        byok_cache = {slug: found.get(slug) for slug in slugs}
+        byok_cache = await read_own_keys(user_id, model_pref, mc)
 
     async def bills(name: str, route: Route) -> dict:
         paid = route_payer(route, mc)

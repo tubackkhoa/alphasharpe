@@ -123,7 +123,8 @@
  "connect|own_model_access.subscriptions|allowed": null,
  "for_client|allow_all": {
   "models": {
-   "allowed": null
+   "allowed": null,
+   "custom": true
   },
   "own_machines": true,
   "own_model_access": {
@@ -137,7 +138,8 @@
  },
  "for_client|api_keys|both": {
   "models": {
-   "allowed": null
+   "allowed": null,
+   "custom": true
   },
   "own_machines": true,
   "own_model_access": {
@@ -153,7 +155,8 @@
  },
  "for_client|api_keys|deployment": {
   "models": {
-   "allowed": null
+   "allowed": null,
+   "custom": true
   },
   "own_machines": true,
   "own_model_access": {
@@ -169,7 +172,8 @@
  },
  "for_client|api_keys|organization": {
   "models": {
-   "allowed": null
+   "allowed": null,
+   "custom": true
   },
   "own_machines": true,
   "own_model_access": {
@@ -188,7 +192,8 @@
    "allowed": [
     "c",
     "b"
-   ]
+   ],
+   "custom": false
   },
   "own_machines": true,
   "own_model_access": {
@@ -210,7 +215,8 @@
    "allowed": [
     "a",
     "b"
-   ]
+   ],
+   "custom": false
   },
   "own_machines": true,
   "own_model_access": {
@@ -229,7 +235,8 @@
    "allowed": [
     "a",
     "b"
-   ]
+   ],
+   "custom": false
   },
   "own_machines": true,
   "own_model_access": {
@@ -248,7 +255,8 @@
    "allowed": [
     "a",
     "b"
-   ]
+   ],
+   "custom": false
   },
   "own_machines": true,
   "own_model_access": {
@@ -264,7 +272,8 @@
  },
  "for_client|org_library|both": {
   "models": {
-   "allowed": null
+   "allowed": null,
+   "custom": true
   },
   "own_machines": true,
   "own_model_access": {
@@ -280,7 +289,8 @@
  },
  "for_client|org_library|deployment": {
   "models": {
-   "allowed": null
+   "allowed": null,
+   "custom": true
   },
   "own_machines": true,
   "own_model_access": {
@@ -296,7 +306,8 @@
  },
  "for_client|org_library|organization": {
   "models": {
-   "allowed": null
+   "allowed": null,
+   "custom": true
   },
   "own_machines": true,
   "own_model_access": {
@@ -312,7 +323,8 @@
  },
  "for_client|own_machines|both": {
   "models": {
-   "allowed": null
+   "allowed": null,
+   "custom": true
   },
   "own_machines": false,
   "own_model_access": {
@@ -328,7 +340,8 @@
  },
  "for_client|own_machines|deployment": {
   "models": {
-   "allowed": null
+   "allowed": null,
+   "custom": true
   },
   "own_machines": false,
   "own_model_access": {
@@ -344,7 +357,8 @@
  },
  "for_client|own_machines|organization": {
   "models": {
-   "allowed": null
+   "allowed": null,
+   "custom": true
   },
   "own_machines": false,
   "own_model_access": {
@@ -360,7 +374,8 @@
  },
  "for_client|public_links|both": {
   "models": {
-   "allowed": null
+   "allowed": null,
+   "custom": true
   },
   "own_machines": true,
   "own_model_access": {
@@ -376,7 +391,8 @@
  },
  "for_client|public_links|deployment": {
   "models": {
-   "allowed": null
+   "allowed": null,
+   "custom": true
   },
   "own_machines": true,
   "own_model_access": {
@@ -392,7 +408,8 @@
  },
  "for_client|public_links|organization": {
   "models": {
-   "allowed": null
+   "allowed": null,
+   "custom": true
   },
   "own_machines": true,
   "own_model_access": {
@@ -408,7 +425,8 @@
  },
  "for_client|shared_workspaces|both": {
   "models": {
-   "allowed": null
+   "allowed": null,
+   "custom": true
   },
   "own_machines": true,
   "own_model_access": {
@@ -424,7 +442,8 @@
  },
  "for_client|shared_workspaces|deployment": {
   "models": {
-   "allowed": null
+   "allowed": null,
+   "custom": true
   },
   "own_machines": true,
   "own_model_access": {
@@ -440,7 +459,8 @@
  },
  "for_client|shared_workspaces|organization": {
   "models": {
-   "allowed": null
+   "allowed": null,
+   "custom": true
   },
   "own_machines": true,
   "own_model_access": {
@@ -456,7 +476,8 @@
  },
  "for_client|subscriptions|both": {
   "models": {
-   "allowed": null
+   "allowed": null,
+   "custom": true
   },
   "own_machines": true,
   "own_model_access": {
@@ -472,7 +493,8 @@
  },
  "for_client|subscriptions|deployment": {
   "models": {
-   "allowed": null
+   "allowed": null,
+   "custom": true
   },
   "own_machines": true,
   "own_model_access": {
@@ -488,7 +510,8 @@
  },
  "for_client|subscriptions|organization": {
   "models": {
-   "allowed": null
+   "allowed": null,
+   "custom": true
   },
   "own_machines": true,
   "own_model_access": {
@@ -504,7 +527,8 @@
  },
  "for_client|trading|both": {
   "models": {
-   "allowed": null
+   "allowed": null,
+   "custom": true
   },
   "own_machines": true,
   "own_model_access": {
@@ -520,7 +544,8 @@
  },
  "for_client|trading|deployment": {
   "models": {
-   "allowed": null
+   "allowed": null,
+   "custom": true
   },
   "own_machines": true,
   "own_model_access": {
@@ -536,7 +561,8 @@
  },
  "for_client|trading|organization": {
   "models": {
-   "allowed": null
+   "allowed": null,
+   "custom": true
   },
   "own_machines": true,
   "own_model_access": {
@@ -552,7 +578,8 @@
  },
  "for_client|user_connectors|both": {
   "models": {
-   "allowed": null
+   "allowed": null,
+   "custom": true
   },
   "own_machines": true,
   "own_model_access": {
@@ -568,7 +595,8 @@
  },
  "for_client|user_connectors|deployment": {
   "models": {
-   "allowed": null
+   "allowed": null,
+   "custom": true
   },
   "own_machines": true,
   "own_model_access": {
@@ -584,7 +612,8 @@
  },
  "for_client|user_connectors|organization": {
   "models": {
-   "allowed": null
+   "allowed": null,
+   "custom": true
   },
   "own_machines": true,
   "own_model_access": {

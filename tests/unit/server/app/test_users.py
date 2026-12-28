@@ -832,7 +832,7 @@ async def test_get_user_reports_the_effective_policy(client):
         seen.append(resp.json()["user"]["policy"])
     assert seen == [
         {
-            "models": {"allowed": ["m-b", "m-a"]},
+            "models": {"allowed": ["m-b", "m-a"], "custom": False},
             "own_model_access": {"api_keys": False, "subscriptions": True},
             "public_links": True,
             "trading": True,
@@ -844,7 +844,7 @@ async def test_get_user_reports_the_effective_policy(client):
             },
         },
         {
-            "models": {"allowed": None},
+            "models": {"allowed": None, "custom": True},
             "own_model_access": {"api_keys": True, "subscriptions": True},
             "public_links": True,
             "trading": True,

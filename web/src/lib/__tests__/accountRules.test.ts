@@ -59,6 +59,12 @@ describe('modelRefusedBy', () => {
     expect(modelRefusedBy(p, metadata, 'mine')).toBe(RULE.modelsAllowed);
   });
 
+  it("lets an added model through a list that names it only where the server says so", () => {
+    const p = policy({ models: { allowed: ['a', 'mine'], custom: true } });
+    expect(modelRefusedBy(p, metadata, 'mine')).toBeNull();
+    expect(modelRefusedBy(p, { keyless: { is_custom_model: true } }, 'keyless')).toBe(RULE.modelsAllowed);
+  });
+
   it("then own keys for a model the user added, then own sign-ins for a subscription's or Claude Code's", () => {
     const p = policy({ own_model_access: { api_keys: false, subscriptions: false } });
     expect(modelRefusedBy(p, metadata, 'mine')).toBe(RULE.ownApiKeys);

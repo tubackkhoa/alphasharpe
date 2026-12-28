@@ -94,8 +94,9 @@ export function setterOf(policy: AccountPolicy | null, rule: string): RuleSetter
 /**
  * The rule that keeps a turn off `model`, judged by its catalog entry, or
  * null when none does. Mirrors the server's order: the allow-list first
- * (which names manifest models only, so a model the user added never passes
- * it), then the user's own keys for a model they added, then their own
+ * (a deployment's or organization's names manifest models only, so a model the
+ * user added never passes it; a plan's lets through what their own key runs),
+ * then the user's own keys for a model they added, then their own
  * sign-ins for a model that runs on one: a subscription's, or Claude Code's.
  */
 export function modelRefusedBy(policy: AccountPolicy | null, metadata: Record<string, ModelMeta>, model: string): Rule | null {
@@ -103,14 +104,14 @@ export function modelRefusedBy(policy: AccountPolicy | null, metadata: Record<st
   const meta = metadata[model];
   const custom = meta?.is_custom_model === true;
   const allowed = policy.models.allowed;
-  if (allowed && (custom || !allowed.includes(model))) return RULE.modelsAllowed;
+  if (allowed && ((custom && !policy.models.custom) || !allowed.includes(model))) return RULE.modelsAllowed;
   if (custom && !policy.own_model_access.api_keys) return RULE.ownApiKeys;
   if ((meta?.access_type === 'oauth' || isClaudeCodeModel(meta)) && !policy.own_model_access.subscriptions) return RULE.ownSubscriptions;
   return null;
 }
 
 /** The picker row's words for a model `rule` refuses. A model the user added
- *  never passes a list, whatever it is named. */
+ *  passes a list only where the server says so (`models.custom`). */
 export function modelRuleRowKey(rule: Rule, meta: ModelMeta | undefined): string {
   const copy = rule === RULE.modelsAllowed && meta?.is_custom_model === true ? 'custom' : MODEL_RULE_COPY[rule];
   return `organization.picker.row.${copy}`;
