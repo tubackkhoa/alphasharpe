@@ -6,7 +6,8 @@ config.yaml, the organization's, as the auth service sends it
 (``services.account``), and the plan's, which states only the models the
 user's plan runs (``membership.plan_models``). The effective policy is the
 most restrictive combination, so neither can widen what the deployment
-allows.
+allows. The plan's list is about who pays, so a model the user's own key
+serves passes it; the other two bind whatever key a model runs on.
 
 A later yes-or-no rule is a field of ``PolicyLayer``, an entry in
 :data:`RULES` saying how its refusals read, and its enforcement. An
@@ -23,7 +24,7 @@ from typing import Any, Literal, NoReturn
 
 from fastapi import HTTPException
 from src.config.core import get_infrastructure_config
-from src.config.models import PolicyLayer
+from src.config.models import ModelsPolicy, PolicyLayer
 from src.server.services import connector_families
 from src.server.contracts.refusals import Refusal
 
@@ -127,6 +128,10 @@ class Policy:
     allowed_in_order: tuple[str, ...] = ()
     #: The :data:`RULES` some layer refuses.
     denied: frozenset[str] = frozenset()
+    #: Whether a model or provider the user added may run where it is allowed
+    #: by name. A deployment's or organization's list vouches for the
+    #: manifest's models alone, so under one nothing of the user's does.
+    custom_models: bool = True
     layers: tuple[tuple[Setter, PolicyLayer], ...] = ()
 
     def allows(self, rule: str) -> bool:
@@ -198,7 +203,8 @@ class Policy:
             "models": {
                 "allowed": list(self.allowed_in_order)
                 if self.models_allowed is not None
-                else None
+                else None,
+                "custom": self.custom_models,
             },
         }
         for rule in RULES.values():
@@ -223,8 +229,14 @@ def merge(
     deployment: PolicyLayer | None,
     organization: PolicyLayer | None,
     plan: PolicyLayer | None = None,
+    own_models: tuple[str, ...] = (),
 ) -> Policy:
-    """The most restrictive combination of the layers."""
+    """The most restrictive combination of the layers. ``own_models`` are the
+    ones the user's own key serves, which the plan's list lets through, after
+    its own so a default still comes from the plan."""
+    if plan is not None and plan.models.allowed is not None and own_models:
+        listed = list(dict.fromkeys([*plan.models.allowed, *own_models]))
+        plan = plan.model_copy(update={"models": ModelsPolicy(allowed=listed)})
     layers: tuple[tuple[Setter, PolicyLayer], ...] = tuple(
         (setter, layer)
         for setter, layer in (
@@ -250,6 +262,12 @@ def merge(
         ),
         denied=frozenset(
             rule for rule in RULES if any(not attrgetter(rule)(layer) for _, layer in layers)
+        ),
+        custom_models=allowed is None or (
+            bool(own_models)
+            and all(
+                setter == "plan" or layer.models.allowed is None for setter, layer in layers
+            )
         ),
         layers=layers,
     )
@@ -314,9 +332,15 @@ def raise_model_denied(policy: Policy, rule: str, model: str) -> NoReturn:
     """A turn's model the policy refuses, by ``rule``."""
     setter = policy.set_by(rule, model)
     if rule == MODELS_ALLOWED:
+        # A plan's list is lifted by a key of the user's own; the others are not.
+        or_key = (
+            ", or add your own API key for it in Settings"
+            if setter == "plan" and policy.allows(OWN_API_KEYS)
+            else ""
+        )
         message = (
             f"Model '{model}' is not allowed: {_by(setter)} limits which models "
-            "can be used. Pick another model."
+            f"can be used. Pick another model{or_key}."
         )
         raise policy_denied(
             rule, message, setter, model=model,

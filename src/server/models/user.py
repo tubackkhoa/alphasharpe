@@ -316,6 +316,13 @@ class ModelsPolicyResponse(BaseModel):
     allowed: Optional[List[str]] = Field(
         default=None, description="The models a turn may run; null allows any"
     )
+    custom: bool = Field(
+        default=True,
+        description=(
+            "Whether a model the user added may run where `allowed` names it; "
+            "false under a list of catalog models alone"
+        ),
+    )
 
 
 class OwnModelAccessPolicyResponse(BaseModel):

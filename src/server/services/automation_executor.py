@@ -861,6 +861,7 @@ class AutomationExecutor:
         firing: _Firing,
         *,
         has_byok: bool,
+        has_cred: bool,
         deadline: float,
     ) -> bool:
         """Drain the automation's turn on ``firing.thread_id``; False when the
@@ -934,6 +935,7 @@ class AutomationExecutor:
                 route=firing.route,
                 identity=await TurnIdentity.of(user_id, firing.route.owner_id, carried=recorded_as),
                 is_byok=has_byok,
+                admitted_on_own_credential=has_cred,
                 from_server=True,
                 steerable=False,
                 # Stamped on the run at START, so its finalize settles this
@@ -1116,7 +1118,8 @@ class AutomationExecutor:
 
             # ─── Run the turn ─────────────────────────────────────
             if not await self._run_turn(
-                execution_id, firing, has_byok=has_byok, deadline=wait_deadline
+                execution_id, firing, has_byok=has_byok, has_cred=has_cred,
+                deadline=wait_deadline,
             ):
                 _exec_span.set_attribute("status", "skipped")
                 return

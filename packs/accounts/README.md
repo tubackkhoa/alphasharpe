@@ -78,10 +78,14 @@ sets them). The server's own caps stay the ceiling, and apply with no plan.
 `validate` sends the plan's list as `models` (left out for all models). The
 server reads it as a policy layer of the plan's, between the deployment's
 policy and an organization's (`account.read_standing`, `policy.merge`), so it
-narrows `models.allowed` exactly as a deployment's list does: the model picker
+narrows `models.allowed` as a deployment's list does: the model picker
 and `/users/me/models` leave out what it does not name, and a turn naming one
-is refused (`policy_denied`, "your plan limits which models can be used"). It
-is read for every user, in an organization or not; with the `teams` flag off,
+is refused (`policy_denied`, "your plan limits which models can be used").
+Unlike a deployment's or an organization's list, it says what the deployment
+pays for, so where the policy allows own API keys it also lets through every
+model the user's own key serves, custom models included
+(`services/llm/own_models.py`); a model only a sign-in serves still has to be
+on the list. It is read for every user, in an organization or not; with the `teams` flag off,
 only the callers that judge a model read it.
 
 Every model in the manifest carries `"tier": 0`, so any plan reaches any model
@@ -344,14 +348,15 @@ The sequence for a deployment that runs without plans today (production:
 
 1. **Config overlay** (`config.production.yaml`; gitignored, so edit it on the
    host): add `accounts` and `admin` to `packs`, with `packs` among
-   `pack_roots`, and turn off the users' own model keys and sign-ins, so every
-   turn runs on the deployment's keys and under the plan:
+   `pack_roots`. Users may run any model on an API key of their own, which
+   neither the plan's model list nor its daily limit holds. Turn off their
+   sign-ins (and `api_keys: false` too, where every turn must run on the
+   deployment's keys and under the plan):
 
    ```yaml
    packs: [finance, …, admin, accounts]
    policy:
      own_model_access:
-       api_keys: false
        subscriptions: false
    ```
 
@@ -416,7 +421,7 @@ The sequence for a deployment that runs without plans today (production:
 
 **Rollback**: unset `PLATFORM_SERVICE_URL` in `.env` and restart. Every plan
 gate is skipped again, as before; the rows stay for next time. To give users
-their own keys back, drop the `policy.own_model_access` lines too. The
+their own sign-ins back, drop the `policy.own_model_access` lines too. The
 tables roll back as step 2 lists: the invitations with `… migrate downgrade
 accounts 0003`, the operator's settings too with `… 0002`, the organizations
 too with `… 0001`.
@@ -434,8 +439,8 @@ row is on Free (tier 0); the backfill above puts existing users on Retail:
   the plan's `models` decide, on the deployment's keys: Free and Retail run
   `deepseek-flash` until the operator widens them, Enterprise every model the
   deployment holds a key for. A turn naming no model runs the first the plan
-  allows. With own keys and sign-ins off by policy, nobody runs a model on a
-  key of their own.
+  allows. A user's own API key runs its models on any plan, uncounted, unless
+  the policy turns own keys off.
 - **Queries a day**: 20 on Free, 200 on Retail, none on Enterprise (above).
 - **Search and crawl choices need tier 1.** A non-default search provider or
   depth, and the `site_crawl` tools, need `SEARCH_PROVIDER_MIN_TIER` (default

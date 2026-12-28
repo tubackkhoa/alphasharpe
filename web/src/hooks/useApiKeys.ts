@@ -29,6 +29,8 @@ export function useUpdateApiKeys() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.user.apiKeys() });
       queryClient.invalidateQueries({ queryKey: queryKeys.platform.models() });
+      // The account's rules let through the models an own key serves.
+      queryClient.invalidateQueries({ queryKey: queryKeys.user.me() });
     },
   });
 }
@@ -45,6 +47,8 @@ export function useDeleteApiKey() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.user.apiKeys() });
       queryClient.invalidateQueries({ queryKey: queryKeys.platform.models() });
+      // The account's rules let through the models an own key serves.
+      queryClient.invalidateQueries({ queryKey: queryKeys.user.me() });
     },
   });
 }

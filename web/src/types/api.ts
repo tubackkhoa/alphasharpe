@@ -61,8 +61,10 @@ export type RuleSetter = 'organization' | 'deployment';
 
 export interface AccountPolicy {
   /** The models a turn may run, in the order the server picks a default
-   *  from; null allows any. */
-  models: { allowed: string[] | null };
+   *  from; null allows any. `custom` says a model the user added may run
+   *  where `allowed` names it, which a list of catalog models alone never
+   *  lets one do; a server that predates it sends none. */
+  models: { allowed: string[] | null; custom?: boolean };
   own_model_access: { api_keys: boolean; subscriptions: boolean };
   public_links: boolean;
   trading: boolean;

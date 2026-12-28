@@ -132,6 +132,7 @@ from .attachments import attach_request_files
 from .error_handling import handle_workflow_error
 from .agent_change import cancel_tool_calls_it_lacks, opens_afresh, set_aside_card
 from src.llms.claude_code import is_claude_code_model
+from src.server.dependencies.usage_limits import enforce_credit_limit
 from src.server.services.llm.clients import is_own_key_turn
 from src.server.services.llm.config import apply_fetch_override, resolve_llm_config
 from src.server.services.llm.subagents import run_effort
@@ -224,6 +225,13 @@ def _artifact_hook(session, *, thread_id: str, project: ProjectContext | None):
     return capture_artifacts
 
 
+async def _gate_unless_own_key(config, recorded_as: str) -> None:
+    """Ask the credit gate again for a turn admitted as an own-key one that
+    resolved to the deployment's key."""
+    if not is_own_key_turn(config):
+        await enforce_credit_limit(recorded_as)
+
+
 async def astream_agent_workflow(
     request: ChatRequest,
     thread_id: str,
@@ -241,6 +249,7 @@ async def astream_agent_workflow(
     extra_configurable: dict | None = None,
     named_model: NamedModel | None = None,
     setup_over: asyncio.Event | None = None,
+    admitted_on_own_credential: bool = False,
 ):
     """Async generator that streams the agent's workflow events.
 
@@ -265,6 +274,11 @@ async def astream_agent_workflow(
     and the role in one place and no caller runs Home as an analyst by
     leaving one out. ``identity`` is the one the caller's own gates read,
     built here when it passes none.
+
+    ``admitted_on_own_credential`` says the caller asked the credit gate as an
+    own-key turn before any model was resolved, because the user holds a
+    credential. Holding one is not running on it, so a turn that resolves to
+    the deployment's key asks again as what it is.
 
     ``setup_over`` is set once the run's stream is yielding, which keeps the
     connection alive from there (``SetupKeepaliveResponse``).
@@ -496,6 +510,8 @@ async def astream_agent_workflow(
                     identity=identity,
                     role=route.role,
                 )
+                if admitted_on_own_credential:
+                    await _gate_unless_own_key(config, identity.recorded_as)
 
             # Persist query start
             feedback_action = None

@@ -10,7 +10,7 @@ from the membership the server already fetches and caches
 
 import asyncio
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cached_property
 from types import MappingProxyType
 
@@ -36,6 +36,7 @@ from src.server.services.account_contract import (
     parse_account,
 )
 from src.server.services.policy import (
+    OWN_API_KEYS,
     OWN_MACHINES,
     PUBLIC_LINKS,
     USER_CONNECTORS,
@@ -86,6 +87,9 @@ class Standing:
     suspended_hint: bool = False
     #: The plan's layer: the models the user's plan runs, None for no list.
     plan: PolicyLayer | None = None
+    #: The models the user's own key serves, which the plan's list lets
+    #: through; read only where that list is asked about.
+    own_models: tuple[str, ...] = ()
 
     @cached_property
     def policy(self) -> Policy | None:
@@ -94,7 +98,9 @@ class Standing:
         policy this version cannot read, must not lift what is withheld."""
         if self.account is None:
             return None
-        return merge(deployment_policy(), self.account.policy, self.plan)
+        return merge(
+            deployment_policy(), self.account.policy, self.plan, self.own_models
+        )
 
     @property
     def suspended(self) -> bool:
@@ -180,6 +186,36 @@ async def read_standing(
     cached membership (one MGET on a hit, asked of the auth service on a miss
     and coalesced per process); the entry follows every change notice.
     """
+    standing = await _standing(
+        user_id,
+        unknown_on_cache_error=unknown_on_cache_error,
+        recheck=recheck,
+        answered_only=answered_only,
+        plan=plan,
+    )
+    if (
+        not plan
+        or standing.plan is None
+        or standing.suspended
+        or standing.policy is None
+        or not standing.policy.allows(OWN_API_KEYS)
+        or not await api_keys.is_byok_active(user_id)
+    ):
+        return standing
+    from src.server.services.llm.own_models import own_key_models
+
+    return replace(standing, own_models=await own_key_models(user_id))
+
+
+async def _standing(
+    user_id: str,
+    *,
+    unknown_on_cache_error: bool,
+    recheck: bool,
+    answered_only: bool,
+    plan: bool,
+) -> Standing:
+    """:func:`read_standing` before the user's own keys are asked about."""
     if is_holder(user_id):
         holder = await _holder_account(user_id)
         return Standing(holder, holder)

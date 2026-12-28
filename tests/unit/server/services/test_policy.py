@@ -145,6 +145,7 @@ async def test_a_plans_model_list_narrows_the_models_and_is_named_as_the_plans()
         _door_shut("platform", MagicMock(), AsyncMock()),
         patch(f"{ACCOUNT}.deployment_policy", return_value=deployment),
         patch("src.server.services.membership.read_membership", AsyncMock(return_value=answer)),
+        patch(f"{ACCOUNT}.api_keys.is_byok_active", AsyncMock(return_value=False)),
     ):
         policy = await policy_for("u")
     assert policy.models_allowed == frozenset({"m-1", "m-2"})
@@ -157,6 +158,38 @@ async def test_a_plans_model_list_narrows_the_models_and_is_named_as_the_plans()
     assert refused.value.detail["set_by"] == "deployment"
     assert policy.for_client()["set_by"] == {MODELS_ALLOWED: "deployment"}
     assert "your plan limits which models" in refused.value.detail["message"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "own_layer, byok_active, allowed, custom",
+    [
+        # The plan pays for its list; the user's own key runs the rest.
+        (None, True, ("m-1", "own-1", "mine"), True),
+        # No key in use, or own keys denied: the list alone.
+        (None, False, ("m-1",), False),
+        ({"own_model_access": {"api_keys": False}}, True, ("m-1",), False),
+        # The deployment's list binds whatever key a model runs on.
+        ({"models": {"allowed": ["own-1", "m-1"]}}, True, ("m-1", "own-1"), False),
+    ],
+)
+async def test_a_plans_list_lets_through_what_the_users_own_key_runs(
+    own_layer, byok_active, allowed, custom
+):
+    answer = {"access_tier": 0, "plan_display_name": "Free", "models": ["m-1"]}
+    with (
+        _door_shut("platform", MagicMock(), AsyncMock()),
+        patch(f"{ACCOUNT}.deployment_policy", return_value=_layer(**own_layer) if own_layer else None),
+        patch("src.server.services.membership.read_membership", AsyncMock(return_value=answer)),
+        patch(f"{ACCOUNT}.api_keys.is_byok_active", AsyncMock(return_value=byok_active)),
+        patch(
+            "src.server.services.llm.own_models.own_key_models",
+            AsyncMock(return_value=("own-1", "mine")),
+        ),
+    ):
+        policy = await policy_for("u")
+    assert policy.allowed_in_order == allowed
+    assert policy.for_client()["models"] == {"allowed": list(allowed), "custom": custom}
 
 
 @pytest.mark.asyncio
@@ -222,7 +255,7 @@ def test_the_client_shape():
     policy = merge(_layer(own_model_access={"subscriptions": False}), _layer(models={"allowed": ["b", "a"]}))
     assert policy.for_client() == {
         # As written, not sorted: the first the user can be served is the default.
-        "models": {"allowed": ["b", "a"]},
+        "models": {"allowed": ["b", "a"], "custom": False},
         "own_model_access": {"api_keys": True, "subscriptions": False},
         "public_links": True,
         "trading": True,

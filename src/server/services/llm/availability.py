@@ -443,9 +443,10 @@ def policy_refuses(policy: Policy, model_pref: dict, name: str) -> str | None:
     By name, before any credential is looked at: a custom model or a custom
     provider runs only on the user's own key, and a Claude Code row or a
     subscription's model only on the user's own sign-in, so with that access
-    denied there is nothing it could run on. Under an allow-list a custom
-    entry is refused whatever it is named, for a caller that has not read
-    the prefs through :func:`builtins_only`, as every turn does.
+    denied there is nothing it could run on. Under a list that vouches for
+    the manifest alone (``Policy.custom_models``) a custom entry is refused
+    whatever it is named, for a caller that has not read the prefs through
+    :func:`builtins_only`, as every turn does.
     """
     if policy.unrestricted:
         return None
@@ -465,7 +466,7 @@ def policy_refuses(policy: Policy, model_pref: dict, name: str) -> str | None:
         isinstance(cp, dict) and cp.get("name") == name
         for cp in (providers if isinstance(providers, list) else [])
     )
-    if own_entry and policy.models_allowed is not None:
+    if own_entry and not policy.custom_models:
         return MODELS_ALLOWED
     if own_entry and not policy.allows(OWN_API_KEYS):
         return OWN_API_KEYS
@@ -483,7 +484,8 @@ def policy_refuses(policy: Policy, model_pref: dict, name: str) -> str | None:
 
 def builtins_only(policy: Policy, model_pref: dict) -> dict:
     """``model_pref`` without the user's custom models and providers while the
-    policy holds an allow-list, so every name resolves against the manifest.
+    policy holds an allow-list that vouches for the manifest alone
+    (``Policy.custom_models``), so every name resolves against the manifest.
 
     A list of model names vouches only for the models the manifest gives those
     names; a custom entry can point anywhere, and one named like an allowed
@@ -493,7 +495,7 @@ def builtins_only(policy: Policy, model_pref: dict) -> dict:
     found among the manifest's models. Nothing is deleted: the policy may
     change.
     """
-    if policy.models_allowed is None or not (
+    if policy.custom_models or not (
         model_pref.get("custom_models") or model_pref.get("custom_providers")
     ):
         return model_pref
